@@ -715,9 +715,12 @@ button:focus-visible {
 }
 
 .prompt-zone {
-  display: grid;
+  display: flex;
   flex: 1;
-  place-items: center;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   min-height: 102px;
   padding: 7px 0 5px;
 }
@@ -739,6 +742,39 @@ button:focus-visible {
 .prompt.size-m { font-size: clamp(34px, 10.8vw, 52px); }
 .prompt.size-s { font-size: clamp(26px, 8.2vw, 40px); line-height: 1.18; }
 .prompt.size-xs { font-size: clamp(22px, 6.8vw, 34px); line-height: 1.2; }
+
+.speak-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 6px 18px 7px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 1;
+  box-shadow: 0 3px 0 #07162b;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.speak-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #07162b;
+}
+
+.speak-btn .speak-icon { font-size: 17px; line-height: 1; }
+
+.speak-btn.is-speaking {
+  border-color: var(--mint-deep);
+  background: var(--mint);
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--mint-deep);
+}
 
 .card-foot {
   display: flex;
@@ -1447,7 +1483,7 @@ button:focus-visible {
     <header class="hero">
       <div class="hero-top">
         <div class="brand-line"><span class="brand-dot" aria-hidden="true"></span><span>중곡동 서림학원 · 초등 영단어</span></div>
-        <button type="button" class="sound-btn" data-sound-toggle aria-label="배경음악 끄기" aria-pressed="true">🔊</button>
+        <button type="button" class="sound-btn" data-sound-toggle aria-label="소리 끄기" aria-pressed="true">🔊</button>
       </div>
       <h1 class="title">
         <span class="title-top">서림 영단어</span>
@@ -1513,7 +1549,7 @@ button:focus-visible {
         </div>
       </div>
       <div class="score-chip" id="scoreChip" aria-label="현재 점수"><span id="scoreVal">0</span><span class="score-unit">점</span></div>
-      <button type="button" class="sound-btn" data-sound-toggle aria-label="배경음악 끄기" aria-pressed="true">🔊</button>
+      <button type="button" class="sound-btn" data-sound-toggle aria-label="소리 끄기" aria-pressed="true">🔊</button>
     </div>
 
     <div class="play-sub">
@@ -1530,7 +1566,12 @@ button:focus-visible {
           <span class="q-tag" id="qTag">Q 1</span>
           <span class="mode-tag" id="cardMode">영 → 한</span>
         </div>
-        <div class="prompt-zone"><p class="prompt" id="promptText"></p></div>
+        <div class="prompt-zone">
+          <p class="prompt" id="promptText"></p>
+          <button type="button" class="speak-btn" id="speakBtn" aria-label="영어 발음 다시 듣기" hidden>
+            <span class="speak-icon" aria-hidden="true">🔊</span><span>듣기</span>
+          </button>
+        </div>
         <div class="card-foot">
           <p class="prompt-hint" id="promptHint"></p>
           <div class="example" id="cardExample">
@@ -1546,7 +1587,7 @@ button:focus-visible {
   <!-- 결과 화면 -->
   <section id="screen-result" class="screen result-screen" aria-label="퀴즈 결과" hidden>
     <div class="screen-top-row">
-      <button type="button" class="sound-btn" data-sound-toggle aria-label="배경음악 끄기" aria-pressed="true">🔊</button>
+      <button type="button" class="sound-btn" data-sound-toggle aria-label="소리 끄기" aria-pressed="true">🔊</button>
     </div>
     <div class="result-hero">
       <p class="result-meta" id="resultMeta">DAY 1 · 영 → 한</p>
@@ -1663,6 +1704,7 @@ button:focus-visible {
     qTag: $("qTag"),
     cardMode: $("cardMode"),
     promptText: $("promptText"),
+    speakBtn: $("speakBtn"),
     promptHint: $("promptHint"),
     cardExample: $("cardExample"),
     exEn: $("exEn"),
@@ -1801,7 +1843,7 @@ button:focus-visible {
       btn.textContent = soundOn ? "🔊" : "🔇";
       btn.classList.toggle("is-muted", !soundOn);
       btn.setAttribute("aria-pressed", String(soundOn));
-      btn.setAttribute("aria-label", soundOn ? "배경음악 끄기" : "배경음악 켜기");
+      btn.setAttribute("aria-label", soundOn ? "소리 끄기" : "소리 켜기");
     });
   }
 
@@ -1826,9 +1868,12 @@ button:focus-visible {
     sound.started = true;
     saveSoundOn();
     if (soundOn) startBgm();
-    else stopBgm();
+    else {
+      stopBgm();
+      cancelSpeech();
+    }
     updateSoundUI();
-    el.liveSummary.textContent = soundOn ? "배경음악과 효과음을 켰어요." : "배경음악과 효과음을 껐어요.";
+    el.liveSummary.textContent = soundOn ? "배경음악과 효과음, 자동 발음을 켰어요." : "배경음악과 효과음, 자동 발음을 껐어요. 발음 듣기 버튼은 그대로 쓸 수 있어요.";
   }
 
   function getAudio() {
@@ -1908,6 +1953,92 @@ button:focus-visible {
     } catch (_) {}
   }
 
+  /* ───────────────────────── 영어 발음 (Web Speech API) ───────────────────────── */
+
+  const tts = {
+    synth: ("speechSynthesis" in window && typeof window.SpeechSynthesisUtterance !== "undefined")
+      ? window.speechSynthesis
+      : null,
+    voice: null,
+    timer: null,
+    active: null
+  };
+  const TTS_RATE = 0.93;
+
+  function loadVoices() {
+    if (!tts.synth) return;
+    let list = [];
+    try { list = tts.synth.getVoices() || []; } catch (_) { list = []; }
+    if (!list.length) return;
+    const en = list.filter((v) => /^en(?:[-_]|$)/i.test(v.lang || ""));
+    const us = en.filter((v) => /^en[-_]us$/i.test(v.lang || ""));
+    const pool = us.length ? us : en;
+    tts.voice = pool.find((v) => v.default) || pool[0] || null;
+  }
+
+  if (tts.synth) {
+    loadVoices();
+    try {
+      if (typeof tts.synth.addEventListener === "function") {
+        tts.synth.addEventListener("voiceschanged", loadVoices);
+      }
+    } catch (_) {}
+  }
+
+  function setSpeakingState(on) {
+    if (!el.speakBtn) return;
+    el.speakBtn.classList.toggle("is-speaking", Boolean(on));
+  }
+
+  function cancelSpeech() {
+    if (tts.timer !== null) {
+      clearTimeout(tts.timer);
+      tts.timer = null;
+    }
+    tts.active = null;
+    setSpeakingState(false);
+    if (!tts.synth) return;
+    try { tts.synth.cancel(); } catch (_) {}
+  }
+
+  function speakWord(text) {
+    if (!tts.synth || !text) return false;
+    try {
+      if (!tts.voice) loadVoices();
+      if (tts.timer !== null) {
+        clearTimeout(tts.timer);
+        tts.timer = null;
+      }
+      const utter = new window.SpeechSynthesisUtterance(String(text));
+      utter.lang = "en-US";
+      if (tts.voice) utter.voice = tts.voice;
+      utter.rate = TTS_RATE;
+      utter.pitch = 1;
+      utter.volume = 1;
+      utter.onstart = () => { if (tts.active === utter) setSpeakingState(true); };
+      utter.onend = () => { if (tts.active === utter) { tts.active = null; setSpeakingState(false); } };
+      utter.onerror = () => { if (tts.active === utter) { tts.active = null; setSpeakingState(false); } };
+
+      const wasBusy = tts.synth.speaking || tts.synth.pending;
+      tts.active = utter;
+      if (wasBusy) {
+        // Cancel the queued utterance first. Some browsers drop a new utterance
+        // queued in the same tick as cancel(), so wait a moment before speaking.
+        try { tts.synth.cancel(); } catch (_) {}
+        setSpeakingState(false);
+        tts.timer = setTimeout(() => {
+          tts.timer = null;
+          try { tts.synth.speak(utter); } catch (_) {}
+        }, 60);
+      } else {
+        tts.synth.speak(utter);
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /* ───────────────────────── 화면 ───────────────────────── */
 
   function showScreen(name) {
@@ -1917,6 +2048,10 @@ button:focus-visible {
     el.resultScreen.hidden = name !== "result";
     el.startDock.hidden = name !== "start";
     el.resultDock.hidden = name !== "result";
+    if (name !== "play") {
+      cancelSpeech();
+      if (el.speakBtn) el.speakBtn.hidden = true;
+    }
     window.scrollTo(0, 0);
   }
 
@@ -2180,6 +2315,12 @@ button:focus-visible {
     setPromptSize(q.prompt, q.mode);
     el.promptHint.textContent = q.mode === "en2ko" ? "이 단어의 뜻을 고르세요" : "이 뜻에 맞는 영어 단어를 고르세요";
 
+    // 영→한: 문제에 영어 단어가 보이므로 듣기 버튼을 띄우고 자동으로 읽어 준다.
+    // 한→영: 정답(영어 단어)을 미리 들려주면 안 되므로 피드백 때까지 버튼과 발음을 숨긴다.
+    if (el.speakBtn) el.speakBtn.hidden = !(tts.synth && q.mode === "en2ko");
+    setSpeakingState(false);
+    if (q.mode === "en2ko" && soundOn) speakWord(q.en);
+
     el.choices.replaceChildren();
     q.choices.forEach((choice, i) => {
       const btn = document.createElement("button");
@@ -2273,6 +2414,11 @@ button:focus-visible {
     el.exEn.textContent = q.ex;
     el.exKo.textContent = q.exKo;
     el.cardExample.classList.add("show");
+
+    // 피드백 표시: 한→영은 이때 정답 영어 단어를 들려주고 듣기 버튼을 보여 준다.
+    if (el.speakBtn) el.speakBtn.hidden = !tts.synth;
+    setSpeakingState(false);
+    if (q.mode === "ko2en" && soundOn) speakWord(q.en);
 
     const delay = isCorrect ? 1250 : 2200;
     clearAdvanceTimer();
@@ -2462,6 +2608,15 @@ button:focus-visible {
   document.querySelectorAll("[data-sound-toggle]").forEach((btn) => {
     btn.addEventListener("click", toggleSound);
   });
+
+  if (el.speakBtn) {
+    el.speakBtn.addEventListener("click", () => {
+      const q = state.questions[state.index];
+      if (!q) return;
+      speakWord(q.en);
+      el.liveSummary.textContent = `발음 다시 듣기. ${q.en}`;
+    });
+  }
 
   ["pointerdown", "keydown"].forEach((type) => {
     document.addEventListener(type, () => { startBgm(); }, { passive: true });
