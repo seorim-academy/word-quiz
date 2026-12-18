@@ -2896,7 +2896,14 @@ button:focus-visible {
     } catch (_) {}
   }
 
-  /* ───────────────────────── 영어 발음 (Web Speech API) ───────────────────────── */
+  /* ──────────────── 영어 발음 (내장 MP3 우선 재생, 실패 시 Web Speech API 폴백) ──────────────── */
+
+  const AUDIO_BASE = "audio/";
+  // VOCAB의 모든 영어 단어(600개) → 내장 발음 파일 매핑. 모든 단어가 빠짐없이 1:1로 들어 있다.
+  const AUDIO_FILES = {"family":"family.mp3","mother":"mother.mp3","father":"father.mp3","parents":"parents.mp3","brother":"brother.mp3","sister":"sister.mp3","grandmother":"grandmother.mp3","grandfather":"grandfather.mp3","uncle":"uncle.mp3","aunt":"aunt.mp3","cousin":"cousin.mp3","baby":"baby.mp3","son":"son.mp3","daughter":"daughter.mp3","friend":"friend.mp3","name":"name.mp3","age":"age.mp3","birthday":"birthday.mp3","home":"home.mp3","house":"house.mp3","mom":"mom.mp3","dad":"dad.mp3","kid":"kid.mp3","pet":"pet.mp3","hug":"hug.mp3","hello":"hello.mp3","hi":"hi.mp3","goodbye":"goodbye.mp3","please":"please.mp3","thanks":"thanks.mp3","room":"room.mp3","door":"door.mp3","window":"window.mp3","bed":"bed.mp3","table":"table.mp3","chair":"chair.mp3","kitchen":"kitchen.mp3","garden":"garden.mp3","desk":"desk.mp3","sofa":"sofa.mp3","lamp":"lamp.mp3","clock":"clock.mp3","mirror":"mirror.mp3","bath":"bath.mp3","towel":"towel.mp3","soap":"soap.mp3","key":"key.mp3","cup":"cup.mp3","box":"box.mp3","bag":"bag.mp3","bedroom":"bedroom.mp3","bathroom":"bathroom.mp3","spoon":"spoon.mp3","fork":"fork.mp3","knife":"knife.mp3","plate":"plate.mp3","bowl":"bowl.mp3","bottle":"bottle.mp3","fridge":"fridge.mp3","blanket":"blanket.mp3","school":"school.mp3","teacher":"teacher.mp3","student":"student.mp3","classroom":"classroom.mp3","book":"book.mp3","notebook":"notebook.mp3","pencil":"pencil.mp3","eraser":"eraser.mp3","board":"board.mp3","computer":"computer.mp3","library":"library.mp3","English":"english.mp3","math":"math.mp3","science":"science.mp3","music":"music.mp3","art":"art.mp3","test":"test.mp3","page":"page.mp3","word":"word.mp3","question":"question.mp3","pen":"pen.mp3","marker":"marker.mp3","folder":"folder.mp3","paint":"paint.mp3","piano":"piano.mp3","violin":"violin.mp3","gym":"gym.mp3","playground":"playground.mp3","flag":"flag.mp3","diary":"diary.mp3","study":"study.mp3","read":"read.mp3","write":"write.mp3","listen":"listen.mp3","speak":"speak.mp3","learn":"learn.mp3","ask":"ask.mp3","answer":"answer.mp3","draw":"draw.mp3","count":"count.mp3","spell":"spell.mp3","class":"class.mp3","lesson":"lesson.mp3","schoolbag":"schoolbag.mp3","paper":"paper.mp3","glue":"glue.mp3","scissors":"scissors.mp3","ruler":"ruler.mp3","crayon":"crayon.mp3","chalk":"chalk.mp3","homework":"homework.mp3","practice":"practice.mp3","check":"check.mp3","erase":"erase.mp3","share":"share.mp3","repeat":"repeat.mp3","finish":"finish.mp3","begin":"begin.mp3","group":"group.mp3","classmate":"classmate.mp3","animal":"animal.mp3","dog":"dog.mp3","cat":"cat.mp3","bird":"bird.mp3","fish":"fish.mp3","rabbit":"rabbit.mp3","tiger":"tiger.mp3","elephant":"elephant.mp3","monkey":"monkey.mp3","horse":"horse.mp3","cow":"cow.mp3","pig":"pig.mp3","sheep":"sheep.mp3","duck":"duck.mp3","chicken":"chicken.mp3","lion":"lion.mp3","bear":"bear.mp3","mouse":"mouse.mp3","snake":"snake.mp3","frog":"frog.mp3","giraffe":"giraffe.mp3","zebra":"zebra.mp3","deer":"deer.mp3","fox":"fox.mp3","wolf":"wolf.mp3","squirrel":"squirrel.mp3","panda":"panda.mp3","kangaroo":"kangaroo.mp3","bee":"bee.mp3","butterfly":"butterfly.mp3","tree":"tree.mp3","flower":"flower.mp3","grass":"grass.mp3","leaf":"leaf.mp3","mountain":"mountain.mp3","river":"river.mp3","sea":"sea.mp3","sky":"sky.mp3","sun":"sun.mp3","moon":"moon.mp3","star":"star.mp3","rain":"rain.mp3","snow":"snow.mp3","wind":"wind.mp3","cloud":"cloud.mp3","weather":"weather.mp3","hot":"hot.mp3","cold":"cold.mp3","warm":"warm.mp3","beautiful":"beautiful.mp3","stone":"stone.mp3","sand":"sand.mp3","forest":"forest.mp3","lake":"lake.mp3","ocean":"ocean.mp3","wave":"wave.mp3","season":"season.mp3","spring":"spring.mp3","summer":"summer.mp3","autumn":"autumn.mp3","food":"food.mp3","rice":"rice.mp3","bread":"bread.mp3","milk":"milk.mp3","water":"water.mp3","juice":"juice.mp3","egg":"egg.mp3","meat":"meat.mp3","fruit":"fruit.mp3","apple":"apple.mp3","banana":"banana.mp3","grape":"grape.mp3","vegetable":"vegetable.mp3","soup":"soup.mp3","cake":"cake.mp3","candy":"candy.mp3","cookie":"cookie.mp3","pizza":"pizza.mp3","hamburger":"hamburger.mp3","sandwich":"sandwich.mp3","cheese":"cheese.mp3","butter":"butter.mp3","jam":"jam.mp3","honey":"honey.mp3","salt":"salt.mp3","sugar":"sugar.mp3","salad":"salad.mp3","pasta":"pasta.mp3","noodles":"noodles.mp3","tea":"tea.mp3","breakfast":"breakfast.mp3","lunch":"lunch.mp3","dinner":"dinner.mp3","morning":"morning.mp3","afternoon":"afternoon.mp3","evening":"evening.mp3","night":"night.mp3","time":"time.mp3","hungry":"hungry.mp3","delicious":"delicious.mp3","eat":"eat.mp3","drink":"drink.mp3","cook":"cook.mp3","wash":"wash.mp3","wake":"wake.mp3","sleep":"sleep.mp3","today":"today.mp3","tomorrow":"tomorrow.mp3","yesterday":"yesterday.mp3","week":"week.mp3","hour":"hour.mp3","minute":"minute.mp3","day":"day.mp3","noon":"noon.mp3","date":"date.mp3","always":"always.mp3","never":"never.mp3","often":"often.mp3","sometimes":"sometimes.mp3","usually":"usually.mp3","body":"body.mp3","head":"head.mp3","face":"face.mp3","eye":"eye.mp3","ear":"ear.mp3","nose":"nose.mp3","mouth":"mouth.mp3","hand":"hand.mp3","arm":"arm.mp3","leg":"leg.mp3","foot":"foot.mp3","hair":"hair.mp3","tooth":"tooth.mp3","finger":"finger.mp3","heart":"heart.mp3","skin":"skin.mp3","sick":"sick.mp3","doctor":"doctor.mp3","hospital":"hospital.mp3","medicine":"medicine.mp3","health":"health.mp3","healthy":"healthy.mp3","exercise":"exercise.mp3","rest":"rest.mp3","hurt":"hurt.mp3","fever":"fever.mp3","cough":"cough.mp3","breath":"breath.mp3","breathe":"breathe.mp3","bandage":"bandage.mp3","run":"run.mp3","walk":"walk.mp3","jump":"jump.mp3","swim":"swim.mp3","fly":"fly.mp3","dance":"dance.mp3","sing":"sing.mp3","play":"play.mp3","make":"make.mp3","help":"help.mp3","open":"open.mp3","close":"close.mp3","give":"give.mp3","take":"take.mp3","find":"find.mp3","wait":"wait.mp3","smile":"smile.mp3","cry":"cry.mp3","happy":"happy.mp3","sad":"sad.mp3","feeling":"feeling.mp3","mood":"mood.mp3","joy":"joy.mp3","fear":"fear.mp3","anger":"anger.mp3","worry":"worry.mp3","nervous":"nervous.mp3","calm":"calm.mp3","friendly":"friendly.mp3","honest":"honest.mp3","angry":"angry.mp3","tired":"tired.mp3","funny":"funny.mp3","afraid":"afraid.mp3","excited":"excited.mp3","kind":"kind.mp3","brave":"brave.mp3","love":"love.mp3","like":"like.mp3","want":"want.mp3","need":"need.mp3","feel":"feel.mp3","sorry":"sorry.mp3","glad":"glad.mp3","bored":"bored.mp3","surprised":"surprised.mp3","proud":"proud.mp3","shy":"shy.mp3","quiet":"quiet.mp3","careful":"careful.mp3","polite":"polite.mp3","patient":"patient.mp3","curious":"curious.mp3","cheerful":"cheerful.mp3","lonely":"lonely.mp3","serious":"serious.mp3","confident":"confident.mp3","thankful":"thankful.mp3","wonderful":"wonderful.mp3","interesting":"interesting.mp3","red":"red.mp3","blue":"blue.mp3","yellow":"yellow.mp3","green":"green.mp3","white":"white.mp3","black":"black.mp3","brown":"brown.mp3","pink":"pink.mp3","orange":"orange.mp3","purple":"purple.mp3","color":"color.mp3","big":"big.mp3","small":"small.mp3","long":"long.mp3","short":"short.mp3","tall":"tall.mp3","round":"round.mp3","square":"square.mp3","circle":"circle.mp3","new":"new.mp3","shape":"shape.mp3","size":"size.mp3","fat":"fat.mp3","thin":"thin.mp3","wide":"wide.mp3","narrow":"narrow.mp3","deep":"deep.mp3","thick":"thick.mp3","pretty":"pretty.mp3","cute":"cute.mp3","old":"old.mp3","young":"young.mp3","fast":"fast.mp3","slow":"slow.mp3","slowly":"slowly.mp3","strong":"strong.mp3","weak":"weak.mp3","hard":"hard.mp3","soft":"soft.mp3","dirty":"dirty.mp3","clean":"clean.mp3","easy":"easy.mp3","difficult":"difficult.mp3","high":"high.mp3","low":"low.mp3","light":"light.mp3","heavy":"heavy.mp3","empty":"empty.mp3","full":"full.mp3","same":"same.mp3","dark":"dark.mp3","bright":"bright.mp3","busy":"busy.mp3","fresh":"fresh.mp3","sweet":"sweet.mp3","sour":"sour.mp3","spicy":"spicy.mp3","tasty":"tasty.mp3","wet":"wet.mp3","dry":"dry.mp3","here":"here.mp3","there":"there.mp3","up":"up.mp3","down":"down.mp3","in":"in.mp3","out":"out.mp3","on":"on.mp3","under":"under.mp3","over":"over.mp3","near":"near.mp3","far":"far.mp3","front":"front.mp3","back":"back.mp3","between":"between.mp3","next":"next.mp3","left":"left.mp3","right":"right.mp3","inside":"inside.mp3","outside":"outside.mp3","around":"around.mp3","corner":"corner.mp3","center":"center.mp3","entrance":"entrance.mp3","exit":"exit.mp3","floor":"floor.mp3","wall":"wall.mp3","roof":"roof.mp3","gate":"gate.mp3","fence":"fence.mp3","sign":"sign.mp3","man":"man.mp3","woman":"woman.mp3","boy":"boy.mp3","girl":"girl.mp3","child":"child.mp3","people":"people.mp3","neighbor":"neighbor.mp3","nurse":"nurse.mp3","police":"police.mp3","driver":"driver.mp3","chef":"chef.mp3","singer":"singer.mp3","artist":"artist.mp3","writer":"writer.mp3","dancer":"dancer.mp3","player":"player.mp3","king":"king.mp3","queen":"queen.mp3","prince":"prince.mp3","princess":"princess.mp3","dentist":"dentist.mp3","engineer":"engineer.mp3","scientist":"scientist.mp3","pilot":"pilot.mp3","soldier":"soldier.mp3","reporter":"reporter.mp3","baker":"baker.mp3","firefighter":"firefighter.mp3","waiter":"waiter.mp3","volunteer":"volunteer.mp3","park":"park.mp3","zoo":"zoo.mp3","farm":"farm.mp3","market":"market.mp3","store":"store.mp3","bank":"bank.mp3","office":"office.mp3","station":"station.mp3","museum":"museum.mp3","beach":"beach.mp3","island":"island.mp3","city":"city.mp3","town":"town.mp3","village":"village.mp3","street":"street.mp3","road":"road.mp3","bridge":"bridge.mp3","building":"building.mp3","theater":"theater.mp3","factory":"factory.mp3","elevator":"elevator.mp3","stairs":"stairs.mp3","traffic":"traffic.mp3","sidewalk":"sidewalk.mp3","block":"block.mp3","area":"area.mp3","place":"place.mp3","space":"space.mp3","side":"side.mp3","neighborhood":"neighborhood.mp3","car":"car.mp3","bus":"bus.mp3","train":"train.mp3","bike":"bike.mp3","boat":"boat.mp3","ship":"ship.mp3","plane":"plane.mp3","taxi":"taxi.mp3","subway":"subway.mp3","ticket":"ticket.mp3","map":"map.mp3","trip":"trip.mp3","travel":"travel.mp3","visit":"visit.mp3","hotel":"hotel.mp3","airport":"airport.mp3","ride":"ride.mp3","drive":"drive.mp3","arrive":"arrive.mp3","leave":"leave.mp3","suitcase":"suitcase.mp3","passport":"passport.mp3","seat":"seat.mp3","speed":"speed.mp3","journey":"journey.mp3","flight":"flight.mp3","return":"return.mp3","move":"move.mp3","hurry":"hurry.mp3","cross":"cross.mp3","clothes":"clothes.mp3","shirt":"shirt.mp3","pants":"pants.mp3","dress":"dress.mp3","skirt":"skirt.mp3","coat":"coat.mp3","hat":"hat.mp3","shoes":"shoes.mp3","socks":"socks.mp3","gloves":"gloves.mp3","glasses":"glasses.mp3","watch":"watch.mp3","umbrella":"umbrella.mp3","wallet":"wallet.mp3","phone":"phone.mp3","camera":"camera.mp3","toy":"toy.mp3","doll":"doll.mp3","ball":"ball.mp3","kite":"kite.mp3","money":"money.mp3","price":"price.mp3","buy":"buy.mp3","sell":"sell.mp3","pay":"pay.mp3","coin":"coin.mp3","bill":"bill.mp3","change":"change.mp3","cheap":"cheap.mp3","expensive":"expensive.mp3","sit":"sit.mp3","stand":"stand.mp3","put":"put.mp3","bring":"bring.mp3","carry":"carry.mp3","catch":"catch.mp3","throw":"throw.mp3","push":"push.mp3","pull":"pull.mp3","turn":"turn.mp3","stop":"stop.mp3","start":"start.mp3","keep":"keep.mp3","hold":"hold.mp3","cut":"cut.mp3","use":"use.mp3","try":"try.mp3","show":"show.mp3","tell":"tell.mp3","say":"say.mp3","safe":"safe.mp3","danger":"danger.mp3","dangerous":"dangerous.mp3","accident":"accident.mp3","pain":"pain.mp3","protect":"protect.mp3","warn":"warn.mp3","avoid":"avoid.mp3","sneeze":"sneeze.mp3","follow":"follow.mp3","think":"think.mp3","know":"know.mp3","remember":"remember.mp3","forget":"forget.mp3","understand":"understand.mp3","believe":"believe.mp3","hope":"hope.mp3","wish":"wish.mp3","dream":"dream.mp3","idea":"idea.mp3","story":"story.mp3","picture":"picture.mp3","song":"song.mp3","game":"game.mp3","movie":"movie.mp3","news":"news.mp3","letter":"letter.mp3","talk":"talk.mp3","meaning":"meaning.mp3","sentence":"sentence.mp3","opinion":"opinion.mp3","reason":"reason.mp3","decide":"decide.mp3","choose":"choose.mp3","agree":"agree.mp3","disagree":"disagree.mp3","explain":"explain.mp3","describe":"describe.mp3","compare":"compare.mp3","discuss":"discuss.mp3"};
+
+  // 아주 짧은 무음 WAV. 사용자 제스처 때 오디오 엘리먼트를 미리 한 번 재생해 깨워 두는 용도.
+  const SILENT_AUDIO = "data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YSADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==";
 
   const tts = {
     synth: ("speechSynthesis" in window && typeof window.SpeechSynthesisUtterance !== "undefined")
@@ -2907,6 +2914,75 @@ button:focus-visible {
     active: null
   };
   const TTS_RATE = 0.93;
+
+  // 단어 발음 전용 <audio> 하나를 재사용한다.
+  const wordAudio = {
+    el: null,
+    unlocked: false,
+    priming: false,
+    src: "",
+    text: "",
+    token: 0
+  };
+
+  function ensureWordAudio() {
+    if (wordAudio.el) return wordAudio.el;
+    if (typeof window.Audio === "undefined") return null;
+    let audio = null;
+    try { audio = new window.Audio(); } catch (_) { return null; }
+    audio.preload = "auto";
+    try { audio.setAttribute("playsinline", ""); } catch (_) {}
+    audio.addEventListener("play", () => {
+      if (audio === wordAudio.el && wordAudio.text) setSpeakingState(true);
+    });
+    audio.addEventListener("playing", () => {
+      if (audio === wordAudio.el && wordAudio.text) setSpeakingState(true);
+    });
+    audio.addEventListener("ended", () => {
+      if (audio === wordAudio.el) setSpeakingState(false);
+    });
+    audio.addEventListener("pause", () => {
+      if (audio === wordAudio.el) setSpeakingState(false);
+    });
+    audio.addEventListener("error", () => {
+      // 내장 MP3를 불러오지 못했을 때만 Web Speech API로 폴백한다.
+      if (audio !== wordAudio.el || wordAudio.priming || !wordAudio.text) return;
+      const word = wordAudio.text;
+      const token = wordAudio.token;
+      wordAudio.text = "";
+      fallbackToSynth(word, token);
+    });
+    wordAudio.el = audio;
+    return audio;
+  }
+
+  // 사용자 제스처(탭·클릭·키 입력) 순간에 오디오 엘리먼트를 한 번 재생해 깨워 둔다.
+  // 이렇게 해 두면 이후 setTimeout으로 넘어간 다음 문제의 자동 발음도 모바일에서 막히지 않는다.
+  function unlockWordAudio() {
+    if (wordAudio.unlocked) return;
+    const audio = ensureWordAudio();
+    if (!audio) return;
+    wordAudio.unlocked = true;
+    try {
+      wordAudio.priming = true;
+      wordAudio.src = "";
+      audio.muted = true;
+      audio.src = SILENT_AUDIO;
+      const attempt = audio.play();
+      const finish = () => {
+        wordAudio.priming = false;
+        try { audio.muted = false; } catch (_) {}
+      };
+      if (attempt && typeof attempt.then === "function") {
+        attempt.then(finish).catch(finish);
+      } else {
+        finish();
+      }
+    } catch (_) {
+      wordAudio.priming = false;
+      wordAudio.unlocked = false;
+    }
+  }
 
   function loadVoices() {
     if (!tts.synth) return;
@@ -2933,18 +3009,29 @@ button:focus-visible {
     el.speakBtn.classList.toggle("is-speaking", Boolean(on));
   }
 
+  function stopWordAudio() {
+    const audio = wordAudio.el;
+    wordAudio.text = "";
+    if (!audio) return;
+    try { audio.pause(); } catch (_) {}
+    try { audio.currentTime = 0; } catch (_) {}
+  }
+
   function cancelSpeech() {
     if (tts.timer !== null) {
       clearTimeout(tts.timer);
       tts.timer = null;
     }
     tts.active = null;
+    wordAudio.token += 1;
+    stopWordAudio();
     setSpeakingState(false);
     if (!tts.synth) return;
     try { tts.synth.cancel(); } catch (_) {}
   }
 
-  function speakWord(text) {
+  // Web Speech API 폴백 재생 (기존 방식 그대로)
+  function speakWithSynth(text) {
     if (!tts.synth || !text) return false;
     try {
       if (!tts.voice) loadVoices();
@@ -2980,6 +3067,67 @@ button:focus-visible {
     } catch (_) {
       return false;
     }
+  }
+
+  // MP3 재생이 실패했을 때(같은 시도의 play() 거부와 error 이벤트가 겹쳐도) 한 번만 폴백한다.
+  function fallbackToSynth(word, token) {
+    if (token !== wordAudio.token) return false;
+    wordAudio.token += 1;
+    stopWordAudio();
+    setSpeakingState(false);
+    return speakWithSynth(word);
+  }
+
+  function audioFileFor(text) {
+    if (!text) return "";
+    return AUDIO_FILES[text] || AUDIO_FILES[String(text).toLowerCase()] || "";
+  }
+
+  function speakWord(text) {
+    if (!text) return false;
+    const word = String(text);
+    if (tts.timer !== null) {
+      clearTimeout(tts.timer);
+      tts.timer = null;
+    }
+    tts.active = null;
+    if (tts.synth && (tts.synth.speaking || tts.synth.pending)) {
+      try { tts.synth.cancel(); } catch (_) {}
+    }
+
+    const file = audioFileFor(word);
+    const audio = file ? ensureWordAudio() : null;
+    if (audio) {
+      try {
+        wordAudio.token += 1;
+        const token = wordAudio.token;
+        const url = AUDIO_BASE + file;
+        wordAudio.text = word;
+        if (wordAudio.src !== url || audio.error) {
+          wordAudio.src = url;
+          audio.src = url;
+        }
+        audio.muted = false;
+        audio.volume = 1;
+        try { audio.currentTime = 0; } catch (_) {}
+        const attempt = audio.play();
+        if (attempt && typeof attempt.then === "function") {
+          attempt.catch(() => { fallbackToSynth(word, token); });
+        }
+        return true;
+      } catch (_) {
+        // 재생 호출 자체가 실패하면 아래 Web Speech API 폴백으로 넘어간다.
+        wordAudio.text = "";
+      }
+    }
+    return speakWithSynth(word);
+  }
+
+  // 다음 문제의 발음을 미리 받아 두어(서비스 워커가 캐시에 저장) 재생 지연을 줄인다.
+  function prefetchWordAudio(text) {
+    const file = audioFileFor(text);
+    if (!file || typeof fetch !== "function") return;
+    try { fetch(AUDIO_BASE + file).catch(() => {}); } catch (_) {}
   }
 
   /* ───────────────────────── 화면 ───────────────────────── */
@@ -3266,9 +3414,10 @@ button:focus-visible {
 
     // 영→한: 문제에 영어 단어가 보이므로 듣기 버튼을 띄우고 자동으로 읽어 준다.
     // 한→영: 정답(영어 단어)을 미리 들려주면 안 되므로 피드백 때까지 버튼과 발음을 숨긴다.
-    if (el.speakBtn) el.speakBtn.hidden = !(tts.synth && q.mode === "en2ko");
+    if (el.speakBtn) el.speakBtn.hidden = q.mode !== "en2ko";
     setSpeakingState(false);
     if (q.mode === "en2ko" && soundOn) speakWord(q.en);
+    if (state.index + 1 < state.questions.length) prefetchWordAudio(state.questions[state.index + 1].en);
 
     el.choices.replaceChildren();
     q.choices.forEach((choice, i) => {
@@ -3369,7 +3518,7 @@ button:focus-visible {
     el.cardExample.classList.add("show");
 
     // 피드백 표시: 한→영은 이때 정답 영어 단어를 들려주고 듣기 버튼을 보여 준다.
-    if (el.speakBtn) el.speakBtn.hidden = !tts.synth;
+    if (el.speakBtn) el.speakBtn.hidden = false;
     setSpeakingState(false);
     if (q.mode === "ko2en" && soundOn) speakWord(q.en);
 
@@ -3590,6 +3739,7 @@ button:focus-visible {
     saveNick(nick);
     startBgm();
     getAudio();
+    unlockWordAudio();
     playStartSound();
     startRound();
   }
@@ -3619,7 +3769,7 @@ button:focus-visible {
   }
 
   ["pointerdown", "keydown"].forEach((type) => {
-    document.addEventListener(type, () => { startBgm(); }, { passive: true });
+    document.addEventListener(type, () => { startBgm(); unlockWordAudio(); }, { passive: true });
   });
 
   el.randomBtn.addEventListener("click", () => {
@@ -3670,6 +3820,7 @@ button:focus-visible {
   el.retryBtn.addEventListener("click", () => {
     startBgm();
     getAudio();
+    unlockWordAudio();
     playStartSound();
     startRound();
   });
