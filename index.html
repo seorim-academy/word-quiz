@@ -1,0 +1,2525 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<style id="app-fonts">
+/* 서림 영단어 스피드 퀴즈 — 앱이 쓰는 글꼴만 담은 로컬 글꼴 */
+@font-face{font-family:"Pretendard";src:url("fonts/Pretendard-Regular.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Pretendard";src:url("fonts/Pretendard-Bold.woff") format("woff");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Jua";src:url("fonts/Jua-Regular.woff") format("woff");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Gaegu";src:url("fonts/Gaegu-Regular.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Gaegu";src:url("fonts/Gaegu-Bold.woff") format("woff");font-weight:700;font-style:normal;font-display:swap}
+</style>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0c203d">
+<meta name="description" content="중곡동 서림학원 초등 영단어 스피드 퀴즈 · DAY 1~20 · 600단어">
+<title>서림 영단어 스피드 퀴즈 · 서림학원</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="서림 영단어">
+<style>
+/* ==========================================================================
+   이 화면이 될 수 있었던 세 가지
+   1) 책상 위 단어 플래시카드 더미 — 크림 종이, 잔잔한 그림자
+   2) 학교 운동장 트랙과 초시계 — 초록 잔디, 주황 레인, 숫자판
+   3) 교실 앞 게임쇼 퀴즈 부저 — 짙은 남색 무대, 크림색 문제 카드, 주황·민트 부저
+   고른 것: 3번. 서림학원 초등부의 '영단어 스피드 퀴즈'는 문제 카드를 보고
+   부저를 누르는 게임쇼의 순간이다. 깊은 남색 무대(#0c203d) 위에 크림색
+   문제 카드(#FFF8EA)를 크게 띄우고, 주황(#FF8B2C)과 민트(#35D6B4)를
+   점수·콤보·정답 피드백에만 쓴다. 화면은 한 번에 한 단계씩, 휴대폰 세로
+   화면을 꽉 채우는 게임기 콘솔처럼 놓는다.
+   ========================================================================== */
+
+:root {
+  --navy: #0c203d;
+  --navy-deep: #08182d;
+  --navy-mid: #16335a;
+  --navy-soft: #1a3a64;
+  --cream: #fff8ea;
+  --cream-soft: #f2e4ca;
+  --cream-shadow: #cbb792;
+  --orange: #ff8b2c;
+  --orange-deep: #c85f0d;
+  --orange-light: #ffb45f;
+  --yellow: #ffd34e;
+  --mint: #35d6b4;
+  --mint-deep: #0f7d67;
+  --green: #0b7a55;
+  --green-deep: #064f37;
+  --red: #c93b3b;
+  --red-deep: #8f2424;
+  --ink: #102342;
+  --muted: #5b6d84;
+  --font-display: "Jua", "Pretendard", "Apple SD Gothic Neo", sans-serif;
+  --font-body: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  --font-hand: "Gaegu", "Jua", cursive;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--cream);
+  font-family: var(--font-body);
+  background-color: var(--navy-deep);
+  background-image:
+    radial-gradient(ellipse 62% 36% at 12% 0%, rgba(255, 139, 44, 0.18), transparent 70%),
+    radial-gradient(ellipse 58% 34% at 92% 5%, rgba(53, 214, 180, 0.16), transparent 72%),
+    radial-gradient(circle, rgba(255, 248, 234, 0.055) 1.2px, transparent 1.5px);
+  background-size: auto, auto, 22px 22px;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--mint);
+  outline-offset: 3px;
+}
+
+[hidden] { display: none !important; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.app {
+  position: relative;
+  width: min(100%, 560px);
+  margin: 0 auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-left: max(18px, env(safe-area-inset-left));
+  padding-right: max(18px, env(safe-area-inset-right));
+  animation: screenIn 0.28s ease both;
+}
+
+/* ───────────────────────── 시작 화면 ───────────────────────── */
+
+#screen-start {
+  padding-top: max(20px, env(safe-area-inset-top));
+  padding-bottom: calc(112px + env(safe-area-inset-bottom));
+}
+
+.hero { padding: 2px 2px 18px; }
+
+.brand-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 248, 234, 0.13);
+  background: rgba(255, 248, 234, 0.065);
+  color: #c3d6ec;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.brand-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 0 0 3px rgba(53, 214, 180, 0.16);
+}
+
+.title {
+  margin: 14px 0 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.03;
+  letter-spacing: -0.025em;
+}
+
+.title-top {
+  display: block;
+  color: var(--cream);
+  font-size: clamp(35px, 10.8vw, 48px);
+}
+
+.title-bottom {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 2px;
+  color: var(--orange);
+  font-size: clamp(40px, 12.3vw, 56px);
+  text-shadow: 0 4px 0 rgba(0, 0, 0, 0.22);
+}
+
+.bolt-icon {
+  width: 0.72em;
+  height: 0.72em;
+  flex: 0 0 auto;
+  color: var(--mint);
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.18));
+}
+
+.tagline {
+  display: inline-block;
+  margin: 11px 0 0;
+  font-family: var(--font-hand);
+  font-size: clamp(21px, 5.9vw, 26px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: #ffe6a6;
+  white-space: nowrap;
+  transform: rotate(-1deg);
+  transform-origin: left center;
+}
+
+.mode-wrap { margin-bottom: 17px; }
+
+.section-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 2px 8px;
+}
+
+.section-label h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 19px;
+  line-height: 1.2;
+  color: var(--cream);
+}
+
+.section-label span {
+  font-size: 12px;
+  font-weight: 700;
+  color: #a9c0da;
+  text-align: right;
+}
+
+.mode-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 20px;
+  border: 1.5px solid rgba(255, 248, 234, 0.16);
+  background: #091b35;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.28);
+}
+
+.mode-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 50px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 15px;
+  background: transparent;
+  color: #aec1d8;
+  transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+}
+
+.mode-btn[aria-pressed="true"] {
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--cream-shadow), 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.mode-btn:active { transform: translateY(2px); }
+
+.mode-main {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.mode-sub {
+  font-size: 11px;
+  font-weight: 800;
+  opacity: 0.68;
+  white-space: nowrap;
+}
+
+.random-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 70px;
+  margin-bottom: 11px;
+  padding: 12px 14px;
+  border: 2px solid rgba(53, 214, 180, 0.55);
+  border-radius: 20px;
+  background: #14345c;
+  color: var(--cream);
+  text-align: left;
+  box-shadow: 0 5px 0 var(--navy-deep);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.random-btn[aria-pressed="true"] {
+  background: var(--mint);
+  border-color: var(--cream);
+  color: var(--ink);
+  box-shadow: 0 5px 0 var(--mint-deep);
+}
+
+.random-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--navy-deep);
+}
+
+.random-btn[aria-pressed="true"]:active { box-shadow: 0 1px 0 var(--mint-deep); }
+
+.random-bolt {
+  width: 33px;
+  height: 33px;
+  flex: 0 0 auto;
+  color: var(--mint);
+}
+
+.random-btn[aria-pressed="true"] .random-bolt { color: var(--ink); }
+
+.random-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.random-copy strong {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 1.15;
+}
+
+.random-copy small {
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1.25;
+  opacity: 0.8;
+}
+
+.check-circle {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1;
+  opacity: 0.45;
+}
+
+.random-btn[aria-pressed="true"] .check-circle {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--mint);
+  opacity: 1;
+}
+
+.random-btn[aria-pressed="true"] .check-circle::after { content: "✓"; }
+
+.day-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.day-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+  min-height: 57px;
+  padding: 5px 2px 4px;
+  border: 1.5px solid rgba(255, 248, 234, 0.16);
+  border-radius: 16px;
+  background: var(--navy-mid);
+  color: #dbe7f6;
+  box-shadow: 0 4px 0 var(--navy-deep);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.day-cap {
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.07em;
+  opacity: 0.62;
+}
+
+.day-num {
+  font-family: var(--font-display);
+  font-size: 23px;
+  line-height: 1.08;
+}
+
+.day-btn[aria-pressed="true"] {
+  border-color: var(--orange);
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--orange-deep);
+  transform: translateY(-2px);
+}
+
+.day-btn[aria-pressed="true"] .day-cap { color: var(--orange-deep); opacity: 0.82; }
+
+.day-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--navy-deep);
+}
+
+.day-btn[aria-pressed="true"]:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--orange-deep);
+}
+
+.selection-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  margin: 12px 2px 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  line-height: 1.25;
+  color: #e2ecf9;
+  word-break: keep-all;
+}
+
+.sel-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 0 0 3px rgba(255, 139, 44, 0.16);
+}
+
+/* ───────────────────────── 하단 고정 버튼 ───────────────────────── */
+
+.dock {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
+  padding:
+    18px max(18px, env(safe-area-inset-right))
+    calc(12px + env(safe-area-inset-bottom))
+    max(18px, env(safe-area-inset-left));
+  background: linear-gradient(180deg, rgba(8, 24, 45, 0) 0%, rgba(8, 24, 45, 0.92) 27%, var(--navy-deep) 64%);
+  pointer-events: none;
+}
+
+.dock-inner {
+  width: min(100%, 524px);
+  margin: 0 auto;
+  pointer-events: auto;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 15px;
+  border: 0;
+  border-radius: 20px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 1.15;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+}
+
+.btn-primary {
+  min-height: 60px;
+  background: var(--orange);
+  color: var(--ink);
+  font-size: 22px;
+  box-shadow: 0 6px 0 var(--orange-deep), 0 12px 22px rgba(0, 0, 0, 0.26);
+}
+
+.btn-primary:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--orange-deep);
+}
+
+.btn-secondary {
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: 0 5px 0 var(--cream-shadow);
+}
+
+.btn-secondary:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--cream-shadow);
+}
+
+.btn-arrow { width: 21px; height: 21px; flex: 0 0 auto; }
+
+/* ───────────────────────── 플레이 화면 ───────────────────────── */
+
+#screen-play {
+  padding-top: max(10px, env(safe-area-inset-top));
+  padding-bottom: calc(14px + env(safe-area-inset-bottom));
+}
+
+.play-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+}
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 1.5px solid rgba(255, 248, 234, 0.18);
+  border-radius: 14px;
+  background: rgba(255, 248, 234, 0.07);
+  color: var(--cream);
+}
+
+.icon-btn:active { transform: translateY(2px); }
+
+.progress-wrap { flex: 1; min-width: 0; }
+
+.progress-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+  font-size: 12.5px;
+  font-weight: 750;
+  line-height: 1.1;
+  color: #b6cae2;
+}
+
+.progress-top #playScope {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.progress-top #progressLabel {
+  flex: 0 0 auto;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 15px;
+  color: var(--cream);
+  letter-spacing: 0.01em;
+}
+
+.progress-track {
+  height: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 248, 234, 0.12);
+  border-radius: 999px;
+  background: #07182f;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.progress-fill {
+  width: 10%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--mint), var(--yellow));
+  transition: width 0.28s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.score-chip {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 1px;
+  min-width: 64px;
+  height: 44px;
+  flex: 0 0 auto;
+  padding: 0 10px;
+  border-radius: 15px;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-display);
+  box-shadow: 0 3px 0 var(--cream-shadow);
+}
+
+.score-chip #scoreVal { font-size: 22px; line-height: 1; }
+.score-chip .score-unit { font-size: 13px; }
+.score-chip.bump { animation: scoreBump 0.24s ease; }
+
+.play-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 34px;
+  margin-top: 9px;
+}
+
+.combo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 4px 11px;
+  border: 1.5px dashed rgba(255, 248, 234, 0.28);
+  border-radius: 999px;
+  color: #b8cbe2;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.combo-badge svg { width: 15px; height: 15px; flex: 0 0 auto; }
+
+.combo-badge.hot {
+  border: 1.5px solid #ffdba9;
+  background: var(--orange);
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--orange-deep);
+}
+
+.combo-badge.pop { animation: comboPop 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
+
+.mode-chip {
+  flex: 0 0 auto;
+  padding: 5px 10px;
+  border: 1px solid rgba(255, 248, 234, 0.13);
+  border-radius: 999px;
+  background: rgba(255, 248, 234, 0.07);
+  color: #b3c7e0;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.play-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  min-height: 0;
+  padding: 14px 0 4px;
+}
+
+.word-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 250px;
+  padding: 15px 18px 12px;
+  border-radius: 28px;
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: 0 9px 0 var(--cream-shadow), 0 22px 38px rgba(0, 0, 0, 0.27);
+  transition: box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.word-card.is-correct {
+  box-shadow: 0 9px 0 var(--cream-shadow), 0 0 0 4px var(--mint), 0 22px 38px rgba(0, 0, 0, 0.27);
+}
+
+.word-card.is-wrong {
+  box-shadow: 0 9px 0 var(--cream-shadow), 0 0 0 4px #ff7777, 0 22px 38px rgba(0, 0, 0, 0.27);
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.q-tag {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-size: 15px;
+  line-height: 1.1;
+}
+
+.mode-tag {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #efe2c9;
+  color: #50627a;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.prompt-zone {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 102px;
+  padding: 7px 0 5px;
+}
+
+.prompt {
+  max-width: 100%;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(44px, 14.5vw, 70px);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.prompt.size-m { font-size: clamp(34px, 10.8vw, 52px); }
+.prompt.size-s { font-size: clamp(26px, 8.2vw, 40px); line-height: 1.18; }
+.prompt.size-xs { font-size: clamp(22px, 6.8vw, 34px); line-height: 1.2; }
+
+.card-foot {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-height: 82px;
+}
+
+.prompt-hint {
+  margin: 0;
+  color: #5b6d84;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 15.5px;
+  line-height: 1.28;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.prompt-hint.ok { color: #08704f; }
+.prompt-hint.bad { color: #b33434; }
+
+.example {
+  display: none;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--cream-soft);
+  color: #34465e;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+  word-break: keep-all;
+}
+
+.example.show { display: block; animation: exampleIn 0.18s ease both; }
+.example .ex-en { margin: 0; color: #142b4d; font-weight: 750; }
+.example .ex-ko { margin: 1px 0 0; color: #50637a; }
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 74px;
+  padding: 12px 12px;
+  border: 2px solid #e7d6b6;
+  border-radius: 19px;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(18px, 5.2vw, 22px);
+  line-height: 1.22;
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  box-shadow: 0 5px 0 #c9b48f, 0 10px 18px rgba(0, 0, 0, 0.16);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease, color 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+  animation: choiceIn 0.24s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 35ms);
+}
+
+.choice:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #c9b48f;
+}
+
+.choice:disabled { cursor: default; }
+
+.choice.right {
+  border-color: #78ddbb;
+  background: var(--green);
+  color: #fffdf7;
+  opacity: 1;
+  box-shadow: 0 5px 0 var(--green-deep);
+}
+
+.choice.wrong {
+  border-color: #ffaaaa;
+  background: var(--red);
+  color: #fffdf7;
+  opacity: 1;
+  box-shadow: 0 5px 0 var(--red-deep);
+}
+
+.choice.dim {
+  opacity: 0.32;
+  box-shadow: 0 3px 0 #b7a583;
+  transform: translateY(2px);
+}
+
+.choice.picked { animation: choicePicked 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; animation-delay: 0ms; }
+
+.choice.right::after,
+.choice.wrong::after {
+  position: absolute;
+  top: 6px;
+  right: 9px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.choice.right::after { content: "✓"; }
+.choice.wrong::after { content: "✕"; }
+
+/* ───────────────────────── 결과 화면 ───────────────────────── */
+
+#screen-result {
+  padding-top: max(20px, env(safe-area-inset-top));
+  padding-bottom: calc(112px + env(safe-area-inset-bottom));
+}
+
+.result-hero {
+  padding: 6px 0 16px;
+  text-align: center;
+}
+
+.result-meta {
+  display: inline-block;
+  margin: 0;
+  padding: 5px 12px;
+  border: 1px solid rgba(255, 248, 234, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 248, 234, 0.08);
+  color: #c1d4eb;
+  font-size: 12.5px;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.result-tier {
+  margin: 12px 0 0;
+  color: var(--yellow);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(38px, 11.6vw, 54px);
+  line-height: 1.1;
+  text-shadow: 0 4px 0 rgba(0, 0, 0, 0.22);
+  animation: tierIn 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+
+.scoreline {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 4px;
+  margin: 8px 0 0;
+  line-height: 1;
+}
+
+#finalScore {
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(68px, 22vw, 98px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-shadow: 0 5px 0 rgba(0, 0, 0, 0.24);
+}
+
+.score-unit {
+  color: var(--orange);
+  font-family: var(--font-display);
+  font-size: clamp(24px, 7.5vw, 32px);
+}
+
+.score-sep {
+  margin: 0 6px;
+  color: rgba(255, 248, 234, 0.35);
+  font-family: var(--font-display);
+  font-size: clamp(24px, 7.5vw, 32px);
+}
+
+#finalCount {
+  color: var(--mint);
+  font-family: var(--font-display);
+  font-size: clamp(26px, 8vw, 36px);
+}
+
+.result-sub {
+  max-width: 315px;
+  margin: 10px auto 0;
+  color: #c9d9ec;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.best-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 21px;
+  padding: 13px 15px;
+  border: 1.5px solid rgba(53, 214, 180, 0.46);
+  border-radius: 20px;
+  background: #14335b;
+  box-shadow: 0 5px 0 var(--navy-deep);
+}
+
+.best-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.best-label {
+  color: #afc7e2;
+  font-size: 12.5px;
+  font-weight: 750;
+  line-height: 1.25;
+  word-break: keep-all;
+}
+
+.best-value {
+  color: var(--mint);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+.new-record {
+  flex: 0 0 auto;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--orange);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 14px;
+  line-height: 1.1;
+  box-shadow: 0 3px 0 var(--orange-deep);
+  transform: rotate(2deg);
+}
+
+.review-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 2px 10px;
+}
+
+.review-head h2 {
+  margin: 0;
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.review-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--orange);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.review-card {
+  padding: 14px 15px 13px;
+  border-radius: 22px;
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: 0 5px 0 var(--cream-shadow), 0 10px 18px rgba(0, 0, 0, 0.15);
+  animation: choiceIn 0.25s ease both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+.rv-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.rv-word {
+  min-width: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.rv-pos {
+  flex: 0 0 auto;
+  padding: 3px 7px;
+  border-radius: 8px;
+  background: #e8d9bc;
+  color: #46586f;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.rv-day {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(53, 214, 180, 0.18);
+  color: #0b7a64;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.rv-meaning {
+  margin-top: 2px;
+  color: #2c405b;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+
+.rv-ex {
+  margin-top: 9px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: var(--cream-soft);
+}
+
+.rv-ex-en {
+  margin: 0;
+  color: #142b4d;
+  font-size: 13.5px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.rv-ex-ko {
+  margin: 2px 0 0;
+  color: #50637a;
+  font-size: 13px;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+.all-correct {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 22px;
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: 0 5px 0 var(--cream-shadow);
+}
+
+.all-correct svg {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  color: var(--green);
+}
+
+.all-correct strong {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 1.25;
+}
+
+.all-correct span {
+  display: block;
+  margin-top: 2px;
+  color: #50637a;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+.result-dock .dock-inner {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 10px;
+}
+
+.result-dock .btn {
+  min-height: 56px;
+  padding: 8px 10px;
+  font-size: clamp(16px, 4.6vw, 19px);
+  white-space: nowrap;
+}
+
+/* ───────────────────────── 나가기 확인 모달 ───────────────────────── */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(4, 13, 26, 0.74);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.modal {
+  width: min(100%, 360px);
+  padding: 24px 20px 20px;
+  border-radius: 26px;
+  background: var(--cream);
+  color: var(--ink);
+  text-align: center;
+  box-shadow: 0 10px 0 var(--cream-shadow), 0 28px 60px rgba(0, 0, 0, 0.4);
+  animation: modalIn 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+
+.modal h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 25px;
+  line-height: 1.2;
+}
+
+.modal p {
+  margin: 0 0 18px;
+  color: #52647c;
+  font-size: 14.5px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.modal .btn {
+  min-height: 52px;
+  padding: 8px 10px;
+  font-size: 18px;
+  white-space: nowrap;
+}
+
+.modal .btn-secondary { box-shadow: 0 4px 0 var(--cream-shadow); }
+.modal .btn-navy {
+  background: var(--ink);
+  color: var(--cream);
+  box-shadow: 0 4px 0 #07162b;
+}
+
+.modal .btn-navy:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #07162b;
+}
+
+/* ───────────────────────── 소리 토글 · 왕중왕전 ───────────────────────── */
+
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sound-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 2px solid rgba(53, 214, 180, 0.78);
+  border-radius: 16px;
+  background: rgba(53, 214, 180, 0.18);
+  color: var(--cream);
+  font-size: 24px;
+  line-height: 1;
+  box-shadow: 0 4px 0 var(--navy-deep);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.sound-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--navy-deep);
+}
+
+.sound-btn.is-muted {
+  border: 2px dashed rgba(255, 248, 234, 0.36);
+  background: rgba(255, 248, 234, 0.07);
+}
+
+.play-head .sound-btn,
+.screen-top-row .sound-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  font-size: 22px;
+}
+
+.screen-top-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 4px;
+}
+
+.king-wrap { margin-top: 22px; }
+
+.king-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.king-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 66px;
+  padding: 9px 12px;
+  border: 2px solid rgba(255, 211, 78, 0.55);
+  border-radius: 19px;
+  background: #17335a;
+  color: var(--cream);
+  text-align: left;
+  box-shadow: 0 5px 0 var(--navy-deep);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.king-day {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(17px, 5.2vw, 21px);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.king-sub {
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  opacity: 0.82;
+  white-space: nowrap;
+}
+
+.king-btn[aria-pressed="true"] {
+  border-color: var(--yellow);
+  background: var(--yellow);
+  color: var(--ink);
+  box-shadow: 0 5px 0 #b8891c;
+  transform: translateY(-2px);
+}
+
+.king-btn[aria-pressed="true"] .king-sub { opacity: 0.9; color: #5e4400; }
+
+.king-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--navy-deep);
+}
+
+.king-btn[aria-pressed="true"]:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #b8891c;
+}
+
+/* ───────────────────────── 조각 장식 & 움직임 ───────────────────────── */
+
+.confetti-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -14px;
+  left: var(--x);
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--c);
+  opacity: 0;
+  animation: confettiFall var(--dur) var(--delay) cubic-bezier(0.2, 0.7, 0.4, 1) forwards;
+}
+
+@keyframes screenIn {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes choiceIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes choicePicked {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.045); }
+  100% { transform: scale(1); }
+}
+
+@keyframes scoreBump {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.14) rotate(-2deg); }
+  100% { transform: scale(1); }
+}
+
+@keyframes comboPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.14) rotate(-2deg); }
+  100% { transform: scale(1); }
+}
+
+@keyframes exampleIn {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes tierIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.86) rotate(-2deg); }
+  to { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes confettiFall {
+  0% { opacity: 0; transform: translate3d(0, -12px, 0) rotate(0deg); }
+  10% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--drift), 105vh, 0) rotate(var(--rot)); }
+}
+
+@media (max-width: 360px) {
+  .screen {
+    padding-left: max(14px, env(safe-area-inset-left));
+    padding-right: max(14px, env(safe-area-inset-right));
+  }
+  .day-grid { gap: 6px; }
+  .choices { gap: 8px; }
+  .word-card { padding-left: 15px; padding-right: 15px; }
+  .random-copy strong { font-size: 19px; }
+  .play-head { gap: 6px; }
+  .score-chip { min-width: 54px; padding: 0 7px; }
+  .score-chip #scoreVal { font-size: 20px; }
+  .score-chip .score-unit { font-size: 12px; }
+  .progress-top { gap: 3px; font-size: 11px; letter-spacing: -0.02em; }
+  .progress-top #progressLabel { font-size: 13px; letter-spacing: 0; }
+  .king-btn { padding: 8px 10px; }
+  .king-sub { font-size: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .confetti-piece { display: none; }
+}
+</style>
+</head>
+<body>
+<audio id="bgm" src="bgm.mp3" loop preload="auto"></audio>
+<div class="app" id="app">
+
+  <!-- 시작 화면 -->
+  <section id="screen-start" class="screen start-screen" aria-label="퀴즈 시작">
+    <header class="hero">
+      <div class="hero-top">
+        <div class="brand-line"><span class="brand-dot" aria-hidden="true"></span><span>중곡동 서림학원 · 초등 영단어</span></div>
+        <button type="button" class="sound-btn" data-sound-toggle aria-label="배경음악 끄기" aria-pressed="true">🔊</button>
+      </div>
+      <h1 class="title">
+        <span class="title-top">서림 영단어</span>
+        <span class="title-bottom">
+          <svg class="bolt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+          스피드 퀴즈
+        </span>
+      </h1>
+      <p class="tagline">15문제면 끝! 신나는 영단어 게임!</p>
+    </header>
+
+    <section class="mode-wrap" aria-labelledby="modeLabel">
+      <div class="section-label">
+        <h2 id="modeLabel">퀴즈 방향</h2>
+        <span>기본은 영 → 한</span>
+      </div>
+      <div class="mode-seg" role="group" aria-labelledby="modeLabel">
+        <button type="button" class="mode-btn" data-mode="en2ko" aria-pressed="true" aria-label="영어를 보고 한국어 뜻 고르기">
+          <span class="mode-main">영 → 한</span><span class="mode-sub">뜻 고르기</span>
+        </button>
+        <button type="button" class="mode-btn" data-mode="ko2en" aria-pressed="false" aria-label="한국어 뜻을 보고 영어 단어 고르기">
+          <span class="mode-main">한 → 영</span><span class="mode-sub">단어 고르기</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="scope-wrap" aria-labelledby="scopeLabel">
+      <div class="section-label">
+        <h2 id="scopeLabel">문제 고르기</h2>
+        <span>DAY 1~20 · 600단어</span>
+      </div>
+      <button type="button" class="random-btn" id="randomBtn" aria-pressed="false">
+        <svg class="random-bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+        <span class="random-copy">
+          <strong>랜덤 15문제 도전!</strong>
+          <small>전체 600단어에서 골고루 나와요</small>
+        </span>
+        <span class="check-circle" aria-hidden="true"></span>
+      </button>
+      <div class="day-grid" id="dayGrid" role="group" aria-label="DAY 1부터 20까지"></div>
+      <p class="selection-line"><span class="sel-dot" aria-hidden="true"></span><span id="selectedTheme">DAY 1 · 나와 가족 · 인사말</span></p>
+    </section>
+
+    <section class="king-wrap" aria-labelledby="kingLabel">
+      <div class="section-label">
+        <h2 id="kingLabel">🏆 왕중왕전</h2>
+        <span>5일씩 묶어 · 30문제</span>
+      </div>
+      <div class="king-grid" id="kingGrid" role="group" aria-label="왕중왕전 코스 네 개"></div>
+    </section>
+  </section>
+
+  <!-- 플레이 화면 -->
+  <section id="screen-play" class="screen play-screen" aria-label="퀴즈 풀기" hidden>
+    <div class="play-head">
+      <button type="button" id="quitBtn" class="icon-btn" aria-label="퀴즈 그만하기">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="progress-wrap">
+        <div class="progress-top"><span id="playScope">DAY 1</span><span id="progressLabel">1 / 15</span></div>
+        <div class="progress-track" id="progressBar" role="progressbar" aria-label="문제 진행 상황" aria-valuemin="1" aria-valuemax="15" aria-valuenow="1">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+      <div class="score-chip" id="scoreChip" aria-label="현재 점수"><span id="scoreVal">0</span><span class="score-unit">점</span></div>
+      <button type="button" class="sound-btn" data-sound-toggle aria-label="배경음악 끄기" aria-pressed="true">🔊</button>
+    </div>
+
+    <div class="play-sub">
+      <div class="combo-badge" id="comboBadge">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" fill="currentColor"/></svg>
+        <span id="comboText">콤보 0</span>
+      </div>
+      <span class="mode-chip" id="playMode">영 → 한</span>
+    </div>
+
+    <main class="play-main">
+      <article class="word-card" id="wordCard">
+        <div class="card-top">
+          <span class="q-tag" id="qTag">Q 1</span>
+          <span class="mode-tag" id="cardMode">영 → 한</span>
+        </div>
+        <div class="prompt-zone"><p class="prompt" id="promptText"></p></div>
+        <div class="card-foot">
+          <p class="prompt-hint" id="promptHint"></p>
+          <div class="example" id="cardExample">
+            <p class="ex-en" id="exEn"></p>
+            <p class="ex-ko" id="exKo"></p>
+          </div>
+        </div>
+      </article>
+      <div class="choices" id="choices" role="group" aria-label="보기 네 개"></div>
+    </main>
+  </section>
+
+  <!-- 결과 화면 -->
+  <section id="screen-result" class="screen result-screen" aria-label="퀴즈 결과" hidden>
+    <div class="screen-top-row">
+      <button type="button" class="sound-btn" data-sound-toggle aria-label="배경음악 끄기" aria-pressed="true">🔊</button>
+    </div>
+    <div class="result-hero">
+      <p class="result-meta" id="resultMeta">DAY 1 · 영 → 한</p>
+      <p class="result-tier" id="tierText">단어왕 🏆</p>
+      <div class="scoreline">
+        <strong id="finalScore">100</strong><span class="score-unit">점</span><span class="score-sep">·</span><span id="finalCount">15/15</span>
+      </div>
+      <p class="result-sub" id="resultSub"></p>
+    </div>
+
+    <div class="best-card">
+      <div class="best-copy">
+        <span class="best-label" id="bestLabel"></span>
+        <strong class="best-value" id="bestValue"></strong>
+      </div>
+      <span class="new-record" id="newRecord" hidden>새 기록!</span>
+    </div>
+
+    <section class="review" aria-labelledby="reviewTitle">
+      <div class="review-head">
+        <h2 id="reviewTitle">틀린 단어 복습</h2>
+        <span class="review-count" id="reviewCount">0개</span>
+      </div>
+      <div class="review-list" id="reviewList"></div>
+    </section>
+  </section>
+
+  <div class="dock" id="startDock">
+    <div class="dock-inner">
+      <button type="button" class="btn btn-primary" id="startBtn">
+        <span id="startBtnLabel">DAY 1 시작하기</span>
+        <svg class="btn-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="dock result-dock" id="resultDock" hidden>
+    <div class="dock-inner">
+      <button type="button" class="btn btn-primary" id="retryBtn">다시 도전하기</button>
+      <button type="button" class="btn btn-secondary" id="homeBtn">다른 DAY 고르기</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="quitModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="quitTitle">
+      <h2 id="quitTitle">그만 풀까요?</h2>
+      <p>지금 나가면 이번 라운드 기록은 남지 않아요.<br>계속 풀면 지금까지 맞힌 점수가 그대로 남아요.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="keepPlayingBtn">계속 풀기</button>
+        <button type="button" class="btn btn-navy" id="leaveBtn">나가기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sr-only" id="liveSummary" aria-live="polite"></div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const VOCAB = {"title":"초등 필수 영단어장","subtitle":"DAY 1~20 · 600 Words","totalWords":600,"days":[{"no":1,"theme":"나와 가족 · 인사말","words":[["family","명","가족","My family is big.","우리 가족은 식구가 많다."],["mother","명","어머니","My mother is a teacher.","우리 어머니는 선생님이시다."],["father","명","아버지","My father cooks well.","우리 아버지는 요리를 잘하신다."],["parents","명","부모님","My parents love me.","부모님은 나를 사랑하신다."],["brother","명","형, 오빠, 남동생","My brother likes soccer.","우리 형은 축구를 좋아한다."],["sister","명","누나, 언니, 여동생","My sister likes music.","우리 언니는 음악을 좋아한다."],["grandmother","명","할머니","My grandmother lives with us.","할머니는 우리와 함께 사신다."],["grandfather","명","할아버지","My grandfather tells funny stories.","할아버지는 재미있는 이야기를 해 주신다."],["uncle","명","삼촌, 외삼촌","My uncle lives in Busan.","삼촌은 부산에 사신다."],["aunt","명","이모, 고모","My aunt makes cookies.","고모는 쿠키를 만드신다."],["cousin","명","사촌","My cousin is my best friend.","내 사촌은 나의 가장 친한 친구다."],["baby","명","아기","The baby is sleeping.","아기가 자고 있다."],["son","명","아들","He is their only son.","그는 그들의 외아들이다."],["daughter","명","딸","She is my daughter.","그녀는 내 딸이다."],["friend","명","친구","You are my best friend.","너는 나의 가장 친한 친구야."],["name","명","이름","My name is Mina.","내 이름은 미나야."],["age","명","나이","What is your age?","너는 몇 살이니?"],["birthday","명","생일","My birthday is in May.","내 생일은 5월이다."],["home","명","집, 가정","I am at home now.","나는 지금 집에 있다."],["house","명","집, 주택","Their house has a big garden.","그들의 집에는 큰 정원이 있다."],["mom","명","엄마","I love my mom.","나는 엄마를 사랑한다."],["dad","명","아빠","I walk with my dad.","나는 아빠와 함께 걷는다."],["kid","명","아이","The kid is very happy.","그 아이는 매우 행복하다."],["pet","명","반려동물","My pet is a small dog.","내 반려동물은 작은 개다."],["hug","동","껴안다, 안아 주다","I hug my mother.","나는 어머니를 껴안는다."],["hello","감","안녕","Hello, my name is Mina.","안녕, 내 이름은 미나야."],["hi","감","안녕","Hi, how are you?","안녕, 어떻게 지내니?"],["goodbye","감","안녕히 가세요","Goodbye, see you tomorrow.","안녕히 가세요, 내일 만나요."],["please","부","부디, 제발","Please help me.","나를 도와주세요."],["thanks","명","감사, 고마움","Thanks for your help.","도와줘서 고마워."]]},{"no":2,"theme":"우리 집과 물건","words":[["room","명","방","My room is small but clean.","내 방은 작지만 깨끗하다."],["door","명","문","Please close the door.","문을 닫아 주세요."],["window","명","창문","Open the window, please.","창문을 열어 주세요."],["bed","명","침대","The cat is under the bed.","고양이가 침대 아래에 있다."],["table","명","탁자, 식탁","The book is on the table.","책이 탁자 위에 있다."],["chair","명","의자","Sit on this chair.","이 의자에 앉아라."],["kitchen","명","부엌","Mom is in the kitchen.","엄마는 부엌에 계신다."],["garden","명","정원","We have a small garden.","우리는 작은 정원이 있다."],["desk","명","책상","My desk is near the window.","내 책상은 창문 근처에 있다."],["sofa","명","소파","Dad is on the sofa.","아빠는 소파에 계신다."],["lamp","명","램프, 등","Turn on the lamp.","램프를 켜라."],["clock","명","시계","The clock says three.","시계는 3시를 가리킨다."],["mirror","명","거울","She looks in the mirror.","그녀는 거울을 본다."],["bath","명","목욕, 욕조","I take a bath every night.","나는 매일 밤 목욕한다."],["towel","명","수건","This towel is soft.","이 수건은 부드럽다."],["soap","명","비누","Wash your hands with soap.","비누로 손을 씻어라."],["key","명","열쇠","I can't find my key.","나는 내 열쇠를 찾을 수 없다."],["cup","명","컵","Please wash the cup.","컵을 씻어 주세요."],["box","명","상자","Put the toys in the box.","장난감을 상자에 넣어라."],["bag","명","가방","My bag is heavy.","내 가방은 무겁다."],["bedroom","명","침실","My bedroom is next to the kitchen.","내 침실은 부엌 옆에 있다."],["bathroom","명","욕실","The bathroom is over there.","욕실은 저쪽에 있다."],["spoon","명","숟가락","Eat the soup with a spoon.","수프를 숟가락으로 먹어라."],["fork","명","포크","I eat cake with a fork.","나는 포크로 케이크를 먹는다."],["knife","명","칼","The knife is sharp.","그 칼은 날카롭다."],["plate","명","접시","Put the apple on the plate.","사과를 접시 위에 놓아라."],["bowl","명","그릇, 사발","This bowl is full of rice.","이 그릇에는 밥이 가득하다."],["bottle","명","병","The bottle is on the table.","그 병은 탁자 위에 있다."],["fridge","명","냉장고","The milk is in the fridge.","우유는 냉장고에 있다."],["blanket","명","담요","The blanket is warm.","그 담요는 따뜻하다."]]},{"no":3,"theme":"학교와 교실","words":[["school","명","학교","I like my school.","나는 우리 학교가 좋다."],["teacher","명","선생님","Our teacher is very kind.","우리 선생님은 매우 친절하시다."],["student","명","학생","I am a good student.","나는 좋은 학생이다."],["classroom","명","교실","Our classroom is on the second floor.","우리 교실은 2층에 있다."],["book","명","책","I read a book every night.","나는 매일 밤 책을 읽는다."],["notebook","명","공책","Write it in your notebook.","그것을 공책에 써라."],["pencil","명","연필","I need a sharp pencil.","나는 뾰족한 연필이 필요하다."],["eraser","명","지우개","May I borrow your eraser?","네 지우개를 빌려도 될까?"],["board","명","칠판","Look at the board.","칠판을 보아라."],["computer","명","컴퓨터","We use a computer in class.","우리는 수업 시간에 컴퓨터를 사용한다."],["library","명","도서관","I read books in the library.","나는 도서관에서 책을 읽는다."],["English","명","영어","English is fun.","영어는 재미있다."],["math","명","수학","I am good at math.","나는 수학을 잘한다."],["science","명","과학","We do science in the lab.","우리는 실험실에서 과학 공부를 한다."],["music","명","음악","I listen to music after school.","나는 방과 후에 음악을 듣는다."],["art","명","미술","We draw in art class.","우리는 미술 시간에 그림을 그린다."],["test","명","시험, 평가","We have a test today.","오늘 우리는 시험이 있다."],["page","명","쪽, 페이지","Open your book to page ten.","책의 10쪽을 펴라."],["word","명","단어","I know this word.","나는 이 단어를 안다."],["question","명","질문","May I ask a question?","질문해도 될까요?"],["pen","명","펜","May I use your pen?","네 펜을 써도 될까?"],["marker","명","마커, 매직펜","I write my name with a marker.","나는 매직펜으로 내 이름을 쓴다."],["folder","명","폴더, 서류철","Put the paper in your folder.","종이를 폴더에 넣어라."],["paint","명","물감, 페인트","We use paint in art class.","우리는 미술 시간에 물감을 사용한다."],["piano","명","피아노","She plays the piano well.","그녀는 피아노를 잘 친다."],["violin","명","바이올린","I practice the violin every day.","나는 매일 바이올린을 연습한다."],["gym","명","체육관","We play basketball in the gym.","우리는 체육관에서 농구를 한다."],["playground","명","운동장, 놀이터","We run on the playground.","우리는 운동장에서 달린다."],["flag","명","국기, 깃발","The flag is red and blue.","그 깃발은 빨간색과 파란색이다."],["diary","명","일기","I write in my diary every night.","나는 매일 밤 일기에 쓴다."]]},{"no":4,"theme":"학교생활과 공부","words":[["study","동","공부하다","I study English every day.","나는 매일 영어를 공부한다."],["read","동","읽다","I read the story aloud.","나는 그 이야기를 소리 내어 읽는다."],["write","동","쓰다","Please write your name here.","여기에 이름을 써 주세요."],["listen","동","듣다","Listen to the teacher.","선생님 말씀을 들어라."],["speak","동","말하다","I can speak English a little.","나는 영어를 조금 말할 수 있다."],["learn","동","배우다","We learn new words today.","우리는 오늘 새로운 단어를 배운다."],["ask","동","묻다","Ask your teacher for help.","선생님께 도움을 청해라."],["answer","동","대답하다","Please answer the question.","질문에 대답해 주세요."],["draw","동","그리다","I draw a cat.","나는 고양이를 그린다."],["count","동","세다","Can you count to twenty?","스무 개까지 셀 수 있니?"],["spell","동","철자를 쓰다","Can you spell your name?","네 이름의 철자를 쓸 수 있니?"],["class","명","수업, 반","Our class starts at nine.","우리 수업은 9시에 시작한다."],["lesson","명","수업, 교훈","The lesson is easy today.","오늘 수업은 쉽다."],["schoolbag","명","책가방","My schoolbag is new.","내 책가방은 새것이다."],["paper","명","종이","I need a piece of paper.","나는 종이 한 장이 필요하다."],["glue","명","풀","Pass me the glue, please.","풀을 나에게 건네 주세요."],["scissors","명","가위","These scissors are sharp.","이 가위는 날카롭다."],["ruler","명","자","Use a ruler to draw a line.","선을 그릴 때 자를 사용하라."],["crayon","명","크레용","I have a red crayon.","나는 빨간 크레용이 있다."],["chalk","명","분필","The teacher writes with chalk.","선생님은 분필로 쓰신다."],["homework","명","숙제","I do my homework at school.","나는 학교에서 숙제를 한다."],["practice","동","연습하다","I practice the piano after school.","나는 방과 후에 피아노를 연습한다."],["check","동","확인하다, 검사하다","Check your answers one more time.","답을 한 번 더 확인해라."],["erase","동","지우다","Please erase the board.","칠판을 지워 주세요."],["share","동","나누다","I share my snack with my friend.","나는 친구와 간식을 나눈다."],["repeat","동","따라 하다, 반복하다","Please repeat after me.","나를 따라 말해 주세요."],["finish","동","끝내다","I finish my homework before dinner.","나는 저녁 전에 숙제를 끝낸다."],["begin","동","시작하다","The class will begin soon.","수업이 곧 시작될 것이다."],["group","명","모둠, 무리","We work in a group.","우리는 모둠으로 활동한다."],["classmate","명","반 친구","My classmate is very friendly.","내 반 친구는 매우 다정하다."]]},{"no":5,"theme":"동물","words":[["animal","명","동물","I love every animal.","나는 모든 동물을 사랑한다."],["dog","명","개","The dog is very cute.","그 개는 매우 귀엽다."],["cat","명","고양이","My cat likes milk.","내 고양이는 우유를 좋아한다."],["bird","명","새","A bird is singing.","새가 노래하고 있다."],["fish","명","물고기","The fish swims fast.","그 물고기는 빨리 헤엄친다."],["rabbit","명","토끼","The rabbit has long ears.","토끼는 긴 귀가 있다."],["tiger","명","호랑이","A tiger is strong.","호랑이는 힘이 세다."],["elephant","명","코끼리","The elephant has a long nose.","코끼리는 긴 코를 가지고 있다."],["monkey","명","원숭이","The monkey eats a banana.","원숭이가 바나나를 먹는다."],["horse","명","말","I ride a horse.","나는 말을 탄다."],["cow","명","소, 암소","The cow gives us milk.","소는 우리에게 우유를 준다."],["pig","명","돼지","The pig is fat.","그 돼지는 뚱뚱하다."],["sheep","명","양","The sheep is white.","양은 하얗다."],["duck","명","오리","The duck swims in the pond.","오리가 연못에서 헤엄친다."],["chicken","명","닭, 닭고기","I see a chicken on the farm.","나는 농장에서 닭을 본다."],["lion","명","사자","The lion is the king of animals.","사자는 동물의 왕이다."],["bear","명","곰","The bear is big and strong.","곰은 크고 힘이 세다."],["mouse","명","쥐","The mouse likes cheese.","쥐는 치즈를 좋아한다."],["snake","명","뱀","The snake is long.","뱀은 길다."],["frog","명","개구리","The frog lives near water.","개구리는 물가에 산다."],["giraffe","명","기린","The giraffe has a long neck.","기린은 긴 목을 가지고 있다."],["zebra","명","얼룩말","The zebra is black and white.","얼룩말은 검은색과 흰색이다."],["deer","명","사슴","The deer runs fast.","사슴은 빨리 달린다."],["fox","명","여우","The fox has a long tail.","여우는 긴 꼬리가 있다."],["wolf","명","늑대","The wolf lives in the forest.","늑대는 숲에 산다."],["squirrel","명","다람쥐","The squirrel climbs a tree.","다람쥐는 나무를 오른다."],["panda","명","판다","The panda eats bamboo.","판다는 대나무를 먹는다."],["kangaroo","명","캥거루","The kangaroo jumps far.","캥거루는 멀리 뛴다."],["bee","명","벌, 꿀벌","A bee is on the flower.","벌이 꽃 위에 있다."],["butterfly","명","나비","The butterfly is yellow.","그 나비는 노랗다."]]},{"no":6,"theme":"자연과 날씨","words":[["tree","명","나무","The tree is very tall.","그 나무는 매우 높다."],["flower","명","꽃","This flower smells good.","이 꽃은 향기가 좋다."],["grass","명","풀, 잔디","We sit on the grass.","우리는 풀밭에 앉는다."],["leaf","명","잎","A leaf falls from the tree.","나뭇잎 하나가 나무에서 떨어진다."],["mountain","명","산","We climb the mountain.","우리는 산을 오른다."],["river","명","강","The river runs to the sea.","강은 바다로 흐른다."],["sea","명","바다","We swim in the sea.","우리는 바다에서 수영한다."],["sky","명","하늘","The sky is blue today.","오늘 하늘은 파랗다."],["sun","명","해, 태양","The sun is in the sky.","태양은 하늘에 있다."],["moon","명","달","I see the moon at night.","나는 밤에 달을 본다."],["star","명","별","I see a bright star.","나는 밝은 별을 본다."],["rain","명","비","The rain stops soon.","비가 곧 그친다."],["snow","명","눈","The snow is falling.","눈이 내리고 있다."],["wind","명","바람","The wind is cold.","바람이 차갑다."],["cloud","명","구름","A white cloud is in the sky.","하얀 구름이 하늘에 있다."],["weather","명","날씨","The weather is nice today.","오늘 날씨는 좋다."],["hot","형","더운","It is hot in summer.","여름에는 덥다."],["cold","형","추운","It is cold in the morning.","아침에는 춥다."],["warm","형","따뜻한","Spring is warm.","봄은 따뜻하다."],["beautiful","형","아름다운","She has a beautiful smile.","그녀는 아름다운 미소를 짓는다."],["stone","명","돌","The bridge is made of stone.","그 다리는 돌로 만들어졌다."],["sand","명","모래","We play in the sand at the beach.","우리는 해변 모래에서 논다."],["forest","명","숲","The forest is full of trees.","그 숲은 나무로 가득하다."],["lake","명","호수","We swim in the lake.","우리는 호수에서 수영한다."],["ocean","명","바다, 대양","The ocean is deep and blue.","바다는 깊고 파랗다."],["wave","명","파도","A big wave comes to the beach.","큰 파도가 해변으로 온다."],["season","명","계절","Spring is my favorite season.","봄은 내가 가장 좋아하는 계절이다."],["spring","명","봄","We fly kites in spring.","우리는 봄에 연을 날린다."],["summer","명","여름","I like summer.","나는 여름을 좋아한다."],["autumn","명","가을","Autumn is a beautiful season.","가을은 아름다운 계절이다."]]},{"no":7,"theme":"음식","words":[["food","명","음식","Korean food is delicious.","한국 음식은 맛있다."],["rice","명","쌀, 밥","We eat rice every day.","우리는 매일 밥을 먹는다."],["bread","명","빵","I eat bread for breakfast.","나는 아침으로 빵을 먹는다."],["milk","명","우유","Drink your milk.","우유를 마셔라."],["water","명","물","Please give me some water.","물 좀 주세요."],["juice","명","주스","I like apple juice.","나는 사과 주스가 좋다."],["egg","명","달걀","I eat an egg every morning.","나는 매일 아침 달걀을 먹는다."],["meat","명","고기","The meat is very soft.","그 고기는 매우 부드럽다."],["fruit","명","과일","I eat fruit every day.","나는 매일 과일을 먹는다."],["apple","명","사과","This apple is sweet.","이 사과는 달다."],["banana","명","바나나","The banana is yellow.","바나나는 노랗다."],["grape","명","포도","The grape is small and sweet.","포도는 작고 달다."],["vegetable","명","채소","A carrot is a vegetable.","당근은 채소이다."],["soup","명","수프, 국","The soup is hot.","수프가 뜨겁다."],["cake","명","케이크","Mom makes a birthday cake.","엄마는 생일 케이크를 만드신다."],["candy","명","사탕","Don't eat too much candy.","사탕을 너무 많이 먹지 마라."],["cookie","명","쿠키, 과자","I want a cookie.","나는 쿠키가 하나 먹고 싶다."],["pizza","명","피자","We share a pizza.","우리는 피자를 나누어 먹는다."],["hamburger","명","햄버거","The hamburger is big.","햄버거가 크다."],["sandwich","명","샌드위치","I made a sandwich for lunch.","나는 점심으로 샌드위치를 만들었다."],["cheese","명","치즈","I put cheese in my sandwich.","나는 샌드위치에 치즈를 넣는다."],["butter","명","버터","Put butter on the bread.","빵에 버터를 발라라."],["jam","명","잼","I like strawberry jam.","나는 딸기 잼을 좋아한다."],["honey","명","꿀","The bear likes honey.","곰은 꿀을 좋아한다."],["salt","명","소금","Add a little salt to the soup.","수프에 소금을 조금 넣어라."],["sugar","명","설탕","Don't eat too much sugar.","설탕을 너무 많이 먹지 마라."],["salad","명","샐러드","This salad is fresh.","이 샐러드는 신선하다."],["pasta","명","파스타","We eat pasta for dinner.","우리는 저녁으로 파스타를 먹는다."],["noodles","명","국수","I like hot noodles.","나는 뜨거운 국수를 좋아한다."],["tea","명","차","My mother drinks tea in the morning.","어머니는 아침에 차를 마신다."]]},{"no":8,"theme":"하루와 시간","words":[["breakfast","명","아침 식사","I eat breakfast at seven.","나는 7시에 아침을 먹는다."],["lunch","명","점심 식사","We have lunch at school.","우리는 학교에서 점심을 먹는다."],["dinner","명","저녁 식사","Dinner is ready.","저녁 식사가 준비되었다."],["morning","명","아침","I exercise in the morning.","나는 아침에 운동한다."],["afternoon","명","오후","We play in the afternoon.","우리는 오후에 논다."],["evening","명","저녁","We walk in the evening.","우리는 저녁에 걷는다."],["night","명","밤","Good night, Mom.","안녕히 주무세요, 엄마."],["time","명","시간","What time is it now?","지금 몇 시니?"],["hungry","형","배고픈","I am hungry.","나는 배고프다."],["delicious","형","맛있는","This soup is delicious.","이 수프는 맛있다."],["eat","동","먹다","We eat together.","우리는 함께 먹는다."],["drink","동","마시다","I drink milk every morning.","나는 매일 아침 우유를 마신다."],["cook","동","요리하다","Mom cooks dinner every day.","엄마는 매일 저녁 식사를 만드신다."],["wash","동","씻다, 빨다","Wash your hands first.","먼저 손을 씻어라."],["wake","동","깨다, 일어나다","I wake up at seven.","나는 7시에 깬다."],["sleep","동","자다","I sleep early every night.","나는 매일 밤 일찍 잔다."],["today","명","오늘","Today is Monday.","오늘은 월요일이다."],["tomorrow","명","내일","See you tomorrow.","내일 보자."],["yesterday","명","어제","Yesterday was Sunday.","어제는 일요일이었다."],["week","명","주, 일주일","There are seven days in a week.","일주일에는 7일이 있다."],["hour","명","한 시간","I waited for an hour.","나는 한 시간을 기다렸다."],["minute","명","분","Wait a minute, please.","잠깐만 기다려 주세요."],["day","명","날, 하루","It is a sunny day.","화창한 날이다."],["noon","명","정오, 낮 열두 시","We eat lunch at noon.","우리는 정오에 점심을 먹는다."],["date","명","날짜","What is the date today?","오늘은 며칠이니?"],["always","부","항상","She always smiles.","그녀는 항상 웃는다."],["never","부","결코, 한 번도","I never give up.","나는 결코 포기하지 않는다."],["often","부","자주","We often play soccer.","우리는 자주 축구를 한다."],["sometimes","부","가끔","I sometimes walk to school.","나는 가끔 학교까지 걷는다."],["usually","부","보통","I usually get up at seven.","나는 보통 7시에 일어난다."]]},{"no":9,"theme":"몸과 건강","words":[["body","명","몸","Your body needs water.","몸은 물을 필요로 한다."],["head","명","머리","Touch your head.","머리를 만져 보아라."],["face","명","얼굴","Wash your face.","얼굴을 씻어라."],["eye","명","눈","My eye hurts.","내 눈이 아프다."],["ear","명","귀","I hear with my ear.","나는 귀로 듣는다."],["nose","명","코","The clown has a red nose.","광대는 빨간 코를 가지고 있다."],["mouth","명","입","Open your mouth wide.","입을 크게 벌려라."],["hand","명","손","Put up your hand.","손을 들어라."],["arm","명","팔","Raise your arm.","팔을 들어라."],["leg","명","다리","My leg is strong.","내 다리는 튼튼하다."],["foot","명","발","My foot is cold.","내 발이 차갑다."],["hair","명","머리카락","Her hair is brown.","그녀의 머리카락은 갈색이다."],["tooth","명","이, 치아","My tooth hurts.","내 이가 아프다."],["finger","명","손가락","Point with your finger.","손가락으로 가리켜라."],["heart","명","심장, 마음","My heart beats fast.","내 심장이 빨리 뛴다."],["skin","명","피부","The baby's skin is soft.","아기의 피부는 부드럽다."],["sick","형","아픈","I feel sick today.","나는 오늘 몸이 아프다."],["doctor","명","의사","The doctor helps sick people.","의사는 아픈 사람들을 돕는다."],["hospital","명","병원","My mother works at a hospital.","우리 어머니는 병원에서 일하신다."],["medicine","명","약","The medicine is bitter.","그 약은 쓰다."],["health","명","건강","Good food is good for your health.","좋은 음식은 건강에 좋다."],["healthy","형","건강한","We need healthy food.","우리는 건강한 음식이 필요하다."],["exercise","명","운동","Exercise is good for your body.","운동은 몸에 좋다."],["rest","동","쉬다","Rest for a minute.","잠깐 쉬어라."],["hurt","동","다치게 하다, 아프다","I hurt my leg.","나는 다리를 다쳤다."],["fever","명","열","The child has a fever.","그 아이는 열이 난다."],["cough","명","기침","He has a bad cough.","그는 심한 기침을 한다."],["breath","명","숨, 호흡","Take a deep breath.","깊게 숨을 들이마셔라."],["breathe","동","숨 쉬다","Fish breathe in water.","물고기는 물에서 숨을 쉰다."],["bandage","명","붕대, 밴드","Put a bandage on the cut.","상처에 밴드를 붙여라."]]},{"no":10,"theme":"움직임과 감정","words":[["run","동","달리다","I run in the park.","나는 공원에서 달린다."],["walk","동","걷다","We walk to school.","우리는 학교까지 걷는다."],["jump","동","뛰다, 점프하다","The frog can jump high.","개구리는 높이 뛸 수 있다."],["swim","동","수영하다","I swim every Sunday.","나는 매주 일요일에 수영한다."],["fly","동","날다","Birds fly in the sky.","새들은 하늘을 난다."],["dance","동","춤추다","We dance together.","우리는 함께 춤춘다."],["sing","동","노래하다","She can sing very well.","그녀는 노래를 아주 잘한다."],["play","동","놀다, 운동하다","Let's play soccer.","축구를 하자."],["make","동","만들다","Let's make a card for Mom.","엄마에게 드릴 카드를 만들자."],["help","동","돕다","Can you help me?","나를 도와줄 수 있니?"],["open","동","열다","Please open the door.","문을 열어 주세요."],["close","동","닫다","Close your book.","책을 덮어라."],["give","동","주다","Give me a pencil, please.","연필 하나 주세요."],["take","동","가져가다, 잡다","Take one cookie.","쿠키 하나를 가져가라."],["find","동","찾다","I can't find my bag.","내 가방을 찾을 수 없다."],["wait","동","기다리다","Please wait for me.","나를 기다려 주세요."],["smile","동","웃다","Please smile for the photo.","사진 찍을 때 웃어 주세요."],["cry","동","울다","Don't cry, baby.","울지 마, 아기야."],["happy","형","행복한","I am happy today.","나는 오늘 행복하다."],["sad","형","슬픈","The story is sad.","그 이야기는 슬프다."],["feeling","명","느낌, 감정","I have a happy feeling.","나는 행복한 느낌이 든다."],["mood","명","기분","I am in a good mood.","나는 기분이 좋다."],["joy","명","기쁨","The gift brings her joy.","그 선물은 그녀에게 기쁨을 준다."],["fear","명","두려움, 공포","The boy has a fear of the dark.","그 소년은 어둠을 두려워한다."],["anger","명","화, 분노","Her face is red with anger.","그녀의 얼굴은 화로 빨갛다."],["worry","동","걱정하다","Don't worry about the test.","시험을 걱정하지 마라."],["nervous","형","긴장한","I am nervous before a test.","나는 시험 전에 긴장한다."],["calm","형","차분한, 침착한","Please stay calm.","침착하게 있어라."],["friendly","형","다정한, 친근한","The new teacher is friendly.","새 선생님은 다정하다."],["honest","형","정직한","An honest boy tells the truth.","정직한 소년은 진실을 말한다."]]},{"no":11,"theme":"감정과 성격","words":[["angry","형","화난","My brother is angry.","내 남동생은 화가 났다."],["tired","형","피곤한","I am tired after school.","나는 방과 후에 피곤하다."],["funny","형","재미있는, 웃긴","The joke is funny.","그 농담은 재미있다."],["afraid","형","무서운, 두려운","I am afraid of big dogs.","나는 큰 개가 무섭다."],["excited","형","신난","The kids are excited.","아이들은 신이 났다."],["kind","형","친절한, 다정한","The kind girl shares her snack.","그 친절한 소녀는 간식을 나누어 먹는다."],["brave","형","용감한","The brave boy helps his friend.","그 용감한 소년은 친구를 돕는다."],["love","동","사랑하다","I love my family.","나는 우리 가족을 사랑한다."],["like","동","좋아하다","I like strawberries.","나는 딸기를 좋아한다."],["want","동","원하다","I want a new bike.","나는 새 자전거를 원한다."],["need","동","필요로 하다","I need some water.","나는 물이 좀 필요하다."],["feel","동","느끼다","I feel happy.","나는 행복함을 느낀다."],["sorry","형","미안한","I am sorry for my mistake.","나는 내 실수에 대해 미안하다."],["glad","형","기쁜","I am glad to see you.","너를 만나 기쁘다."],["bored","형","지루한","The students look bored.","학생들이 지루해 보인다."],["surprised","형","놀란","She is surprised at the gift.","그녀는 선물에 놀랐다."],["proud","형","자랑스러운","I am proud of my sister.","나는 내 언니가 자랑스럽다."],["shy","형","수줍은","The little girl is shy.","그 어린 소녀는 수줍음이 많다."],["quiet","형","조용한","Please be quiet in the library.","도서관에서는 조용히 해 주세요."],["careful","형","조심하는, 신중한","Be careful with hot water.","뜨거운 물을 조심하라."],["polite","형","예의 바른","She is polite to everyone.","그녀는 모든 사람에게 예의 바르다."],["patient","형","참을성 있는","My mom is very patient.","우리 엄마는 참을성이 많다."],["curious","형","궁금한, 호기심 많은","The curious cat looks in the box.","호기심 많은 고양이가 상자 안을 들여다본다."],["cheerful","형","쾌활한, 명랑한","She has a cheerful smile.","그녀는 명랑한 미소를 짓는다."],["lonely","형","외로운","The puppy feels lonely.","그 강아지는 외로움을 느낀다."],["serious","형","진지한, 심각한","His face looks serious.","그의 얼굴은 진지해 보인다."],["confident","형","자신감 있는","She is confident in class.","그녀는 수업 시간에 자신감이 있다."],["thankful","형","감사하는","I am thankful for your help.","나는 너의 도움에 감사한다."],["wonderful","형","멋진, 훌륭한","We had a wonderful time.","우리는 멋진 시간을 보냈다."],["interesting","형","재미있는, 흥미로운","The book is interesting.","그 책은 재미있다."]]},{"no":12,"theme":"색과 크기, 모양","words":[["red","형","빨간","I have a red bag.","나는 빨간 가방이 있다."],["blue","형","파란","The sea is blue.","바다는 파랗다."],["yellow","형","노란","The flower is yellow.","그 꽃은 노란색이다."],["green","형","초록색의","The grass is green.","풀은 초록색이다."],["white","형","하얀","The snow is white.","눈은 하얗다."],["black","형","검은","The cat is black.","그 고양이는 검은색이다."],["brown","형","갈색의","The bear is brown.","그 곰은 갈색이다."],["pink","형","분홍색의","She likes the pink flower.","그녀는 분홍색 꽃을 좋아한다."],["orange","명","오렌지","An orange is sweet.","오렌지는 달다."],["purple","형","보라색의","The grape is purple.","그 포도는 보라색이다."],["color","명","색, 색깔","What is your favorite color?","네가 가장 좋아하는 색은 무엇이니?"],["big","형","큰","The elephant is big.","코끼리는 크다."],["small","형","작은","The baby has small hands.","아기는 작은 손을 가지고 있다."],["long","형","긴","The river is long.","그 강은 길다."],["short","형","짧은","My sister has short hair.","내 여동생은 머리카락이 짧다."],["tall","형","키가 큰","My father is tall.","우리 아버지는 키가 크다."],["round","형","둥근","The moon is round.","달은 둥글다."],["square","명","정사각형, 네모","Draw a square here.","여기에 네모를 그려라."],["circle","명","원, 동그라미","Draw a big circle.","큰 원을 그려라."],["new","형","새로운","This is my new bike.","이것은 내 새 자전거다."],["shape","명","모양","The cookie has a star shape.","그 쿠키는 별 모양이다."],["size","명","크기","What size are your shoes?","네 신발은 무슨 크기이니?"],["fat","형","뚱뚱한","The cat is fat.","그 고양이는 뚱뚱하다."],["thin","형","얇은, 마른","This book is thin.","이 책은 얇다."],["wide","형","넓은","The river is wide.","그 강은 넓다."],["narrow","형","좁은","The road is narrow.","그 길은 좁다."],["deep","형","깊은","The lake is deep.","그 호수는 깊다."],["thick","형","두꺼운","The book is thick.","그 책은 두껍다."],["pretty","형","예쁜","The flower is pretty.","그 꽃은 예쁘다."],["cute","형","귀여운","The baby is cute.","그 아기는 귀엽다."]]},{"no":13,"theme":"반대말과 상태","words":[["old","형","나이 든, 오래된","My grandfather is old.","할아버지는 연세가 많으시다."],["young","형","어린, 젊은","My teacher is young.","우리 선생님은 젊으시다."],["fast","형","빠른","The horse is fast.","그 말은 빠르다."],["slow","형","느린","The turtle is slow.","거북이는 느리다."],["slowly","부","천천히","Please speak slowly.","천천히 말해 주세요."],["strong","형","힘이 센, 강한","My father is strong.","우리 아버지는 힘이 세다."],["weak","형","약한","The little bird is weak.","그 작은 새는 약하다."],["hard","형","어려운, 단단한","This question is hard.","이 문제는 어렵다."],["soft","형","부드러운, 폭신한","My pillow is soft.","내 베개는 푹신하다."],["dirty","형","더러운","The room is dirty.","그 방은 더럽다."],["clean","형","깨끗한","My hands are clean.","내 손은 깨끗하다."],["easy","형","쉬운","The test is easy.","그 시험은 쉽다."],["difficult","형","어려운","English is difficult for me.","영어는 나에게 어렵다."],["high","형","높은","The mountain is high.","그 산은 높다."],["low","형","낮은","The sofa is low.","그 소파는 낮다."],["light","형","가벼운, 밝은","My bag is light.","내 가방은 가볍다."],["heavy","형","무거운","The box is heavy.","그 상자는 무겁다."],["empty","형","빈","The bottle is empty.","그 병은 비어 있다."],["full","형","가득 찬","The cup is full.","컵이 가득 찼다."],["same","형","같은, 똑같은","We have the same bag.","우리는 같은 가방을 가지고 있다."],["dark","형","어두운","The room is dark at night.","밤에는 방이 어둡다."],["bright","형","밝은","The sun is bright.","태양은 밝다."],["busy","형","바쁜","My mother is busy today.","어머니는 오늘 바쁘시다."],["fresh","형","신선한","The air is fresh in the park.","공원의 공기는 신선하다."],["sweet","형","단, 달콤한","The cake is sweet.","그 케이크는 달다."],["sour","형","신","The lemon is sour.","레몬은 시다."],["spicy","형","매운","The soup is too spicy.","그 수프는 너무 맵다."],["tasty","형","맛있는","This pizza is tasty.","이 피자는 맛있다."],["wet","형","젖은","My shoes are wet.","내 신발은 젖어 있다."],["dry","형","마른, 건조한","The towel is dry.","그 수건은 말라 있다."]]},{"no":14,"theme":"위치와 방향 · 동네","words":[["here","부","여기에","Come here, please.","여기로 와 주세요."],["there","부","거기에","Look over there.","저쪽을 보아라."],["up","부","위로","Please stand up.","일어서 주세요."],["down","부","아래로","Please sit down.","앉아 주세요."],["in","전","~ 안에","The cat is in the box.","고양이가 상자 안에 있다."],["out","부","밖에, 밖으로","Let's go out.","밖으로 나가자."],["on","전","~ 위에","The book is on the desk.","책이 책상 위에 있다."],["under","전","~ 아래에","The dog is under the table.","개가 탁자 아래에 있다."],["over","전","~ 위에, 넘어","The plane flies over the mountain.","비행기가 산 위를 난다."],["near","전","~ 가까이에","My school is near my home.","우리 학교는 집 근처에 있다."],["far","부","멀리","My school is not far.","우리 학교는 멀지 않다."],["front","명","앞","Sit in the front.","앞에 앉아라."],["back","명","뒤","Our garden is at the back.","우리 정원은 뒤쪽에 있다."],["between","전","~ 사이에","The bank is between the shop and the park.","은행은 가게와 공원 사이에 있다."],["next","형","다음의","See you next week.","다음 주에 보자."],["left","명","왼쪽","Turn left at the corner.","모퉁이에서 왼쪽으로 도세요."],["right","명","오른쪽","The school is on the right.","학교는 오른쪽에 있다."],["inside","명","안, 내부","The cat is inside the house.","고양이가 집 안에 있다."],["outside","부","밖에","We play outside.","우리는 밖에서 논다."],["around","전","~ 주위에","We sit around the table.","우리는 탁자 주위에 앉는다."],["corner","명","모퉁이","The store is on the corner.","그 가게는 모퉁이에 있다."],["center","명","가운데, 중심","There is a park in the center of the city.","도시 한가운데에 공원이 있다."],["entrance","명","입구","Let's meet at the entrance.","입구에서 만나자."],["exit","명","출구","The exit is on the left.","출구는 왼쪽에 있다."],["floor","명","바닥, 층","The book is on the floor.","책이 바닥에 있다."],["wall","명","벽","There is a map on the wall.","벽에 지도가 있다."],["roof","명","지붕","The cat sits on the roof.","고양이가 지붕 위에 앉아 있다."],["gate","명","문, 대문","Please close the gate.","대문을 닫아 주세요."],["fence","명","울타리","The dog is behind the fence.","개는 울타리 뒤에 있다."],["sign","명","표지판, 신호","Read the sign.","표지판을 읽어라."]]},{"no":15,"theme":"사람과 직업","words":[["man","명","남자, 사람","The man is my uncle.","그 남자는 내 삼촌이다."],["woman","명","여자","The woman is a doctor.","그 여자는 의사이다."],["boy","명","소년, 남자아이","The boy is running.","그 소년은 달리고 있다."],["girl","명","소녀, 여자아이","The girl is singing.","그 소녀는 노래하고 있다."],["child","명","아이","The child is playing.","그 아이는 놀고 있다."],["people","명","사람들","Many people are in the park.","많은 사람들이 공원에 있다."],["neighbor","명","이웃","Our neighbor is very kind.","우리 이웃은 매우 친절하다."],["nurse","명","간호사","The nurse is very busy.","그 간호사는 매우 바쁘다."],["police","명","경찰","The police help people.","경찰은 사람들을 돕는다."],["driver","명","운전자, 기사","The bus driver is kind.","버스 기사님은 친절하다."],["chef","명","요리사","The chef cooks delicious food.","요리사는 맛있는 음식을 만든다."],["singer","명","가수","The singer has a nice voice.","그 가수는 목소리가 좋다."],["artist","명","화가, 예술가","The artist draws a picture.","그 화가는 그림을 그린다."],["writer","명","작가","The writer writes books for children.","그 작가는 아이들을 위한 책을 쓴다."],["dancer","명","댄서, 춤추는 사람","She is a great dancer.","그녀는 훌륭한 댄서이다."],["player","명","선수","The player runs fast.","그 선수는 빨리 달린다."],["king","명","왕","The king lives in the castle.","왕은 성에 산다."],["queen","명","여왕","The queen has a crown.","여왕은 왕관을 쓰고 있다."],["prince","명","왕자","The prince rides a white horse.","왕자는 백마를 탄다."],["princess","명","공주","The princess is in the castle.","공주는 성 안에 있다."],["dentist","명","치과 의사","The dentist checks my teeth.","치과 의사는 내 이를 검사한다."],["engineer","명","기술자, 엔지니어","The engineer makes a bridge.","그 엔지니어는 다리를 만든다."],["scientist","명","과학자","The scientist studies plants.","그 과학자는 식물을 연구한다."],["pilot","명","조종사","The pilot flies a plane.","그 조종사는 비행기를 조종한다."],["soldier","명","군인","The soldier stands at the gate.","그 군인은 대문 앞에 서 있다."],["reporter","명","기자","The reporter asks a question.","그 기자는 질문을 한다."],["baker","명","제빵사","The baker makes bread.","그 제빵사는 빵을 만든다."],["firefighter","명","소방관","The firefighter is very brave.","그 소방관은 매우 용감하다."],["waiter","명","웨이터, 종업원","The waiter brings our food.","그 종업원은 우리 음식을 가져온다."],["volunteer","명","자원봉사자","She is a volunteer at the library.","그녀는 도서관의 자원봉사자이다."]]},{"no":16,"theme":"장소와 건물","words":[["park","명","공원","We play in the park.","우리는 공원에서 논다."],["zoo","명","동물원","I saw a lion at the zoo.","나는 동물원에서 사자를 보았다."],["farm","명","농장","My uncle works on a farm.","삼촌은 농장에서 일하신다."],["market","명","시장","We buy fruit at the market.","우리는 시장에서 과일을 산다."],["store","명","가게, 상점","The store is big.","그 가게는 크다."],["bank","명","은행","The bank is near the station.","은행은 역 근처에 있다."],["office","명","사무실","My mother works in an office.","어머니는 사무실에서 일하신다."],["station","명","역, 정거장","The train is at the station.","기차가 역에 있다."],["museum","명","박물관","We visit the museum on Sunday.","우리는 일요일에 박물관을 방문한다."],["beach","명","해변","We play on the beach.","우리는 해변에서 논다."],["island","명","섬","Jeju is an island.","제주도는 섬이다."],["city","명","도시","Seoul is a big city.","서울은 큰 도시이다."],["town","명","마을, 동네","My town is small.","우리 동네는 작다."],["village","명","마을","The village is very quiet.","그 마을은 매우 조용하다."],["street","명","거리","The street is clean.","거리는 깨끗하다."],["road","명","길, 도로","The road is busy.","그 도로는 붐빈다."],["bridge","명","다리","There is a bridge over the river.","강 위에 다리가 있다."],["building","명","건물","This building is tall.","이 건물은 높다."],["theater","명","극장","We watch a movie at the theater.","우리는 극장에서 영화를 본다."],["factory","명","공장","My father works at a factory.","아버지는 공장에서 일하신다."],["elevator","명","엘리베이터","Take the elevator to the fifth floor.","엘리베이터를 타고 5층으로 가라."],["stairs","명","계단","Go up the stairs.","계단을 올라가라."],["traffic","명","교통","The traffic is heavy in the morning.","아침에는 교통이 복잡하다."],["sidewalk","명","인도","Walk on the sidewalk.","인도로 걸어라."],["block","명","블록, 구획","The bank is two blocks away.","은행은 두 블록 떨어져 있다."],["area","명","지역, 구역","This area is very quiet.","이 지역은 매우 조용하다."],["place","명","장소, 곳","This is a great place for a picnic.","여기는 소풍 가기 좋은 장소이다."],["space","명","공간","There is space for a desk here.","여기에는 책상을 놓을 공간이 있다."],["side","명","쪽, 옆","The shop is on the other side.","그 가게는 반대편에 있다."],["neighborhood","명","동네, 근처","Our neighborhood is clean and safe.","우리 동네는 깨끗하고 안전하다."]]},{"no":17,"theme":"탈것과 여행","words":[["car","명","자동차","My father drives a car.","아버지는 자동차를 운전하신다."],["bus","명","버스","I go to school by bus.","나는 버스로 학교에 간다."],["train","명","기차","The train goes fast.","기차는 빠르게 간다."],["bike","명","자전거","My bike is new.","내 자전거는 새것이다."],["boat","명","배, 보트","We row a boat on the river.","우리는 강에서 배를 젓는다."],["ship","명","배, 큰배","The ship is very big.","그 배는 매우 크다."],["plane","명","비행기","The plane is in the sky.","비행기가 하늘에 있다."],["taxi","명","택시","Let's take a taxi.","택시를 타자."],["subway","명","지하철","I take the subway to school.","나는 지하철을 타고 학교에 간다."],["ticket","명","표, 티켓","I have a train ticket.","나는 기차표가 있다."],["map","명","지도","Look at the map.","지도를 보아라."],["trip","명","여행","We plan a trip to the sea.","우리는 바다로 여행을 계획한다."],["travel","동","여행하다","I want to travel around the world.","나는 세계를 여행하고 싶다."],["visit","동","방문하다","We visit our grandmother every week.","우리는 매주 할머니를 방문한다."],["hotel","명","호텔","We stay at a hotel.","우리는 호텔에 묵는다."],["airport","명","공항","The airport is far from here.","공항은 여기서 멀다."],["ride","동","타다","I ride a bike.","나는 자전거를 탄다."],["drive","동","운전하다","My father can drive.","아버지는 운전하실 수 있다."],["arrive","동","도착하다","We arrive at school at eight.","우리는 8시에 학교에 도착한다."],["leave","동","떠나다, 남기다","We leave home at seven.","우리는 7시에 집을 나선다."],["suitcase","명","여행 가방","My suitcase is very heavy.","내 여행 가방은 매우 무겁다."],["passport","명","여권","Don't forget your passport.","여권을 잊지 마라."],["seat","명","좌석, 자리","Please take your seat.","자리에 앉아 주세요."],["speed","명","속도","The train goes at high speed.","기차는 빠른 속도로 달린다."],["journey","명","여정, 여행","We had a long journey.","우리는 긴 여정을 보냈다."],["flight","명","비행, 항공편","Our flight leaves at noon.","우리 항공편은 정오에 출발한다."],["return","동","돌아오다","We return home at six.","우리는 6시에 집으로 돌아온다."],["move","동","움직이다, 옮기다","Please move the chair.","의자를 옮겨 주세요."],["hurry","동","서두르다","Hurry up, please.","어서 서둘러 주세요."],["cross","동","건너다","Look both ways before you cross the street.","길을 건너기 전에 양쪽을 살펴라."]]},{"no":18,"theme":"옷과 물건 · 쇼핑","words":[["clothes","명","옷","I wear clean clothes.","나는 깨끗한 옷을 입는다."],["shirt","명","셔츠","This shirt is white.","이 셔츠는 하얗다."],["pants","명","바지","My pants are new.","내 바지는 새것이다."],["dress","명","원피스, 드레스","She wears a pink dress.","그녀는 분홍색 원피스를 입는다."],["skirt","명","치마","The skirt is blue.","그 치마는 파랗다."],["coat","명","코트, 외투","Wear your coat today.","오늘은 외투를 입어라."],["hat","명","모자","He has a big hat.","그는 큰 모자를 가지고 있다."],["shoes","명","신발","My shoes are dirty.","내 신발은 더럽다."],["socks","명","양말","I need clean socks.","나는 깨끗한 양말이 필요하다."],["gloves","명","장갑","These gloves are warm.","이 장갑은 따뜻하다."],["glasses","명","안경","My father wears glasses.","아버지는 안경을 쓰신다."],["watch","명","손목시계","My watch is fast.","내 손목시계는 빠르다."],["umbrella","명","우산","Take an umbrella with you.","우산을 가지고 가라."],["wallet","명","지갑","My wallet is in my bag.","내 지갑은 가방 안에 있다."],["phone","명","전화기","My phone is on the desk.","내 전화기는 책상 위에 있다."],["camera","명","카메라","I have a camera.","나는 카메라를 가지고 있다."],["toy","명","장난감","The toy is soft.","그 장난감은 부드럽다."],["doll","명","인형","She plays with a doll.","그녀는 인형을 가지고 논다."],["ball","명","공","The ball is red.","공은 빨갛다."],["kite","명","연","We fly a kite in the park.","우리는 공원에서 연을 날린다."],["money","명","돈","I save my money.","나는 내 돈을 모은다."],["price","명","가격, 값","The price is too high.","가격이 너무 비싸다."],["buy","동","사다","I want to buy a gift.","나는 선물을 사고 싶다."],["sell","동","팔다","They sell fruit at the market.","그들은 시장에서 과일을 판다."],["pay","동","지불하다, 내다","I pay for my lunch.","나는 내 점심값을 낸다."],["coin","명","동전","The coin is on the floor.","동전이 바닥에 있다."],["bill","명","지폐, 계산서","Dad pays the bill.","아빠가 계산서를 내신다."],["change","명","거스름돈","Here is your change.","여기 거스름돈이 있습니다."],["cheap","형","값싼","The candy is cheap.","그 사탕은 값싸다."],["expensive","형","비싼","This watch is expensive.","이 손목시계는 비싸다."]]},{"no":19,"theme":"동작과 안전","words":[["sit","동","앉다","Please sit on the chair.","의자에 앉아 주세요."],["stand","동","서다","Please stand by the window.","창문 옆에 서 주세요."],["put","동","놓다, 넣다","Put the book on the desk.","책을 책상 위에 놓아라."],["bring","동","가져오다","Bring me a glass of water.","물 한 잔 가져다주세요."],["carry","동","나르다, 들다","I carry your bag.","내가 네 가방을 들어 줄게."],["catch","동","잡다","Catch the ball.","공을 잡아라."],["throw","동","던지다","Throw the ball to me.","공을 나에게 던져라."],["push","동","밀다","Push the door open.","문을 밀어 열어라."],["pull","동","당기다","Pull the door open.","문을 당겨 열어라."],["turn","동","돌다, 돌리다","Please turn the page.","페이지를 넘겨 주세요."],["stop","동","멈추다","Stop at the red light.","빨간 불에서 멈추어라."],["start","동","시작하다","Let's start the game.","게임을 시작하자."],["keep","동","지키다, 보관하다","Keep your hands clean.","손을 깨끗하게 유지하라."],["hold","동","잡다, 들다","Hold my hand.","내 손을 잡아라."],["cut","동","자르다","Cut the paper in half.","종이를 반으로 잘라라."],["use","동","사용하다","I use a pencil.","나는 연필을 사용한다."],["try","동","시도하다, 노력하다","Try again.","다시 해 보아라."],["show","동","보여 주다","Show me your drawing.","네 그림을 보여 줘."],["tell","동","말하다, 알려 주다","Tell me a story.","나에게 이야기를 해 줘."],["say","동","말하다","Say hello to your teacher.","선생님께 인사해라."],["safe","형","안전한","This street is safe.","이 거리는 안전하다."],["danger","명","위험","The red sign means danger.","빨간 표지판은 위험을 뜻한다."],["dangerous","형","위험한","Swimming here is dangerous.","여기서 수영하는 것은 위험하다."],["accident","명","사고","There was a car accident.","자동차 사고가 있었다."],["pain","명","통증, 아픔","I have a pain in my back.","나는 등이 아프다."],["protect","동","보호하다","We should protect animals.","우리는 동물을 보호해야 한다."],["warn","동","경고하다","The sign warns us.","그 표지판은 우리에게 경고한다."],["avoid","동","피하다","Try to avoid too much sugar.","설탕을 너무 많이 먹지 않도록 조심하세요."],["sneeze","동","재채기하다","Please cover your mouth when you sneeze.","재채기할 때 입을 가려 주세요."],["follow","동","따르다","Please follow me.","나를 따라오세요."]]},{"no":20,"theme":"생각과 말","words":[["think","동","생각하다","I think it is fun.","나는 그것이 재미있다고 생각한다."],["know","동","알다","I know the answer.","나는 그 답을 안다."],["remember","동","기억하다","I remember your name.","나는 네 이름을 기억한다."],["forget","동","잊다","Don't forget your homework.","숙제를 잊지 마라."],["understand","동","이해하다","I understand the question.","나는 질문을 이해한다."],["believe","동","믿다","I believe my friend.","나는 내 친구를 믿는다."],["hope","동","바라다, 희망하다","I hope you feel better.","네가 나아지길 바란다."],["wish","동","바라다, 소원하다","I wish you good luck.","행운을 빈다."],["dream","명","꿈","I have a big dream.","나는 큰 꿈이 있다."],["idea","명","생각, 아이디어","That is a good idea.","그것은 좋은 생각이다."],["story","명","이야기","She tells a funny story.","그녀는 재미있는 이야기를 해 준다."],["picture","명","그림, 사진","This picture is pretty.","이 그림은 예쁘다."],["song","명","노래","Let's sing a song.","노래를 부르자."],["game","명","놀이, 경기","We play a game after lunch.","우리는 점심 후에 게임을 한다."],["movie","명","영화","The movie is boring.","그 영화는 지루하다."],["news","명","소식, 뉴스","I have good news for you.","너에게 좋은 소식이 있다."],["letter","명","편지, 글자","I write a letter to my friend.","나는 친구에게 편지를 쓴다."],["talk","동","이야기하다","Let's talk about your day.","네 하루에 대해 이야기하자."],["meaning","명","뜻, 의미","What is the meaning of this word?","이 단어의 뜻은 무엇이니?"],["sentence","명","문장","Make a sentence with this word.","이 단어로 문장을 만드세요."],["opinion","명","의견","What is your opinion?","네 의견은 무엇이니?"],["reason","명","이유","Tell me the reason.","나에게 이유를 말해 줘."],["decide","동","결정하다","I decide to join the club.","나는 동아리에 가입하기로 결정한다."],["choose","동","고르다, 선택하다","Choose one book.","책 한 권을 고르세요."],["agree","동","동의하다","I agree with you.","나는 네 말에 동의한다."],["disagree","동","의견이 다르다","We sometimes disagree.","우리는 때때로 의견이 다르다."],["explain","동","설명하다","Please explain the answer.","답을 설명해 주세요."],["describe","동","묘사하다, 설명하다","Describe your best friend.","네 가장 친한 친구를 묘사해 보아라."],["compare","동","비교하다","Compare the two pictures.","두 그림을 비교하라."],["discuss","동","토론하다, 논의하다","We discuss the story in class.","우리는 수업에서 그 이야기에 대해 토론한다."]]}]};
+
+  const POS_FULL = {
+    "명": "명사",
+    "동": "동사",
+    "형": "형용사",
+    "부": "부사",
+    "전": "전치사",
+    "접": "접속사",
+    "대": "대명사",
+    "감": "감탄사",
+    "수": "수사",
+    "관": "관형사"
+  };
+
+  const TOTAL_QUESTIONS = 15;
+  const KING_QUESTIONS = 30;
+  const KING_COURSES = [
+    { id: "king-1-5", from: 1, to: 5, short: "DAY 1~5" },
+    { id: "king-6-10", from: 6, to: 10, short: "DAY 6~10" },
+    { id: "king-11-15", from: 11, to: 15, short: "DAY 11~15" },
+    { id: "king-16-20", from: 16, to: 20, short: "DAY 16~20" }
+  ];
+  const BGM_VOLUME = 0.28;
+  const SOUND_KEY = "seorimQuiz.sound.v1";
+
+  const $ = (id) => document.getElementById(id);
+
+  const el = {
+    startScreen: $("screen-start"),
+    playScreen: $("screen-play"),
+    resultScreen: $("screen-result"),
+    startDock: $("startDock"),
+    resultDock: $("resultDock"),
+    randomBtn: $("randomBtn"),
+    dayGrid: $("dayGrid"),
+    kingGrid: $("kingGrid"),
+    bgm: $("bgm"),
+    selectedTheme: $("selectedTheme"),
+    startBtn: $("startBtn"),
+    startBtnLabel: $("startBtnLabel"),
+    quitBtn: $("quitBtn"),
+    playScope: $("playScope"),
+    progressLabel: $("progressLabel"),
+    progressBar: $("progressBar"),
+    progressFill: $("progressFill"),
+    scoreChip: $("scoreChip"),
+    scoreVal: $("scoreVal"),
+    comboBadge: $("comboBadge"),
+    comboText: $("comboText"),
+    playMode: $("playMode"),
+    wordCard: $("wordCard"),
+    qTag: $("qTag"),
+    cardMode: $("cardMode"),
+    promptText: $("promptText"),
+    promptHint: $("promptHint"),
+    cardExample: $("cardExample"),
+    exEn: $("exEn"),
+    exKo: $("exKo"),
+    choices: $("choices"),
+    resultMeta: $("resultMeta"),
+    tierText: $("tierText"),
+    finalScore: $("finalScore"),
+    finalCount: $("finalCount"),
+    resultSub: $("resultSub"),
+    bestLabel: $("bestLabel"),
+    bestValue: $("bestValue"),
+    newRecord: $("newRecord"),
+    reviewCount: $("reviewCount"),
+    reviewList: $("reviewList"),
+    retryBtn: $("retryBtn"),
+    homeBtn: $("homeBtn"),
+    quitModal: $("quitModal"),
+    keepPlayingBtn: $("keepPlayingBtn"),
+    leaveBtn: $("leaveBtn"),
+    liveSummary: $("liveSummary")
+  };
+
+  const state = {
+    screen: "start",
+    mode: "en2ko",
+    scope: 1,
+    total: TOTAL_QUESTIONS,
+    questions: [],
+    index: 0,
+    score: 0,
+    correct: 0,
+    streak: 0,
+    maxStreak: 0,
+    wrong: [],
+    locked: false,
+    advanceTimer: null
+  };
+
+  const memoryBest = Object.create(null);
+  let audioCtx = null;
+
+  function shuffle(list) {
+    const a = list.slice();
+    for (let i = a.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function normalize(text) {
+    return String(text).replace(/\s+/g, " ").trim();
+  }
+
+  function kingCourse(scope) {
+    for (const course of KING_COURSES) {
+      if (course.id === scope) return course;
+    }
+    return null;
+  }
+
+  function questionsFor(scope) {
+    return kingCourse(scope) ? KING_QUESTIONS : TOTAL_QUESTIONS;
+  }
+
+  function scopeLabel(scope) {
+    if (scope === "random") return "랜덤 15문제";
+    const king = kingCourse(scope);
+    if (king) return `${king.short} 왕중왕`;
+    return `DAY ${scope}`;
+  }
+
+  function modeLabel(mode) {
+    return mode === "en2ko" ? "영 → 한" : "한 → 영";
+  }
+
+  function bestKey(scope, mode) {
+    return `seorimQuiz.best.v2.${mode}.${scope}`;
+  }
+
+  function readBest(key) {
+    let stored = null;
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Number.isFinite(parsed.score) && Number.isFinite(parsed.correct)) {
+          stored = parsed;
+        }
+      }
+    } catch (_) {
+      /* localStorage is unavailable in some view-only contexts */
+    }
+    const memory = memoryBest[key] || null;
+    if (stored && memory) {
+      return stored.score >= memory.score ? stored : memory;
+    }
+    return stored || memory;
+  }
+
+  function saveBest(key, value) {
+    memoryBest[key] = value;
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /* ───────────────────────── 소리 ───────────────────────── */
+
+  const sound = { started: false };
+  let soundOn = readSoundOn();
+
+  function readSoundOn() {
+    try {
+      const saved = localStorage.getItem(SOUND_KEY);
+      if (saved === "off") return false;
+      if (saved === "on") return true;
+    } catch (_) {
+      /* localStorage is unavailable in some view-only contexts */
+    }
+    return true;
+  }
+
+  function saveSoundOn() {
+    try {
+      localStorage.setItem(SOUND_KEY, soundOn ? "on" : "off");
+    } catch (_) {}
+  }
+
+  function updateSoundUI() {
+    document.querySelectorAll("[data-sound-toggle]").forEach((btn) => {
+      btn.textContent = soundOn ? "🔊" : "🔇";
+      btn.classList.toggle("is-muted", !soundOn);
+      btn.setAttribute("aria-pressed", String(soundOn));
+      btn.setAttribute("aria-label", soundOn ? "배경음악 끄기" : "배경음악 켜기");
+    });
+  }
+
+  function startBgm() {
+    sound.started = true;
+    if (!soundOn || !el.bgm) return;
+    try { el.bgm.volume = BGM_VOLUME; } catch (_) {}
+    if (!el.bgm.paused) return;
+    try {
+      const attempt = el.bgm.play();
+      if (attempt && typeof attempt.catch === "function") attempt.catch(() => {});
+    } catch (_) {}
+  }
+
+  function stopBgm() {
+    if (!el.bgm) return;
+    try { el.bgm.pause(); } catch (_) {}
+  }
+
+  function toggleSound() {
+    soundOn = !soundOn;
+    sound.started = true;
+    saveSoundOn();
+    if (soundOn) startBgm();
+    else stopBgm();
+    updateSoundUI();
+    el.liveSummary.textContent = soundOn ? "배경음악과 효과음을 켰어요." : "배경음악과 효과음을 껐어요.";
+  }
+
+  function getAudio() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) {
+      try {
+        audioCtx = new AC();
+      } catch (_) {
+        return null;
+      }
+    }
+    if (audioCtx.state === "suspended") {
+      try { audioCtx.resume().catch(() => {}); } catch (_) {}
+    }
+    return audioCtx;
+  }
+
+  function tone(ctx, freq, start, duration, type, volume, endFreq) {
+    const now = ctx.currentTime + start;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq) {
+      osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+    }
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(volume || 0.05, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.03);
+  }
+
+  function playStartSound() {
+    if (!soundOn) return;
+    const ctx = getAudio();
+    if (!ctx) return;
+    try {
+      tone(ctx, 523.25, 0, 0.07, "sine", 0.045);
+      tone(ctx, 783.99, 0.07, 0.12, "sine", 0.045);
+    } catch (_) {}
+  }
+
+  function playCorrectSound(streak) {
+    if (!soundOn) return;
+    const ctx = getAudio();
+    if (!ctx) return;
+    try {
+      tone(ctx, 659.25, 0, 0.09, "sine", 0.055);
+      tone(ctx, 880.0, 0.085, 0.12, "sine", 0.055);
+      if (streak >= 3) {
+        tone(ctx, 1318.51, 0.19, 0.14, "triangle", 0.035);
+      }
+    } catch (_) {}
+  }
+
+  function playWrongSound() {
+    if (!soundOn) return;
+    const ctx = getAudio();
+    if (!ctx) return;
+    try {
+      tone(ctx, 246.94, 0, 0.18, "triangle", 0.055, 164.81);
+    } catch (_) {}
+  }
+
+  function playFinishSound() {
+    if (!soundOn) return;
+    const ctx = getAudio();
+    if (!ctx) return;
+    try {
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        tone(ctx, freq, i * 0.095, 0.22, "sine", 0.05);
+      });
+    } catch (_) {}
+  }
+
+  /* ───────────────────────── 화면 ───────────────────────── */
+
+  function showScreen(name) {
+    state.screen = name;
+    el.startScreen.hidden = name !== "start";
+    el.playScreen.hidden = name !== "play";
+    el.resultScreen.hidden = name !== "result";
+    el.startDock.hidden = name !== "start";
+    el.resultDock.hidden = name !== "result";
+    window.scrollTo(0, 0);
+  }
+
+  function buildDayGrid() {
+    const fragment = document.createDocumentFragment();
+    VOCAB.days.forEach((day) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "day-btn";
+      btn.dataset.day = String(day.no);
+      btn.setAttribute("aria-pressed", "false");
+      btn.setAttribute("aria-label", `DAY ${day.no}, ${day.theme}`);
+      const cap = document.createElement("span");
+      cap.className = "day-cap";
+      cap.textContent = "DAY";
+      const num = document.createElement("span");
+      num.className = "day-num";
+      num.textContent = String(day.no);
+      btn.append(cap, num);
+      btn.addEventListener("click", () => {
+        state.scope = day.no;
+        updateStartUI();
+      });
+      fragment.appendChild(btn);
+    });
+    el.dayGrid.appendChild(fragment);
+  }
+
+  function buildKingGrid() {
+    const fragment = document.createDocumentFragment();
+    KING_COURSES.forEach((course) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "king-btn";
+      btn.dataset.king = course.id;
+      btn.setAttribute("aria-pressed", "false");
+      btn.setAttribute("aria-label", `${course.short} 왕중왕, ${KING_QUESTIONS}문제`);
+      const day = document.createElement("span");
+      day.className = "king-day";
+      day.textContent = `👑 ${course.short}`;
+      const sub = document.createElement("span");
+      sub.className = "king-sub";
+      sub.textContent = `왕중왕 · ${KING_QUESTIONS}문제`;
+      btn.append(day, sub);
+      btn.addEventListener("click", () => {
+        state.scope = course.id;
+        updateStartUI();
+      });
+      fragment.appendChild(btn);
+    });
+    el.kingGrid.appendChild(fragment);
+  }
+
+  function updateStartUI() {
+    const isRandom = state.scope === "random";
+    const king = kingCourse(state.scope);
+    const isKing = Boolean(king);
+    el.randomBtn.setAttribute("aria-pressed", String(isRandom));
+    el.dayGrid.querySelectorAll(".day-btn").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(!isRandom && !isKing && Number(btn.dataset.day) === state.scope));
+    });
+    el.kingGrid.querySelectorAll(".king-btn").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(isKing && btn.dataset.king === state.scope));
+    });
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.mode === state.mode));
+    });
+    if (isRandom) {
+      el.selectedTheme.textContent = "전체 600단어 · 랜덤 15문제";
+      el.startBtnLabel.textContent = "랜덤 15문제 시작!";
+    } else if (isKing) {
+      el.selectedTheme.textContent = `${king.short} 왕중왕 · 30문제 · 150단어`;
+      el.startBtnLabel.textContent = `${king.short} 왕중왕 시작!`;
+    } else {
+      const day = VOCAB.days[state.scope - 1];
+      el.selectedTheme.textContent = `DAY ${day.no} · ${day.theme}`;
+      el.startBtnLabel.textContent = `DAY ${day.no} 시작하기`;
+    }
+  }
+
+  /* ───────────────────────── 문제 만들기 ───────────────────────── */
+
+  function buildQuestion(item, pool, mode) {
+    const w = item.w;
+    const en = w[0];
+    const pos = w[1];
+    const ko = w[2];
+    const ex = w[3];
+    const exKo = w[4];
+    const isEn2Ko = mode === "en2ko";
+    const answer = isEn2Ko ? ko : en;
+    const targetMeaning = normalize(ko);
+    const seen = new Set([normalize(answer)]);
+    const distractors = [];
+
+    const pickDisplay = (word) => (isEn2Ko ? word[2] : word[0]);
+
+    function tryAdd(candidate) {
+      if (distractors.length >= 3) return;
+      if (candidate.w === w) return;
+      if (!isEn2Ko && normalize(candidate.w[2]) === targetMeaning) return;
+      const display = pickDisplay(candidate.w);
+      const key = normalize(display);
+      if (!key || seen.has(key)) return;
+      seen.add(key);
+      distractors.push(display);
+    }
+
+    shuffle(pool).forEach(tryAdd);
+
+    if (distractors.length < 3) {
+      const all = [];
+      VOCAB.days.forEach((day) => {
+        day.words.forEach((word) => all.push({ w: word, day }));
+      });
+      shuffle(all).forEach(tryAdd);
+    }
+
+    const options = shuffle([{ text: answer, correct: true }, ...distractors.map((text) => ({ text, correct: false }))]);
+
+    return {
+      en,
+      pos,
+      ko,
+      ex,
+      exKo,
+      dayNo: item.day.no,
+      theme: item.day.theme,
+      prompt: isEn2Ko ? en : ko,
+      answer,
+      choices: options,
+      mode
+    };
+  }
+
+  function makeRound(scope, mode) {
+    const total = questionsFor(scope);
+    const all = [];
+    VOCAB.days.forEach((day) => {
+      day.words.forEach((word) => all.push({ w: word, day }));
+    });
+
+    const chosen = [];
+    const usedMeanings = new Set();
+    const king = kingCourse(scope);
+    let pool = all;
+
+    if (king) {
+      pool = [];
+      for (let dayNo = king.from; dayNo <= king.to; dayNo += 1) {
+        const day = VOCAB.days[dayNo - 1];
+        day.words.forEach((word) => pool.push({ w: word, day }));
+      }
+      for (const item of shuffle(pool)) {
+        if (chosen.length >= total) break;
+        const meaning = normalize(item.w[2]);
+        if (usedMeanings.has(meaning)) continue;
+        usedMeanings.add(meaning);
+        chosen.push(item);
+      }
+    } else if (scope === "random") {
+      const shuffled = shuffle(all);
+      const usedDays = new Set();
+      for (const item of shuffled) {
+        if (chosen.length >= total) break;
+        const meaning = normalize(item.w[2]);
+        if (!usedDays.has(item.day.no) && !usedMeanings.has(meaning)) {
+          chosen.push(item);
+          usedDays.add(item.day.no);
+          usedMeanings.add(meaning);
+        }
+      }
+      if (chosen.length < total) {
+        for (const item of shuffled) {
+          if (chosen.length >= total) break;
+          if (chosen.includes(item)) continue;
+          const meaning = normalize(item.w[2]);
+          if (!usedMeanings.has(meaning)) {
+            chosen.push(item);
+            usedMeanings.add(meaning);
+          }
+        }
+      }
+    } else {
+      const day = VOCAB.days[scope - 1];
+      pool = day.words.map((word) => ({ w: word, day }));
+      for (const item of shuffle(pool)) {
+        if (chosen.length >= total) break;
+        const meaning = normalize(item.w[2]);
+        if (usedMeanings.has(meaning)) continue;
+        usedMeanings.add(meaning);
+        chosen.push(item);
+      }
+    }
+
+    const questions = chosen.slice(0, total).map((item) => buildQuestion(item, pool, mode));
+    return shuffle(questions);
+  }
+
+  /* ───────────────────────── 라운드 진행 ───────────────────────── */
+
+  function clearAdvanceTimer() {
+    if (state.advanceTimer !== null) {
+      clearTimeout(state.advanceTimer);
+      state.advanceTimer = null;
+    }
+  }
+
+  function startRound() {
+    clearAdvanceTimer();
+    state.total = questionsFor(state.scope);
+    state.questions = makeRound(state.scope, state.mode);
+    state.index = 0;
+    state.score = 0;
+    state.correct = 0;
+    state.streak = 0;
+    state.maxStreak = 0;
+    state.wrong = [];
+    state.locked = false;
+
+    el.scoreVal.textContent = "0";
+    el.playScope.textContent = scopeLabel(state.scope);
+    el.progressBar.setAttribute("aria-valuemax", String(state.total));
+    el.playMode.textContent = modeLabel(state.mode);
+    el.cardMode.textContent = modeLabel(state.mode);
+    updateCombo(false);
+    showScreen("play");
+    renderQuestion();
+  }
+
+  function setPromptSize(text, mode) {
+    el.promptText.classList.remove("size-m", "size-s", "size-xs");
+    const len = text.length;
+    if (mode === "en2ko") {
+      if (len >= 13) el.promptText.classList.add("size-s");
+      else if (len >= 11) el.promptText.classList.add("size-m");
+    } else {
+      if (len >= 12) el.promptText.classList.add("size-xs");
+      else if (len >= 9) el.promptText.classList.add("size-s");
+      else if (len >= 6) el.promptText.classList.add("size-m");
+    }
+  }
+
+  function renderQuestion() {
+    const q = state.questions[state.index];
+    const qNum = state.index + 1;
+
+    state.locked = false;
+    el.wordCard.classList.remove("is-correct", "is-wrong");
+    el.promptHint.classList.remove("ok", "bad");
+    el.cardExample.classList.remove("show");
+    el.exEn.textContent = "";
+    el.exKo.textContent = "";
+
+    el.qTag.textContent = `Q ${qNum}`;
+    el.progressLabel.textContent = `${qNum} / ${state.total}`;
+    el.progressBar.setAttribute("aria-valuenow", String(qNum));
+    el.progressFill.style.width = `${(qNum / state.total) * 100}%`;
+
+    el.promptText.textContent = q.prompt;
+    setPromptSize(q.prompt, q.mode);
+    el.promptHint.textContent = q.mode === "en2ko" ? "이 단어의 뜻을 고르세요" : "이 뜻에 맞는 영어 단어를 고르세요";
+
+    el.choices.replaceChildren();
+    q.choices.forEach((choice, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "choice";
+      btn.style.setProperty("--i", String(i));
+      const span = document.createElement("span");
+      span.className = "choice-text";
+      span.textContent = choice.text;
+      btn.appendChild(span);
+      btn.addEventListener("click", () => selectAnswer(i, btn));
+      el.choices.appendChild(btn);
+    });
+
+    el.liveSummary.textContent = `${qNum}번째 문제. ${q.prompt}`;
+  }
+
+  function updateScore(animate) {
+    el.scoreVal.textContent = String(state.score);
+    if (animate) {
+      el.scoreChip.classList.remove("bump");
+      void el.scoreChip.offsetWidth;
+      el.scoreChip.classList.add("bump");
+    }
+  }
+
+  function updateCombo(animate) {
+    const hot = state.streak >= 2;
+    el.comboBadge.classList.toggle("hot", hot);
+    el.comboText.textContent = hot ? `콤보 ×${state.streak}!` : `콤보 ${state.streak}`;
+    if (animate) {
+      el.comboBadge.classList.remove("pop");
+      void el.comboBadge.offsetWidth;
+      el.comboBadge.classList.add("pop");
+    }
+  }
+
+  function selectAnswer(choiceIndex, chosenBtn) {
+    if (state.locked) return;
+    state.locked = true;
+
+    const q = state.questions[state.index];
+    const isCorrect = Boolean(q.choices[choiceIndex] && q.choices[choiceIndex].correct);
+    const buttons = Array.from(el.choices.querySelectorAll(".choice"));
+
+    buttons.forEach((btn, i) => {
+      btn.disabled = true;
+      if (q.choices[i] && q.choices[i].correct) {
+        btn.classList.add("right");
+      } else if (i === choiceIndex) {
+        btn.classList.add("wrong");
+      } else {
+        btn.classList.add("dim");
+      }
+    });
+
+    chosenBtn.classList.add("picked");
+    if (isCorrect) {
+      const correctBtn = buttons.find((btn) => btn.classList.contains("right"));
+      if (correctBtn && correctBtn !== chosenBtn) correctBtn.classList.add("picked");
+
+      state.correct += 1;
+      state.score = Math.round((state.correct / state.total) * 100);
+      state.streak += 1;
+      state.maxStreak = Math.max(state.maxStreak, state.streak);
+
+      updateScore(true);
+      updateCombo(true);
+      playCorrectSound(state.streak);
+
+      el.wordCard.classList.add("is-correct");
+      el.promptHint.classList.add("ok");
+      el.promptHint.textContent = q.mode === "en2ko"
+        ? `정답! ${q.ko}`
+        : `정답! ${q.en} · ${q.ko}`;
+      el.liveSummary.textContent = `정답! ${q.en}, ${q.ko}`;
+    } else {
+      state.wrong.push(q);
+      state.streak = 0;
+      updateCombo(false);
+      playWrongSound();
+
+      el.wordCard.classList.add("is-wrong");
+      el.promptHint.classList.add("bad");
+      el.promptHint.textContent = q.mode === "en2ko"
+        ? `아쉬워요! 정답은 ${q.ko}`
+        : `아쉬워요! 정답은 ${q.en}`;
+      el.liveSummary.textContent = `오답. 정답은 ${q.en}, ${q.ko}`;
+    }
+
+    el.exEn.textContent = q.ex;
+    el.exKo.textContent = q.exKo;
+    el.cardExample.classList.add("show");
+
+    const delay = isCorrect ? 1250 : 2200;
+    clearAdvanceTimer();
+    state.advanceTimer = setTimeout(() => {
+      state.advanceTimer = null;
+      if (state.screen !== "play") return;
+      if (state.index >= state.total - 1) {
+        showResult();
+      } else {
+        state.index += 1;
+        renderQuestion();
+      }
+    }, delay);
+  }
+
+  /* ───────────────────────── 결과 ───────────────────────── */
+
+  function tierFor(correct) {
+    const total = state.total || TOTAL_QUESTIONS;
+    const kingLine = Math.round((total * 13) / 15);
+    const goodLine = Math.round((total * 10) / 15);
+    if (correct >= kingLine) {
+      return {
+        label: "단어왕 🏆",
+        sub: `${total}문제 중 ${correct}문제를 맞혔어요. 단어 실력이 반짝반짝!`
+      };
+    }
+    if (correct >= goodLine) {
+      return {
+        label: "잘했어요 ⭐",
+        sub: `${total}문제 중 ${correct}문제를 맞혔어요. 틀린 단어만 다시 보면 더 단단해져요!`
+      };
+    }
+    return {
+      label: "조금만 더 💪",
+      sub: `${total}문제 중 ${correct}문제를 맞혔어요. 틀린 단어를 복습하고 한 번 더 도전해 봐요!`
+    };
+  }
+
+  function launchConfetti(count) {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const colors = ["#ff8b2c", "#35d6b4", "#ffd34e", "#fff8ea", "#ffb45f"];
+    const layer = document.createElement("div");
+    layer.className = "confetti-layer";
+    layer.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < count; i += 1) {
+      const piece = document.createElement("span");
+      piece.className = "confetti-piece";
+      piece.style.setProperty("--x", `${5 + Math.random() * 90}vw`);
+      piece.style.setProperty("--drift", `${-70 + Math.random() * 140}px`);
+      piece.style.setProperty("--dur", `${1.35 + Math.random() * 0.9}s`);
+      piece.style.setProperty("--delay", `${Math.random() * 0.28}s`);
+      piece.style.setProperty("--rot", `${240 + Math.random() * 680}deg`);
+      piece.style.setProperty("--c", colors[i % colors.length]);
+      layer.appendChild(piece);
+    }
+    document.body.appendChild(layer);
+    setTimeout(() => layer.remove(), 2800);
+  }
+
+  function renderReview() {
+    el.reviewList.replaceChildren();
+    el.reviewCount.textContent = `${state.wrong.length}개`;
+
+    if (state.wrong.length === 0) {
+      const card = document.createElement("div");
+      card.className = "all-correct";
+      card.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><div><strong>틀린 단어가 없어요!</strong><span>${state.total}문제를 모두 맞혔어요. 정말 멋져요!</span></div>`;
+      el.reviewList.appendChild(card);
+      return;
+    }
+
+    state.wrong.forEach((q, i) => {
+      const card = document.createElement("article");
+      card.className = "review-card";
+      card.style.setProperty("--i", String(i));
+
+      const top = document.createElement("div");
+      top.className = "rv-top";
+
+      const word = document.createElement("span");
+      word.className = "rv-word";
+      word.textContent = q.en;
+
+      const pos = document.createElement("span");
+      pos.className = "rv-pos";
+      pos.textContent = POS_FULL[q.pos] || q.pos;
+
+      const day = document.createElement("span");
+      day.className = "rv-day";
+      day.textContent = `DAY ${q.dayNo}`;
+
+      top.append(word, pos, day);
+
+      const meaning = document.createElement("div");
+      meaning.className = "rv-meaning";
+      meaning.textContent = q.ko;
+
+      const exBox = document.createElement("div");
+      exBox.className = "rv-ex";
+      const exEn = document.createElement("p");
+      exEn.className = "rv-ex-en";
+      exEn.textContent = q.ex;
+      const exKo = document.createElement("p");
+      exKo.className = "rv-ex-ko";
+      exKo.textContent = q.exKo;
+      exBox.append(exEn, exKo);
+
+      card.append(top, meaning, exBox);
+      el.reviewList.appendChild(card);
+    });
+  }
+
+  function showResult() {
+    clearAdvanceTimer();
+    state.locked = false;
+
+    const tier = tierFor(state.correct);
+    const key = bestKey(state.scope, state.mode);
+    const previous = readBest(key);
+    const isNew = !previous || state.score > previous.score;
+    let best = previous;
+
+    if (isNew) {
+      best = {
+        score: state.score,
+        correct: state.correct,
+        at: new Date().toISOString()
+      };
+      saveBest(key, best);
+    }
+
+    el.resultMeta.textContent = `${scopeLabel(state.scope)} · ${modeLabel(state.mode)}`;
+    el.tierText.textContent = tier.label;
+    el.finalScore.textContent = String(state.score);
+    el.finalCount.textContent = `${state.correct}/${state.total}`;
+    el.resultSub.textContent = tier.sub;
+
+    el.bestLabel.textContent = `${scopeLabel(state.scope)} · ${modeLabel(state.mode)} 최고 기록`;
+    el.bestValue.textContent = `${best.score}점 · ${best.correct}/${state.total}`;
+    if (isNew) {
+      el.newRecord.hidden = false;
+      el.newRecord.textContent = previous ? "새 기록!" : "첫 기록!";
+    } else {
+      el.newRecord.hidden = true;
+    }
+
+    renderReview();
+    showScreen("result");
+    el.liveSummary.textContent = `최종 점수 ${state.score}점, ${state.total}문제 중 ${state.correct}문제 정답. ${tier.label}`;
+
+    playFinishSound();
+    if (state.correct >= Math.round((state.total * 13) / 15)) launchConfetti(28);
+    else if (state.correct >= Math.round((state.total * 10) / 15)) launchConfetti(12);
+  }
+
+  /* ───────────────────────── 나가기 모달 ───────────────────────── */
+
+  function openQuitModal() {
+    el.quitModal.hidden = false;
+    setTimeout(() => el.keepPlayingBtn.focus(), 0);
+  }
+
+  function closeQuitModal() {
+    el.quitModal.hidden = true;
+    el.quitBtn.focus();
+  }
+
+  function leaveRound() {
+    clearAdvanceTimer();
+    state.locked = false;
+    el.quitModal.hidden = true;
+    showScreen("start");
+    updateStartUI();
+  }
+
+  /* ───────────────────────── 이벤트 연결 ───────────────────────── */
+
+  buildDayGrid();
+  buildKingGrid();
+  updateStartUI();
+  updateSoundUI();
+  if (el.bgm) {
+    try { el.bgm.volume = BGM_VOLUME; } catch (_) {}
+  }
+
+  document.querySelectorAll("[data-sound-toggle]").forEach((btn) => {
+    btn.addEventListener("click", toggleSound);
+  });
+
+  ["pointerdown", "keydown"].forEach((type) => {
+    document.addEventListener(type, () => { startBgm(); }, { passive: true });
+  });
+
+  el.randomBtn.addEventListener("click", () => {
+    state.scope = "random";
+    updateStartUI();
+  });
+
+  document.querySelectorAll(".mode-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.mode = btn.dataset.mode === "ko2en" ? "ko2en" : "en2ko";
+      updateStartUI();
+    });
+  });
+
+  el.startBtn.addEventListener("click", () => {
+    startBgm();
+    getAudio();
+    playStartSound();
+    startRound();
+  });
+
+  el.retryBtn.addEventListener("click", () => {
+    startBgm();
+    getAudio();
+    playStartSound();
+    startRound();
+  });
+
+  el.homeBtn.addEventListener("click", () => {
+    showScreen("start");
+    updateStartUI();
+  });
+
+  el.quitBtn.addEventListener("click", openQuitModal);
+  el.keepPlayingBtn.addEventListener("click", closeQuitModal);
+  el.leaveBtn.addEventListener("click", leaveRound);
+
+  el.quitModal.addEventListener("click", (event) => {
+    if (event.target === el.quitModal) closeQuitModal();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !el.quitModal.hidden) closeQuitModal();
+  });
+
+})();
+</script>
+<script>
+  (function () {
+    if (!("serviceWorker" in navigator)) return;
+    if (!/^https?:$/.test(location.protocol)) return;
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  })();
+</script>
+</body>
+</html>

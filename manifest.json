@@ -1,0 +1,32 @@
+{
+  "name": "서림 영단어 스피드 퀴즈",
+  "short_name": "서림 영단어",
+  "description": "중곡동 서림학원 초등 영단어 스피드 퀴즈 · DAY 1~20 · 600단어",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#08182d",
+  "theme_color": "#0c203d",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
