@@ -153,6 +153,28 @@ button:focus-visible {
   letter-spacing: -0.01em;
 }
 
+.hero-top + .brand-line { margin-top: 11px; }
+
+.logo-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  padding: 6px 9px;
+  border-radius: 20px;
+  background: var(--cream);
+  box-shadow: 0 4px 0 var(--cream-shadow), 0 10px 20px rgba(0, 0, 0, 0.25);
+}
+
+.brand-logo {
+  display: block;
+  width: auto;
+  height: 58px;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
 .brand-dot {
   width: 8px;
   height: 8px;
@@ -1482,9 +1504,12 @@ button:focus-visible {
   <section id="screen-start" class="screen start-screen" aria-label="퀴즈 시작">
     <header class="hero">
       <div class="hero-top">
-        <div class="brand-line"><span class="brand-dot" aria-hidden="true"></span><span>중곡동 서림학원 · 초등 영단어</span></div>
+        <div class="logo-badge">
+          <img class="brand-logo" src="seorim-logo.png" alt="SR 서림학원 Seorim Academy 로고" width="62" height="58" decoding="async">
+        </div>
         <button type="button" class="sound-btn" data-sound-toggle aria-label="소리 끄기" aria-pressed="true">🔊</button>
       </div>
+      <div class="brand-line"><span class="brand-dot" aria-hidden="true"></span><span>중곡동 서림학원 · 초등 영단어</span></div>
       <h1 class="title">
         <span class="title-top">서림 영단어</span>
         <span class="title-bottom">

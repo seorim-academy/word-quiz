@@ -1,11 +1,12 @@
 /* 서림 영단어 스피드 퀴즈 — 오프라인 캐시 서비스 워커 */
-const CACHE = 'seorim-word-quiz-v3';
+const CACHE = 'seorim-word-quiz-v4';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './robots.txt',
   './bgm.mp3',
+  './seorim-logo.png',
   './icon-192.png',
   './icon-512.png',
   './fonts/Pretendard-Regular.woff',
@@ -18,7 +19,13 @@ const ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE)
-      .then((cache) => cache.addAll(ASSETS))
+      .then((cache) => Promise.all(ASSETS.map((url) =>
+        // Always precache from the network so a bumped CACHE never fills with stale HTTP-cached files.
+        fetch(new Request(url, { cache: 'reload' })).then((res) => {
+          if (!res || !res.ok) throw new Error('precache failed: ' + url);
+          return cache.put(url, res);
+        })
+      )))
       .then(() => self.skipWaiting())
   );
 });
