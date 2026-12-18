@@ -22,6 +22,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="서림 영단어">
+<script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <style>
 /* ==========================================================================
    이 화면이 될 수 있었던 세 가지
@@ -975,19 +977,6 @@ button:focus-visible {
   font-size: clamp(24px, 7.5vw, 32px);
 }
 
-.score-sep {
-  margin: 0 6px;
-  color: rgba(255, 248, 234, 0.35);
-  font-family: var(--font-display);
-  font-size: clamp(24px, 7.5vw, 32px);
-}
-
-#finalCount {
-  color: var(--mint);
-  font-family: var(--font-display);
-  font-size: clamp(26px, 8vw, 36px);
-}
-
 .result-sub {
   max-width: 315px;
   margin: 10px auto 0;
@@ -1395,6 +1384,469 @@ button:focus-visible {
   box-shadow: 0 1px 0 #b8891c;
 }
 
+/* ───────────────────────── 닉네임 · 랭킹 ───────────────────────── */
+
+.nick-wrap { margin-bottom: 17px; }
+
+.nick-pill {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 13px 9px 11px;
+  border: 1.5px solid rgba(255, 248, 234, 0.18);
+  border-radius: 20px;
+  background: #14335b;
+  box-shadow: 0 5px 0 var(--navy-deep);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.nick-pill:focus-within {
+  border-color: var(--mint);
+  background: #163a66;
+  box-shadow: 0 5px 0 var(--navy-deep), 0 0 0 3px rgba(53, 214, 180, 0.18);
+}
+
+.nick-pill.is-error {
+  border-color: var(--orange);
+  box-shadow: 0 5px 0 var(--navy-deep), 0 0 0 3px rgba(255, 139, 44, 0.24);
+  animation: nickShake 0.3s ease;
+}
+
+.nick-badge {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border-radius: 14px;
+  background: rgba(255, 211, 78, 0.16);
+  font-size: 21px;
+  line-height: 1;
+}
+
+.nick-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  cursor: text;
+}
+
+.nick-label {
+  color: #a9c0da;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+}
+
+.nick-input {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 21px;
+  line-height: 1.25;
+  caret-color: var(--mint);
+}
+
+.nick-input::placeholder {
+  color: #7f97b4;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 14.5px;
+}
+
+.nick-count {
+  flex: 0 0 auto;
+  color: #8fa9c6;
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.nick-hint {
+  margin: 9px 4px 0;
+  color: #9db6d2;
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+.nick-hint.is-error { color: var(--orange-light); }
+
+.rank-btn {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 60px;
+  margin-top: 12px;
+  padding: 10px 13px;
+  border: 2px solid rgba(255, 211, 78, 0.55);
+  border-radius: 19px;
+  background: #17335a;
+  color: var(--cream);
+  text-align: left;
+  box-shadow: 0 5px 0 var(--navy-deep);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.rank-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--navy-deep);
+}
+
+.rank-btn-icon { flex: 0 0 auto; font-size: 23px; line-height: 1; }
+
+.rank-btn-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.rank-btn-copy strong {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 19px;
+  line-height: 1.15;
+}
+
+.rank-btn-copy small {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.25;
+  opacity: 0.8;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.rank-btn-arrow { width: 20px; height: 20px; flex: 0 0 auto; color: var(--yellow); }
+
+.rank-sheet {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 400px);
+  max-height: min(86vh, 720px);
+  padding: 20px 16px 16px;
+  border-radius: 26px;
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: 0 10px 0 var(--cream-shadow), 0 28px 60px rgba(0, 0, 0, 0.4);
+  animation: modalIn 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+
+.rank-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 4px 12px;
+}
+
+.rank-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.rank-sub {
+  margin: 4px 0 0;
+  color: #52647c;
+  font-size: 13.5px;
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+.rank-close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: #e9dcc2;
+  color: #46586f;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 0 3px 0 #cbb792;
+}
+
+.rank-close:active { transform: translateY(2px); box-shadow: 0 1px 0 #cbb792; }
+
+.rank-sheet .rank-ok {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 12px;
+  padding: 8px 10px;
+  border-radius: 18px;
+  background: var(--ink);
+  color: var(--cream);
+  font-size: 18px;
+  box-shadow: 0 4px 0 #07162b;
+}
+
+.rank-sheet .rank-ok:active { transform: translateY(3px); box-shadow: 0 1px 0 #07162b; }
+
+.rank-sheet .rank-list { flex: 1 1 auto; }
+
+.rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.rank-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px 10px;
+  border: 1.5px solid transparent;
+  border-radius: 15px;
+  background: #f1e5cf;
+}
+
+.rank-row.is-me {
+  border-color: var(--orange);
+  background: #ffe7c9;
+  box-shadow: 0 3px 0 rgba(200, 95, 13, 0.32);
+}
+
+.rank-pos {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  height: 30px;
+  flex: 0 0 auto;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: #e2d2b5;
+  color: #42546c;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.rank-row.rank-1 .rank-pos { background: var(--yellow); color: var(--ink); box-shadow: 0 2px 0 #b8891c; }
+.rank-row.rank-2 .rank-pos { background: #cfdae7; color: var(--ink); box-shadow: 0 2px 0 #9aa9bb; }
+.rank-row.rank-3 .rank-pos { background: #f0b27a; color: var(--ink); box-shadow: 0 2px 0 #c07a3d; }
+.rank-row.rank-me-out .rank-pos { padding: 0 8px; background: var(--orange); color: var(--ink); }
+
+.rank-nick {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.rank-me-tag {
+  flex: 0 0 auto;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--orange);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 12px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.rank-meta {
+  flex: 0 0 auto;
+  color: #43556d;
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.rank-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 150px;
+  padding: 18px 12px;
+  border-radius: 16px;
+  background: #f1e5cf;
+  color: #52647c;
+  text-align: center;
+}
+
+.rank-empty strong {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 19px;
+  line-height: 1.25;
+}
+
+.rank-empty span {
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+.rank-empty .rank-empty-icon { font-size: 34px; line-height: 1; }
+
+.rank-empty.rank-loading {
+  flex-direction: row;
+  gap: 10px;
+  font-size: 13.5px;
+  font-weight: 750;
+}
+
+.rank-spinner {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  border: 2.5px solid #d8c7a6;
+  border-top-color: var(--orange);
+  border-radius: 50%;
+  animation: rankSpin 0.8s linear infinite;
+}
+
+.rank-retry {
+  margin-top: 8px;
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-size: 15px;
+  line-height: 1;
+  box-shadow: 0 3px 0 #07162b;
+}
+
+.rank-retry:active { transform: translateY(2px); box-shadow: 0 1px 0 #07162b; }
+
+.rank-section { margin-bottom: 21px; }
+
+.rank-head-row { justify-content: space-between; }
+
+.rank-head-row h2 { font-size: clamp(18px, 5.3vw, 22px); }
+
+.rank-scope {
+  flex: 0 0 auto;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255, 211, 78, 0.16);
+  color: var(--yellow);
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.rank-card {
+  padding: 9px;
+  border-radius: 22px;
+  background: var(--cream);
+  box-shadow: 0 5px 0 var(--cream-shadow), 0 10px 18px rgba(0, 0, 0, 0.15);
+}
+
+.rank-status {
+  margin: 8px 4px 2px;
+  color: #52647c;
+  font-size: 12.5px;
+  font-weight: 750;
+  line-height: 1.4;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.rank-status:empty { display: none; }
+.rank-status.is-error { color: #a33737; }
+
+.rank-divider {
+  margin: 3px 4px 0;
+  color: #52647c;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.result-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.stat-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 11px 10px 12px;
+  border: 1.5px solid rgba(53, 214, 180, 0.4);
+  border-radius: 18px;
+  background: #14335b;
+  box-shadow: 0 4px 0 var(--navy-deep);
+}
+
+.stat-label {
+  color: #afc7e2;
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.stat-value {
+  color: var(--mint);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(21px, 6.2vw, 25px);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.stat-value.stat-time { color: var(--yellow); }
+
+@keyframes rankSpin { to { transform: rotate(360deg); } }
+
+@keyframes nickShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+  75% { transform: translateX(-2px); }
+}
+
 /* ───────────────────────── 조각 장식 & 움직임 ───────────────────────── */
 
 .confetti-layer {
@@ -1483,6 +1935,12 @@ button:focus-visible {
   .progress-top #progressLabel { font-size: 13px; letter-spacing: 0; }
   .king-btn { padding: 8px 10px; }
   .king-sub { font-size: 11px; }
+  .nick-input { font-size: 19px; }
+  .rank-row { gap: 6px; padding: 8px; }
+  .rank-pos { min-width: 38px; font-size: 14px; }
+  .rank-nick { font-size: 16px; }
+  .rank-meta { font-size: 12px; }
+  .rank-me-tag { font-size: 11px; padding: 3px 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1520,6 +1978,18 @@ button:focus-visible {
       <p class="tagline">15문제면 끝! 신나는 영단어 게임!</p>
     </header>
 
+    <section class="nick-wrap" aria-labelledby="nickLabel">
+      <div class="nick-pill" id="nickPill">
+        <span class="nick-badge" aria-hidden="true">🙋</span>
+        <label class="nick-copy" for="nickInput">
+          <span class="nick-label" id="nickLabel">내 닉네임</span>
+          <input type="text" class="nick-input" id="nickInput" name="nick" maxlength="16" autocomplete="nickname" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="랭킹에 올릴 이름 (최대 16자)">
+        </label>
+        <span class="nick-count" id="nickCount" aria-hidden="true">0/16</span>
+      </div>
+      <p class="nick-hint" id="nickHint">퀴즈를 마치면 이 닉네임으로 랭킹에 기록돼요!</p>
+    </section>
+
     <section class="mode-wrap" aria-labelledby="modeLabel">
       <div class="section-label">
         <h2 id="modeLabel">퀴즈 방향</h2>
@@ -1550,6 +2020,14 @@ button:focus-visible {
       </button>
       <div class="day-grid" id="dayGrid" role="group" aria-label="DAY 1부터 20까지"></div>
       <p class="selection-line"><span class="sel-dot" aria-hidden="true"></span><span id="selectedTheme">DAY 1 · 나와 가족 · 인사말</span></p>
+      <button type="button" class="rank-btn" id="rankBtn" aria-haspopup="dialog" aria-label="현재 모드 TOP 10 랭킹 보기">
+        <span class="rank-btn-icon" aria-hidden="true">🏆</span>
+        <span class="rank-btn-copy">
+          <strong>랭킹 보기</strong>
+          <small id="rankBtnSub">DAY 1 · 영 → 한 TOP 10</small>
+        </span>
+        <svg class="rank-btn-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
     </section>
 
     <section class="king-wrap" aria-labelledby="kingLabel">
@@ -1618,9 +2096,19 @@ button:focus-visible {
       <p class="result-meta" id="resultMeta">DAY 1 · 영 → 한</p>
       <p class="result-tier" id="tierText">단어왕 🏆</p>
       <div class="scoreline">
-        <strong id="finalScore">100</strong><span class="score-unit">점</span><span class="score-sep">·</span><span id="finalCount">15/15</span>
+        <strong id="finalScore">100</strong><span class="score-unit">점</span>
       </div>
       <p class="result-sub" id="resultSub"></p>
+      <div class="result-stats" aria-label="이번 기록">
+        <div class="stat-box">
+          <span class="stat-label">맞은 개수</span>
+          <strong class="stat-value" id="finalCorrect">15 / 15개</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">걸린 시간</span>
+          <strong class="stat-value stat-time" id="finalTime">0.0초</strong>
+        </div>
+      </div>
     </div>
 
     <div class="best-card">
@@ -1630,6 +2118,17 @@ button:focus-visible {
       </div>
       <span class="new-record" id="newRecord" hidden>새 기록!</span>
     </div>
+
+    <section class="rank-section" aria-labelledby="resultRankTitle">
+      <div class="review-head rank-head-row">
+        <h2 id="resultRankTitle">🏆 모드별 TOP 10 랭킹</h2>
+        <span class="rank-scope" id="resultRankScope">DAY 1 · 영 → 한</span>
+      </div>
+      <div class="rank-card">
+        <div class="rank-list" id="resultRankList" role="list" aria-label="TOP 10 랭킹 목록"></div>
+        <p class="rank-status" id="resultRankStatus" aria-live="polite"></p>
+      </div>
+    </section>
 
     <section class="review" aria-labelledby="reviewTitle">
       <div class="review-head">
@@ -1667,6 +2166,20 @@ button:focus-visible {
     </div>
   </div>
 
+  <div class="modal-backdrop" id="rankModal" hidden>
+    <div class="rank-sheet" role="dialog" aria-modal="true" aria-labelledby="rankModalTitle">
+      <div class="rank-head">
+        <div>
+          <h2 id="rankModalTitle">🏆 TOP 10 랭킹</h2>
+          <p class="rank-sub" id="rankModalSub">DAY 1 · 영 → 한</p>
+        </div>
+        <button type="button" class="rank-close" id="rankCloseBtn" aria-label="랭킹 닫기">✕</button>
+      </div>
+      <div class="rank-list" id="rankModalList" role="list" aria-label="TOP 10 랭킹 목록"></div>
+      <button type="button" class="btn rank-ok" id="rankOkBtn">닫기</button>
+    </div>
+  </div>
+
   <div class="sr-only" id="liveSummary" aria-live="polite"></div>
 </div>
 
@@ -1699,6 +2212,18 @@ button:focus-visible {
   ];
   const BGM_VOLUME = 0.11;
   const SOUND_KEY = "seorimQuiz.sound.v1";
+  const NICK_KEY = "seorimQuiz.nick";
+  const NICK_MAX = 16;
+  const MAX_TIME_MS = 600000;
+  const FIREBASE_TIMEOUT_MS = 10000;
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyCcF_4HKkzRlLXyOWJYg-kyzMR4y4e1D4w",
+    authDomain: "seorim-word-quiz.firebaseapp.com",
+    projectId: "seorim-word-quiz",
+    storageBucket: "seorim-word-quiz.firebasestorage.app",
+    messagingSenderId: "64133417263",
+    appId: "1:64133417263:web:73314b783626c5814eb9da"
+  };
 
   const $ = (id) => document.getElementById(id);
 
@@ -1735,11 +2260,21 @@ button:focus-visible {
     exEn: $("exEn"),
     exKo: $("exKo"),
     choices: $("choices"),
+    nickPill: $("nickPill"),
+    nickInput: $("nickInput"),
+    nickCount: $("nickCount"),
+    nickHint: $("nickHint"),
+    rankBtn: $("rankBtn"),
+    rankBtnSub: $("rankBtnSub"),
     resultMeta: $("resultMeta"),
     tierText: $("tierText"),
     finalScore: $("finalScore"),
-    finalCount: $("finalCount"),
+    finalCorrect: $("finalCorrect"),
+    finalTime: $("finalTime"),
     resultSub: $("resultSub"),
+    resultRankScope: $("resultRankScope"),
+    resultRankList: $("resultRankList"),
+    resultRankStatus: $("resultRankStatus"),
     bestLabel: $("bestLabel"),
     bestValue: $("bestValue"),
     newRecord: $("newRecord"),
@@ -1750,6 +2285,11 @@ button:focus-visible {
     quitModal: $("quitModal"),
     keepPlayingBtn: $("keepPlayingBtn"),
     leaveBtn: $("leaveBtn"),
+    rankModal: $("rankModal"),
+    rankModalSub: $("rankModalSub"),
+    rankModalList: $("rankModalList"),
+    rankCloseBtn: $("rankCloseBtn"),
+    rankOkBtn: $("rankOkBtn"),
     liveSummary: $("liveSummary")
   };
 
@@ -1766,11 +2306,15 @@ button:focus-visible {
     maxStreak: 0,
     wrong: [],
     locked: false,
-    advanceTimer: null
+    advanceTimer: null,
+    startedAt: 0,
+    elapsedMs: 0
   };
 
   const memoryBest = Object.create(null);
   let audioCtx = null;
+  let resultSeq = 0;
+  let rankModalSeq = 0;
 
   function shuffle(list) {
     const a = list.slice();
@@ -1839,6 +2383,380 @@ button:focus-visible {
     } catch (_) {
       return false;
     }
+  }
+
+  /* ───────────────────────── 닉네임 ───────────────────────── */
+
+  function sanitizeNick(text) {
+    const cleaned = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
+    let out = "";
+    for (const ch of Array.from(cleaned)) {
+      if ((out + ch).length > NICK_MAX) break;
+      out += ch;
+    }
+    return out;
+  }
+
+  function readSavedNick() {
+    try {
+      return sanitizeNick(localStorage.getItem(NICK_KEY) || "");
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function saveNick(nick) {
+    try {
+      if (nick) localStorage.setItem(NICK_KEY, nick);
+      else localStorage.removeItem(NICK_KEY);
+    } catch (_) {
+      /* localStorage is unavailable in some view-only contexts */
+    }
+  }
+
+  function currentNick() {
+    return sanitizeNick(el.nickInput ? el.nickInput.value : "");
+  }
+
+  function updateNickUI() {
+    if (!el.nickInput) return;
+    const value = el.nickInput.value || "";
+    if (el.nickCount) el.nickCount.textContent = `${value.length}/${NICK_MAX}`;
+  }
+
+  function setNickError(on) {
+    if (!el.nickPill) return;
+    el.nickPill.classList.remove("is-error");
+    if (on) {
+      void el.nickPill.offsetWidth;
+      el.nickPill.classList.add("is-error");
+    }
+    if (el.nickHint) {
+      el.nickHint.classList.toggle("is-error", Boolean(on));
+      el.nickHint.textContent = on
+        ? "닉네임을 먼저 적어 주세요! 랭킹에 이 이름으로 기록돼요."
+        : "퀴즈를 마치면 이 닉네임으로 랭킹에 기록돼요!";
+    }
+    if (el.nickInput) el.nickInput.setAttribute("aria-invalid", on ? "true" : "false");
+  }
+
+  function restoreNick() {
+    if (!el.nickInput) return;
+    const saved = readSavedNick();
+    if (saved) el.nickInput.value = saved;
+    updateNickUI();
+  }
+
+  /* ───────────────────────── 랭킹 (Firebase Firestore) ───────────────────────── */
+
+  let firebaseDb = null;
+
+  function getFirebaseDb() {
+    if (firebaseDb) return firebaseDb;
+    try {
+      const fb = window.firebase;
+      if (!fb || typeof fb.initializeApp !== "function" || typeof fb.firestore !== "function") return null;
+      if (!fb.apps || fb.apps.length === 0) fb.initializeApp(FIREBASE_CONFIG);
+      firebaseDb = fb.firestore();
+      return firebaseDb;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function withTimeout(promise, ms) {
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        reject(new Error("timeout"));
+      }, ms);
+      Promise.resolve(promise).then(
+        (value) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve(value);
+        },
+        (err) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          reject(err);
+        }
+      );
+    });
+  }
+
+  function categoryFor(scope, mode) {
+    const dir = mode === "ko2en" ? "ko2en" : "en2ko";
+    if (scope === "random") return `random_${dir}`;
+    const king = kingCourse(scope);
+    if (king) {
+      const idx = KING_COURSES.findIndex((course) => course.id === king.id) + 1;
+      return `king${idx}_${dir}`;
+    }
+    const n = Number(scope);
+    const dayNo = Number.isInteger(n) && n >= 1 && n <= VOCAB.days.length ? n : 1;
+    return `day${String(dayNo).padStart(2, "0")}_${dir}`;
+  }
+
+  function totalForCategory(cat) {
+    return String(cat).indexOf("king") === 0 ? KING_QUESTIONS : TOTAL_QUESTIONS;
+  }
+
+  function formatTime(ms) {
+    const safe = Math.max(0, Number(ms) || 0);
+    return `${(safe / 1000).toFixed(1)}초`;
+  }
+
+  async function saveScore(cat, nick, score, timeMs) {
+    const database = getFirebaseDb();
+    if (!database) throw new Error("firebase-unavailable");
+    const safeNick = sanitizeNick(nick);
+    if (!safeNick) throw new Error("nick-required");
+    const sc = Math.max(0, Math.min(1000, Math.round(Number(score) || 0)));
+    const ms = Math.max(0, Math.min(MAX_TIME_MS, Math.round(Number(timeMs) || 0)));
+    const ref = await withTimeout(
+      database.collection("leaderboard").doc(cat).collection("entries").add({
+        nick: safeNick,
+        score: sc,
+        timeMs: ms,
+        rank: sc * 1000000 - ms,
+        createdAt: window.firebase.firestore.FieldValue.serverTimestamp()
+      }),
+      FIREBASE_TIMEOUT_MS
+    );
+    return { id: ref && ref.id ? ref.id : "", nick: safeNick, score: sc, timeMs: ms };
+  }
+
+  async function loadTop(cat) {
+    const database = getFirebaseDb();
+    if (!database) throw new Error("firebase-unavailable");
+    const snap = await withTimeout(
+      database.collection("leaderboard").doc(cat).collection("entries")
+        .orderBy("rank", "desc").limit(10).get(),
+      FIREBASE_TIMEOUT_MS
+    );
+    const entries = [];
+    snap.forEach((doc) => {
+      const d = doc.data() || {};
+      entries.push({
+        id: doc.id,
+        nick: String(d.nick == null ? "" : d.nick),
+        score: Math.max(0, Math.round(Number(d.score) || 0)),
+        timeMs: Math.max(0, Math.round(Number(d.timeMs) || 0))
+      });
+    });
+    return entries;
+  }
+
+  function buildRankRow(entry, opts) {
+    const o = opts || {};
+    const total = o.total || TOTAL_QUESTIONS;
+    const row = document.createElement("div");
+    row.className = "rank-row" + (o.rankClass ? ` ${o.rankClass}` : "") + (o.isMe ? " is-me" : "");
+    row.setAttribute("role", "listitem");
+
+    const pos = document.createElement("span");
+    pos.className = "rank-pos";
+    pos.textContent = o.rankLabel || "";
+
+    const nick = document.createElement("span");
+    nick.className = "rank-nick";
+    nick.textContent = entry.nick;
+
+    row.append(pos, nick);
+
+    if (o.isMe && o.showMeTag) {
+      const tag = document.createElement("span");
+      tag.className = "rank-me-tag";
+      tag.textContent = "내 기록";
+      row.append(tag);
+    }
+
+    const meta = document.createElement("span");
+    meta.className = "rank-meta";
+    meta.textContent = `${entry.score}/${total}개 · ${formatTime(entry.timeMs)}`;
+    row.append(meta);
+
+    row.setAttribute(
+      "aria-label",
+      `${o.rankLabel || ""} ${entry.nick} · ${entry.score}/${total}개 · ${formatTime(entry.timeMs)}${o.isMe && o.showMeTag ? " · 내 기록" : ""}`
+    );
+    return row;
+  }
+
+  function renderRankMessage(container, kind, opts) {
+    container.replaceChildren();
+    const box = document.createElement("div");
+    box.className = "rank-empty" + (kind === "loading" ? " rank-loading" : "") + (kind === "error" ? " rank-error" : "");
+
+    if (kind === "loading") {
+      const spin = document.createElement("span");
+      spin.className = "rank-spinner";
+      spin.setAttribute("aria-hidden", "true");
+      const text = document.createElement("span");
+      text.textContent = "랭킹을 불러오는 중…";
+      box.append(spin, text);
+    } else if (kind === "error") {
+      const icon = document.createElement("span");
+      icon.className = "rank-empty-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = "📡";
+      const strong = document.createElement("strong");
+      strong.textContent = "랭킹을 불러오지 못했어요";
+      const span = document.createElement("span");
+      span.textContent = "인터넷 연결을 확인한 뒤 다시 열어 주세요.";
+      box.append(icon, strong, span);
+      if (opts && typeof opts.onRetry === "function") {
+        const retry = document.createElement("button");
+        retry.type = "button";
+        retry.className = "rank-retry";
+        retry.textContent = "다시 불러오기";
+        retry.addEventListener("click", opts.onRetry);
+        box.append(retry);
+      }
+    } else {
+      const icon = document.createElement("span");
+      icon.className = "rank-empty-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = "🏆";
+      const strong = document.createElement("strong");
+      strong.textContent = "아직 기록이 없어요";
+      const span = document.createElement("span");
+      span.textContent = "첫 번째 도전자가 되어 TOP 10에 올라가 보세요!";
+      box.append(icon, strong, span);
+    }
+
+    container.appendChild(box);
+  }
+
+  function renderRankEntries(container, entries, opts) {
+    const o = opts || {};
+    container.replaceChildren();
+    if (!entries || entries.length === 0) {
+      renderRankMessage(container, "empty");
+      return;
+    }
+    const total = o.total || totalForCategory(o.cat || "");
+    let meInTop = false;
+    entries.forEach((entry, i) => {
+      const isMe = Boolean(o.meId && entry.id === o.meId);
+      if (isMe) meInTop = true;
+      container.appendChild(buildRankRow(entry, {
+        rankLabel: `${i + 1}위`,
+        rankClass: i < 3 ? `rank-${i + 1}` : "",
+        total,
+        isMe,
+        showMeTag: isMe
+      }));
+    });
+    if (o.meId && o.meEntry && !meInTop) {
+      const divider = document.createElement("div");
+      divider.className = "rank-divider";
+      divider.textContent = "내 기록";
+      container.appendChild(divider);
+      container.appendChild(buildRankRow(o.meEntry, {
+        rankLabel: "내 기록",
+        rankClass: "rank-me-out",
+        total,
+        isMe: true,
+        showMeTag: false
+      }));
+    }
+  }
+
+  function openRankModal() {
+    if (!el.rankModal) return;
+    rankModalSeq += 1;
+    const seq = rankModalSeq;
+    const cat = categoryFor(state.scope, state.mode);
+    const total = questionsFor(state.scope);
+    el.rankModalSub.textContent = `${scopeLabel(state.scope)} · ${modeLabel(state.mode)} TOP 10`;
+    renderRankMessage(el.rankModalList, "loading");
+    el.rankModal.hidden = false;
+    setTimeout(() => { if (el.rankCloseBtn) el.rankCloseBtn.focus(); }, 0);
+
+    (async () => {
+      let entries = null;
+      try {
+        entries = await loadTop(cat);
+      } catch (_) {
+        entries = null;
+      }
+      if (seq !== rankModalSeq || el.rankModal.hidden) return;
+      if (entries) {
+        renderRankEntries(el.rankModalList, entries, { cat, total });
+      } else {
+        renderRankMessage(el.rankModalList, "error", { onRetry: openRankModal });
+      }
+    })();
+  }
+
+  function closeRankModal() {
+    if (!el.rankModal || el.rankModal.hidden) return;
+    el.rankModal.hidden = true;
+    rankModalSeq += 1;
+    if (el.rankBtn) el.rankBtn.focus();
+  }
+
+  function submitResultToLeaderboard(info) {
+    const seq = info.seq;
+    const listEl = el.resultRankList;
+    const statusEl = el.resultRankStatus;
+
+    el.resultRankScope.textContent = `${scopeLabel(info.scope)} · ${modeLabel(info.mode)}`;
+    statusEl.textContent = "";
+    statusEl.classList.remove("is-error");
+    renderRankMessage(listEl, "loading");
+
+    (async () => {
+      let saved = null;
+      try {
+        saved = await saveScore(info.cat, info.nick, info.score, info.timeMs);
+      } catch (_) {
+        saved = null;
+      }
+      if (seq !== resultSeq) return;
+
+      let entries = null;
+      try {
+        entries = await loadTop(info.cat);
+      } catch (_) {
+        entries = null;
+      }
+      if (seq !== resultSeq) return;
+
+      if (entries) {
+        renderRankEntries(listEl, entries, {
+          cat: info.cat,
+          total: info.total,
+          meId: saved && saved.id,
+          meEntry: saved
+        });
+      } else {
+        renderRankMessage(listEl, "error");
+      }
+
+      if (saved && entries) {
+        const inTop = !saved.id || entries.some((entry) => entry.id === saved.id);
+        statusEl.textContent = inTop
+          ? "기록을 저장했어요! 🎉"
+          : "기록을 저장했어요! 이번 기록은 TOP 10 밖이에요.";
+        statusEl.classList.remove("is-error");
+      } else if (saved && !entries) {
+        statusEl.textContent = "기록은 저장했어요. 랭킹 목록은 불러오지 못했어요.";
+        statusEl.classList.remove("is-error");
+      } else if (!saved && entries) {
+        statusEl.textContent = "이번 기록은 랭킹에 저장하지 못했어요. (오프라인 상태일 수 있어요)";
+        statusEl.classList.add("is-error");
+      } else {
+        statusEl.textContent = "랭킹 서버에 연결할 수 없어요. 퀴즈 기록은 이 기기에 남아 있어요.";
+        statusEl.classList.add("is-error");
+      }
+    })();
   }
 
   /* ───────────────────────── 소리 ───────────────────────── */
@@ -2155,6 +3073,9 @@ button:focus-visible {
       el.selectedTheme.textContent = `DAY ${day.no} · ${day.theme}`;
       el.startBtnLabel.textContent = `DAY ${day.no} 시작하기`;
     }
+    if (el.rankBtnSub) {
+      el.rankBtnSub.textContent = `${scopeLabel(state.scope)} · ${modeLabel(state.mode)} TOP 10`;
+    }
   }
 
   /* ───────────────────────── 문제 만들기 ───────────────────────── */
@@ -2296,6 +3217,9 @@ button:focus-visible {
     state.maxStreak = 0;
     state.wrong = [];
     state.locked = false;
+    state.startedAt = performance.now();
+    state.elapsedMs = 0;
+    resultSeq += 1;
 
     el.scoreVal.textContent = "0";
     el.playScope.textContent = scopeLabel(state.scope);
@@ -2386,6 +3310,10 @@ button:focus-visible {
   function selectAnswer(choiceIndex, chosenBtn) {
     if (state.locked) return;
     state.locked = true;
+
+    if (state.index >= state.total - 1 && state.elapsedMs === 0) {
+      state.elapsedMs = Math.max(0, Math.round(performance.now() - state.startedAt));
+    }
 
     const q = state.questions[state.index];
     const isCorrect = Boolean(q.choices[choiceIndex] && q.choices[choiceIndex].correct);
@@ -2561,6 +3489,9 @@ button:focus-visible {
     clearAdvanceTimer();
     state.locked = false;
 
+    const timeMs = Math.max(0, Math.round(state.elapsedMs || (performance.now() - state.startedAt)));
+    state.elapsedMs = timeMs;
+
     const tier = tierFor(state.correct);
     const key = bestKey(state.scope, state.mode);
     const previous = readBest(key);
@@ -2579,7 +3510,8 @@ button:focus-visible {
     el.resultMeta.textContent = `${scopeLabel(state.scope)} · ${modeLabel(state.mode)}`;
     el.tierText.textContent = tier.label;
     el.finalScore.textContent = String(state.score);
-    el.finalCount.textContent = `${state.correct}/${state.total}`;
+    el.finalCorrect.textContent = `${state.correct} / ${state.total}개`;
+    el.finalTime.textContent = formatTime(timeMs);
     el.resultSub.textContent = tier.sub;
 
     el.bestLabel.textContent = `${scopeLabel(state.scope)} · ${modeLabel(state.mode)} 최고 기록`;
@@ -2593,11 +3525,31 @@ button:focus-visible {
 
     renderReview();
     showScreen("result");
-    el.liveSummary.textContent = `최종 점수 ${state.score}점, ${state.total}문제 중 ${state.correct}문제 정답. ${tier.label}`;
+    el.liveSummary.textContent = `최종 점수 ${state.score}점, ${state.total}문제 중 ${state.correct}문제 정답, 걸린 시간 ${formatTime(timeMs)}. ${tier.label}`;
 
     playFinishSound();
     if (state.correct >= Math.round((state.total * 13) / 15)) launchConfetti(28);
     else if (state.correct >= Math.round((state.total * 10) / 15)) launchConfetti(12);
+
+    resultSeq += 1;
+    const seq = resultSeq;
+    const nick = currentNick();
+    if (nick) {
+      submitResultToLeaderboard({
+        seq,
+        cat: categoryFor(state.scope, state.mode),
+        scope: state.scope,
+        mode: state.mode,
+        nick,
+        score: state.correct,
+        timeMs,
+        total: state.total
+      });
+    } else {
+      el.resultRankScope.textContent = `${scopeLabel(state.scope)} · ${modeLabel(state.mode)}`;
+      renderRankMessage(el.resultRankList, "empty");
+      el.resultRankStatus.textContent = "닉네임이 없어 이번 기록은 랭킹에 올리지 않았어요.";
+    }
   }
 
   /* ───────────────────────── 나가기 모달 ───────────────────────── */
@@ -2616,14 +3568,37 @@ button:focus-visible {
     clearAdvanceTimer();
     state.locked = false;
     el.quitModal.hidden = true;
+    resultSeq += 1;
     showScreen("start");
     updateStartUI();
+  }
+
+  function requestStart() {
+    const nick = currentNick();
+    if (!nick) {
+      setNickError(true);
+      if (el.nickInput) {
+        el.nickInput.focus();
+        try { el.nickInput.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (_) {}
+      }
+      el.liveSummary.textContent = "닉네임을 먼저 적어 주세요.";
+      return;
+    }
+    setNickError(false);
+    el.nickInput.value = nick;
+    updateNickUI();
+    saveNick(nick);
+    startBgm();
+    getAudio();
+    playStartSound();
+    startRound();
   }
 
   /* ───────────────────────── 이벤트 연결 ───────────────────────── */
 
   buildDayGrid();
   buildKingGrid();
+  restoreNick();
   updateStartUI();
   updateSoundUI();
   if (el.bgm) {
@@ -2659,12 +3634,38 @@ button:focus-visible {
     });
   });
 
-  el.startBtn.addEventListener("click", () => {
-    startBgm();
-    getAudio();
-    playStartSound();
-    startRound();
-  });
+  el.startBtn.addEventListener("click", requestStart);
+
+  if (el.nickInput) {
+    el.nickInput.addEventListener("input", () => {
+      if (el.nickPill && el.nickPill.classList.contains("is-error")) setNickError(false);
+      updateNickUI();
+      saveNick(sanitizeNick(el.nickInput.value));
+    });
+    el.nickInput.addEventListener("blur", () => {
+      const clean = sanitizeNick(el.nickInput.value);
+      el.nickInput.value = clean;
+      updateNickUI();
+      saveNick(clean);
+      if (clean && el.nickPill && el.nickPill.classList.contains("is-error")) setNickError(false);
+    });
+    el.nickInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        el.nickInput.blur();
+        requestStart();
+      }
+    });
+  }
+
+  if (el.rankBtn) el.rankBtn.addEventListener("click", openRankModal);
+  if (el.rankCloseBtn) el.rankCloseBtn.addEventListener("click", closeRankModal);
+  if (el.rankOkBtn) el.rankOkBtn.addEventListener("click", closeRankModal);
+  if (el.rankModal) {
+    el.rankModal.addEventListener("click", (event) => {
+      if (event.target === el.rankModal) closeRankModal();
+    });
+  }
 
   el.retryBtn.addEventListener("click", () => {
     startBgm();
@@ -2674,6 +3675,7 @@ button:focus-visible {
   });
 
   el.homeBtn.addEventListener("click", () => {
+    resultSeq += 1;
     showScreen("start");
     updateStartUI();
   });
@@ -2687,7 +3689,9 @@ button:focus-visible {
   });
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !el.quitModal.hidden) closeQuitModal();
+    if (event.key !== "Escape") return;
+    if (el.rankModal && !el.rankModal.hidden) closeRankModal();
+    else if (!el.quitModal.hidden) closeQuitModal();
   });
 
 })();

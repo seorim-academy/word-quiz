@@ -1,5 +1,5 @@
 /* 서림 영단어 스피드 퀴즈 — 오프라인 캐시 서비스 워커 */
-const CACHE = 'seorim-word-quiz-v5';
+const CACHE = 'seorim-word-quiz-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -42,6 +42,7 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  // 같은 출처의 앱 파일만 캐시한다. Firebase(gstatic.com, googleapis.com) 요청은 그대로 네트워크로 보낸다.
   if (url.origin !== self.location.origin) return;
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((cached) => {
