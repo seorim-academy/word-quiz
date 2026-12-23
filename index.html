@@ -25450,12 +25450,16 @@ window.__seorimGameState = function () {
   }
 
   function relayOnShow() {
-    if (!rl.inited) return;
+    /* 페이지를 새로고침하면 pet.js 의 부팅 setTab 이 이 함수를 먼저 부를 수 있다 — 그때는 rl 이 아직 없다 */
+    if (typeof rl === "undefined" || !rl || !rl.inited) return;
     rlResumeTimer();
     if (rlNet.active) { rlNetRefresh(); return; }
     if (rl.view === "home") rlRenderHome();
   }
-  function relayOnHide() { rlPauseTimer(); }
+  function relayOnHide() {
+    if (typeof rl === "undefined" || !rl || !rl.inited) return;
+    rlPauseTimer();
+  }
 
   function rlInit() {
     if (!$("tab-relay")) return;
