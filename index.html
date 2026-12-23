@@ -940,6 +940,29 @@ button:focus-visible {
   word-break: keep-all;
 }
 
+.result-time {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 10px auto 0;
+  padding: 5px 13px;
+  border: 1px solid rgba(255, 211, 78, 0.42);
+  border-radius: 999px;
+  background: rgba(255, 211, 78, 0.12);
+  color: #ffe9a8;
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.result-time strong {
+  color: var(--yellow);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 1;
+}
+
 .best-card {
   display: flex;
   align-items: center;
@@ -4755,6 +4778,7 @@ html[data-tab="quiz"] .rpg-panel { display: none !important; }
   font-weight: 400;
   font-size: 14.5px;
 }
+.quiz-rank-note .quiz-rank-global.fail { color: #ffb4a8; }
 
 /* v17: 🎮 게임 탭 임시 비활성화 — 하단 탭 3개(퀴즈 · 부루마블 · 랭킹) 균등 정렬 */
 html.rpg-off .tabbar-inner { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -8188,6 +8212,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
         <strong id="finalScore">100</strong><span class="score-unit">점</span><span class="score-sep">·</span><span id="finalCount">15/15</span>
       </div>
       <p class="result-sub" id="resultSub"></p>
+      <p class="result-time" id="resultTime">걸린 시간 <strong id="finalTime">0.0초</strong></p>
     </div>
 
     <div class="best-card">
@@ -8747,7 +8772,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
         <button type="button" class="grank-filter" data-grank-sub="quiz" aria-pressed="true"><span aria-hidden="true">🎯</span> 스피드 퀴즈</button>
         <button type="button" class="grank-filter" data-grank-sub="marble" aria-pressed="false"><span aria-hidden="true">🎲</span> 부루마블</button>
       </div>
-      <p class="rank-rule" id="grankRule">최고 점수 → 정확도 순 · 닉네임만 표시</p>
+      <p class="rank-rule" id="grankRule">최고 점수 → 정확도 → 빠른 시간 순 · 닉네임만 표시</p>
       <p class="grank-notice" id="grankNotice" hidden></p>
       <ol class="rank-list" id="grankList" aria-live="polite"></ol>
       <p class="rank-empty" id="grankEmpty" hidden>아직 전체 랭킹 기록이 없어요.<br>공개 웹에서 스피드 퀴즈나 부루마블을 완주하면 여기에 자동으로 올라가요!</p>
@@ -8768,6 +8793,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
         <button type="button" class="rank-filter" data-rank-kind="quiz" aria-pressed="false"><span aria-hidden="true">🎯</span>스피드 퀴즈</button>
         <button type="button" class="rank-filter" data-rank-kind="marble" aria-pressed="false"><span aria-hidden="true">🎲</span>부루마블</button>
       </div>
+      <p class="grank-notice" id="rankNetNotice" hidden></p>
       <p class="rank-rule" id="rankRule">최고 스테이지 → 최고 레벨 → 최고 콤보 순</p>
       <ol class="rank-list" id="rankList" aria-live="polite"></ol>
       <p class="rank-empty" id="rankEmpty" hidden>아직 기록이 없어요.<br>게임을 즐긴 뒤 아래 ‘내 기록 올리기’를 눌러 첫 기록을 남겨 보세요!</p>
@@ -9574,6 +9600,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
     tierText: $("tierText"),
     finalScore: $("finalScore"),
     finalCount: $("finalCount"),
+    finalTime: $("finalTime"),
     resultSub: $("resultSub"),
     bestLabel: $("bestLabel"),
     bestValue: $("bestValue"),
@@ -9601,7 +9628,9 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
     maxStreak: 0,
     wrong: [],
     locked: false,
-    advanceTimer: null
+    advanceTimer: null,
+    startedAt: 0,
+    elapsedMs: 0
   };
 
   const memoryBest = Object.create(null);
@@ -10038,6 +10067,8 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
     state.maxStreak = 0;
     state.wrong = [];
     state.locked = false;
+    state.startedAt = performance.now();
+    state.elapsedMs = 0;
 
     el.scoreVal.textContent = "0";
     el.playScope.textContent = scopeLabel(state.scope);
@@ -10123,6 +10154,11 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
     if (state.locked) return;
     state.locked = true;
 
+    /* 마지막 문제에 답한 순간에 라운드 소요 시간을 확정한다 (정답 공개 대기 시간은 제외) */
+    if (state.index >= state.total - 1 && !state.elapsedMs) {
+      state.elapsedMs = Math.max(0, Math.round(performance.now() - state.startedAt));
+    }
+
     const q = state.questions[state.index];
     const isCorrect = Boolean(q.choices[choiceIndex] && q.choices[choiceIndex].correct);
     const buttons = Array.from(el.choices.querySelectorAll(".choice"));
@@ -10191,6 +10227,11 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
   }
 
   /* ───────────────────────── 결과 ───────────────────────── */
+
+  function formatTime(ms) {
+    const safe = Math.max(0, Math.min(3600000, Number(ms) || 0));
+    return `${(safe / 1000).toFixed(1)}초`;
+  }
 
   function tierFor(correct) {
     const total = state.total || TOTAL_QUESTIONS;
@@ -10292,6 +10333,9 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
     clearAdvanceTimer();
     state.locked = false;
 
+    if (!state.elapsedMs) state.elapsedMs = Math.max(0, Math.round(performance.now() - state.startedAt));
+    const timeMs = state.elapsedMs;
+
     const tier = tierFor(state.correct);
     const key = bestKey(state.scope, state.mode);
     const previous = readBest(key);
@@ -10302,6 +10346,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
       best = {
         score: state.score,
         correct: state.correct,
+        sec: Math.max(0.1, Math.min(3600, Math.round((timeMs / 1000) * 10) / 10)),
         at: new Date().toISOString()
       };
       saveBest(key, best);
@@ -10312,6 +10357,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
     el.finalScore.textContent = String(state.score);
     el.finalCount.textContent = `${state.correct}/${state.total}`;
     el.resultSub.textContent = tier.sub;
+    if (el.finalTime) el.finalTime.textContent = formatTime(timeMs);
 
     el.bestLabel.textContent = `${scopeLabel(state.scope)} · ${modeLabel(state.mode)} 최고 기록`;
     el.bestValue.textContent = `${best.score}점 · ${best.correct}/${state.total}`;
@@ -10324,7 +10370,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
 
     renderReview();
     showScreen("result");
-    el.liveSummary.textContent = `최종 점수 ${state.score}점, ${state.total}문제 중 ${state.correct}문제 정답. ${tier.label}`;
+    el.liveSummary.textContent = `최종 점수 ${state.score}점, ${state.total}문제 중 ${state.correct}문제 정답, 걸린 시간 ${formatTime(timeMs)}. ${tier.label}`;
 
     playFinishSound();
     if (state.correct >= Math.round((state.total * 13) / 15)) launchConfetti(28);
@@ -14463,7 +14509,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
   const RANK_KINDS = ["wrpg", "pet", "quiz", "marble"];
   const RANK_RULES = {
     wrpg: "최고 스테이지 → 최고 레벨 → 최고 콤보 순",
-    quiz: "최고 점수 → 정답률 순",
+    quiz: "최고 점수 → 정답률 → 빠른 시간 순",
     shoot: "최고 점수 → 최장 생존시간 → 웨이브 순",
     pet: "펫 레벨 → 진화 단계 → 연속 방문 순",
     marble: "최고 점수 → 완주한 바퀴 순"
@@ -14507,7 +14553,11 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
     if (kind === "shoot") return [Number(e.score) || 0, Number(e.time) || 0, Number(e.wave) || 0];
     if (kind === "pet") return [Number(e.lv) || 0, Number(e.evo) || 0, Number(e.streak) || 0];
     if (kind === "marble") return [Number(e.score) || 0, Number(e.laps) || 0];
-    return [Number(e.score) || 0, Number(e.accuracy) || 0, Number(e.correct) || 0];
+    /* v18: 스피드 퀴즈는 점수 → 정확도 → 빠른 시간(초 오름차순) → 맞힌 개수 순.
+       초 정보가 없는 구 기록은 같은 점수·정확도일 때 초 기록 뒤로 간다. */
+    const qSec = Number(e.sec);
+    const qSpeed = Number.isFinite(qSec) && qSec > 0 ? -qSec : -1e9;
+    return [Number(e.score) || 0, Number(e.accuracy) || 0, qSpeed, Number(e.correct) || 0];
   }
 
   function rankCmp(kind, a, b) {
@@ -14548,7 +14598,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
         else if (m[1] === "shoot") out.shoot[m[2]] = { name, score: Number(e.score) || 0, time: Number(e.time) || 0, wave: Number(e.wave) || 1, at: e.at || "" };
         else if (m[1] === "pet") out.pet[m[2]] = { name, lv: Number(e.lv) || 1, evo: Number(e.evo) || 1, species: String(e.species == null ? "none" : e.species), streak: Number(e.streak) || 0, petName: String(e.petName == null ? "" : e.petName).slice(0, 10), at: e.at || "" };
         else if (m[1] === "marble") out.marble[m[2]] = { name, score: Number(e.score) || 0, laps: Number(e.laps) || 1, mode: e.mode === "together" ? "together" : "solo", teamMode: e.teamMode === "team" ? "team" : "free", at: e.at || "" };
-        else out.quiz[m[2]] = { name, score: Number(e.score) || 0, correct: Number(e.correct) || 0, total: Number(e.total) || 15, accuracy: Number(e.accuracy) || 0, scope: String(e.scope == null ? "" : e.scope), mode: e.mode === "ko2en" ? "ko2en" : "en2ko", at: e.at || "" };
+        else out.quiz[m[2]] = { name, score: Number(e.score) || 0, correct: Number(e.correct) || 0, total: Number(e.total) || 15, accuracy: Number(e.accuracy) || 0, scope: String(e.scope == null ? "" : e.scope), mode: e.mode === "ko2en" ? "ko2en" : "en2ko", sec: Number.isFinite(Number(e.sec)) && Number(e.sec) > 0 ? Math.round(Number(e.sec) * 10) / 10 : 0, at: e.at || "" };
       });
     } catch (_) {
       /* 저장소를 못 쓰는 화면에서도 메모리 기록으로 동작 */
@@ -14616,7 +14666,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
         const total = /^king-/.test(scope) ? 30 : ver >= 2 ? 15 : 10;
         const correct = Math.min(total, Math.max(0, Math.round(v.correct)));
         const score = Math.min(100, Math.max(0, Math.round(v.score)));
-        const cand = { name: nick, score, correct, total, accuracy: Math.round((correct / total) * 100), scope, mode: m[2], at: v.at || "" };
+        const cand = { name: nick, score, correct, total, accuracy: Math.round((correct / total) * 100), scope, mode: m[2], sec: Number.isFinite(Number(v.sec)) && Number(v.sec) > 0 ? Math.round(Number(v.sec) * 10) / 10 : 0, at: v.at || "" };
         if (!best || rankCmp("quiz", cand, best) > 0) best = cand;
       });
     } catch (_) { /* 저장소를 못 쓰면 건너뜀 */ }
@@ -14737,7 +14787,8 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
         try { modeText = modeLabel(e.mode); } catch (_) { modeText = e.mode === "ko2en" ? "한 → 영" : "영 → 한"; }
         sub.textContent = `${scopeText} · ${modeText}`;
         mainStrong.textContent = `${e.score}점`;
-        mainSmall.textContent = `${e.correct}/${e.total} · ${e.accuracy}%`;
+        const qSecText = gRankSecText(e.sec);
+        mainSmall.textContent = `${e.correct}/${e.total} · ${e.accuracy}%` + (qSecText ? ` · ${qSecText}` : "");
       }
       who.append(nameLine, sub);
       main.append(mainStrong, mainSmall);
@@ -14834,9 +14885,9 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
     playSfx("open");
   }
 
-  /* ══════════════════════════ 🌐 전체 TOP 10 (Firebase Realtime Database · v17) ══════════════════════════
+  /* ══════════════════════════ 🌐 전체 TOP 10 (Firebase Realtime Database · v17 → v18 풀이 시간 초) ══════════════════════════
      · 기존 rooms/{roomCode} 경로는 건드리지 않고 rankings/ 만 읽고 쓴다.
-       - rankings/quiz/{mode_key(en2ko · ko2en)}/{pushId} : nick · score · acc · mode · date · ts
+       - rankings/quiz/{mode_key(en2ko · ko2en)}/{pushId} : nick · score · acc · sec(선택, 0.1~3600) · mode · date · ts
        - rankings/marble/{pushId} : nick · score · laps · pawn · wordSet · mode(solo|online) · date · ts
      · 실명·연락처는 저장하지 않는다. 닉네임은 최대 10자로 다듬고, 화면에는 textContent 로만 넣는다(XSS 방지). */
 
@@ -14881,6 +14932,31 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
     const n = Number(v);
     if (!Number.isFinite(n)) return dflt;
     return Math.max(min, Math.min(max, Math.round(n)));
+  }
+
+  /* v18: 풀이 시간(초) — 0.1초 단위 · 0.1 ~ 3600초 범위 밖이나 값이 없으면 0(미상) */
+  function gRankSec(v) {
+    const n = Number(v);
+    if (!Number.isFinite(n) || n <= 0) return 0;
+    return Math.round(Math.min(3600, Math.max(0.1, n)) * 10) / 10;
+  }
+
+  function gRankSecFromMs(ms) {
+    const n = Number(ms);
+    if (!Number.isFinite(n) || n <= 0) return 0;
+    return gRankSec(n / 1000);
+  }
+
+  function gRankSecText(v) {
+    const n = Number(v);
+    if (!Number.isFinite(n) || n <= 0) return "";
+    return (Math.round(n * 10) / 10).toFixed(1) + "초";
+  }
+
+  /* 정렬용: 초가 작을수록 빠름. 초 정보가 없는 구 기록은 Infinity → 같은 점수·정확도일 때 뒤로 */
+  function gRankSecSort(v) {
+    const n = Number(v);
+    return Number.isFinite(n) && n > 0 ? n : Number.POSITIVE_INFINITY;
   }
 
   function gRankDateStr(raw) {
@@ -14938,7 +15014,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
 
   function gRankQuizRecord(entry) {
     entry = entry || {};
-    return {
+    const rec = {
       nick: gRankCleanNick(entry.nick) || GRANK_DEFAULT_NICK,
       score: gRankClampInt(entry.score, 0, 100, 0),
       acc: gRankClampInt(entry.acc, 0, 100, 0),
@@ -14946,6 +15022,9 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
       date: gRankDateStr(entry.date) || gRankToday(),
       ts: Date.now()
     };
+    const sec = gRankSec(entry.sec);
+    if (sec > 0) rec.sec = sec;   /* v18: 풀이 시간(초, 0.1초 단위). 값이 없으면 필드 자체를 넣지 않는다 */
+    return rec;
   }
 
   function gRankMarbleRecord(entry) {
@@ -14980,7 +15059,19 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
       gRankInvalidate("quiz");
       gRankAfterUpload("quiz");
       return rec;
-    } catch (_) {
+    } catch (e) {
+      /* 구 규칙(sec 필드 없음)이 남아 있어 거부된 경우에만 초를 뺀 레코드로 한 번 더 시도한다.
+         (네트워크 오류·타임아웃은 다시 보내지 않는다 — 중복 기록 방지) */
+      if (rec.sec && /^HTTP (400|401|403)/.test(String((e && e.message) || ""))) {
+        const legacy = Object.assign({}, rec);
+        delete legacy.sec;
+        try {
+          await gRankPost(`rankings/quiz/${legacy.mode}`, legacy);
+          gRankInvalidate("quiz");
+          gRankAfterUpload("quiz");
+          return legacy;
+        } catch (_e) { /* 쓰기 실패 → 아래 null */ }
+      }
       return null;   /* 미니앱(외부 네트워크 차단) · 오프라인 → 조용히 건너뜀 */
     }
   }
@@ -15017,13 +15108,15 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
           nick: gRankCleanNick(e.nick) || GRANK_DEFAULT_NICK,
           score: gRankClampInt(e.score, 0, 100, 0),
           acc: gRankClampInt(e.acc, 0, 100, 0),
+          sec: gRankSec(e.sec),   /* v18: 초 정보가 없는 구 기록은 0 */
           mode,
           date: gRankDateStr(e.date),
           ts: Number.isFinite(Number(e.ts)) ? Number(e.ts) : 0
         });
       });
     });
-    out.sort((a, b) => (b.score - a.score) || (b.acc - a.acc) || (a.ts - b.ts));
+    /* v18: 점수 내림차순 → 정확도 내림차순 → 풀이 시간 오름차순(빠를수록 상위, 초 없는 구 기록은 뒤) → 먼저 올린 순 */
+    out.sort((a, b) => (b.score - a.score) || (b.acc - a.acc) || (gRankSecSort(a.sec) - gRankSecSort(b.sec)) || (a.ts - b.ts));
     return out.slice(0, 10);
   }
 
@@ -15083,7 +15176,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
         gRank.available = false;
         gRank.error = String((e && e.message) || e || "");
         gRank.loadedAt[sub] = 0;
-        gRankSetStatus("");
+        gRankSetStatus("불러오지 못했어요");
         gRankHandleUnavailable();
       } finally {
         if (seq === gRank.seq[sub]) {
@@ -15105,7 +15198,19 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
 
   function gRankOnShow() {
     gRankRender();
-    if (gRank.view === "global" && gRank.available !== false) gRankLoad(gRank.sub, false);
+    if (gRank.view === "global") {
+      /* v18: 이전 조회가 실패했던 상태라면 랭킹 탭을 열 때마다 다시 시도한다 */
+      gRankLoad(gRank.sub, gRank.available === false);
+    } else if (!gRank.userChoseView && gRank.available === false) {
+      /* 차단·실패로 자동 전환된 📱 내 기기 화면: 랭킹 탭을 다시 열면 전체 TOP 10을 조용히 재시도하고,
+         성공하면 자동으로 전체 TOP 10 화면으로 돌아온다 */
+      Promise.resolve(gRankLoad(gRank.sub, true)).then(() => {
+        if (gRank.available === true && !gRank.userChoseView && gRank.view === "local") {
+          gRank.view = "global";
+          gRankRender();
+        }
+      }).catch(() => {});
+    }
   }
 
   function gRankRenderRows(kind, items, listEl) {
@@ -15154,7 +15259,8 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
       } else {
         sub.textContent = (e.mode === "ko2en" ? "한 → 영" : "영 → 한") + (e.date ? " · " + e.date : "");
         mainStrong.textContent = e.score + "점";
-        mainSmall.textContent = "정확도 " + e.acc + "%";
+        const secText = gRankSecText(e.sec);
+        mainSmall.textContent = "정확도 " + e.acc + "%" + (secText ? " · " + secText : "");
       }
       who.append(nameLine, sub);
       main.append(mainStrong, mainSmall);
@@ -15168,6 +15274,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
     const isGlobal = gRank.view === "global";
     const board = $("grankBoard");
     const localBoard = $("rankLocalBoard");
+    const netNotice = $("rankNetNotice");
     if (board) board.hidden = !isGlobal;
     if (localBoard) localBoard.hidden = isGlobal;
     document.querySelectorAll(".grank-scope-btn").forEach((b) => {
@@ -15176,16 +15283,25 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
     document.querySelectorAll(".grank-filter").forEach((b) => {
       b.setAttribute("aria-pressed", String(b.dataset.grankSub === gRank.sub));
     });
+    const blocked = gRank.available === false;
+    const autoLocal = blocked && !gRank.userChoseView;
+    if (netNotice) {
+      netNotice.hidden = !(blocked && !isGlobal);
+      netNotice.textContent = blocked && !isGlobal
+        ? (autoLocal
+          ? "🌐 전체 TOP 10을 불러오지 못해 📱 내 기기 랭킹을 보여 주고 있어요. 인터넷 연결을 확인한 뒤 위의 [전체 TOP 10]을 다시 눌러 주세요. (피클 미니앱에서는 외부 연결이 막혀 있어요.)"
+          : "🌐 전체 TOP 10을 불러오지 못했어요. 인터넷 연결을 확인한 뒤 위의 [전체 TOP 10]을 눌러 다시 시도해 주세요.")
+        : "";
+    }
     if (!isGlobal || !board) return;
     const listEl = $("grankList");
     const emptyEl = $("grankEmpty");
     const noticeEl = $("grankNotice");
     const ruleEl = $("grankRule");
-    if (ruleEl) ruleEl.textContent = gRank.sub === "quiz" ? "최고 점수 → 정확도 순 · 닉네임만 표시" : "최고 점수 → 완주 바퀴 순 · 닉네임만 표시";
-    const blocked = gRank.available === false;
+    if (ruleEl) ruleEl.textContent = gRank.sub === "quiz" ? "최고 점수 → 정확도 → 빠른 시간 순 · 닉네임만 표시" : "최고 점수 → 완주 바퀴 순 · 닉네임만 표시";
     if (noticeEl) {
       noticeEl.hidden = !blocked;
-      noticeEl.textContent = blocked ? "🌐 전체 TOP 10 랭킹은 공개 웹(seorim-academy.github.io/word-quiz)에서 볼 수 있어요. 피클 미니앱에서는 📱 내 기기 랭킹을 이용해 주세요." : "";
+      noticeEl.textContent = blocked ? "🌐 전체 TOP 10을 불러오지 못했어요. 인터넷 연결을 확인하고 🔄 새로고침을 눌러 주세요. 피클 미니앱에서는 외부 연결이 막혀 있어 📱 내 기기 랭킹을 이용해 주세요." : "";
     }
     if (!listEl) return;
     listEl.replaceChildren();
@@ -15206,14 +15322,17 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
     const accuracy = Math.round((correct / total) * 100);
     const nick = rankState.nickname;
     const mode = state.mode === "ko2en" ? "ko2en" : "en2ko";
+    /* v18: 풀이 시간(초, 0.1초 단위) — 마지막 문제에 답한 순간 확정된 state.elapsedMs */
+    const sec = gRankSecFromMs(state.elapsedMs);
+    const secText = gRankSecText(sec);
     let text = "";
     if (!nick) {
       text = "🏆 랭킹에 올리려면 🏆 랭킹 탭에서 닉네임을 정해 주세요.";
     } else {
-      const entry = { name: nick, score, correct, total, accuracy, scope: String(state.scope), mode, at: new Date().toISOString() };
+      const entry = { name: nick, score, correct, total, accuracy, scope: String(state.scope), mode, sec, at: new Date().toISOString() };
       const res = rankSubmit("quiz", entry, true);
       text = res.updated
-        ? `🏆 랭킹에 “${nick}” 이름으로 기록을 올렸어요! ${score}점 · ${correct}/${total}`
+        ? `🏆 랭킹에 “${nick}” 이름으로 기록을 올렸어요! ${score}점 · ${correct}/${total}` + (secText ? ` · ${secText}` : "")
         : `🏆 “${nick}”의 최고 기록이 이미 더 높아서 이번 기록은 올리지 않았어요. (${score}점 · ${correct}/${total})`;
     }
     note.hidden = false;
@@ -15223,13 +15342,23 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
     line.textContent = text;
     note.appendChild(line);
 
-    /* v17: 전체 TOP 10 자동 업로드 — 닉네임이 없으면 “서림 친구”로 올라간다 */
+    /* v18: 전체 TOP 10 자동 업로드 — 닉네임이 없으면 “서림 친구”로 올라간다 */
     const gSeq = ++quizGlobalSeq;
-    gRankUploadQuiz({ nick: nick || GRANK_DEFAULT_NICK, score, acc: accuracy, mode, date: gRankToday() }).then((rec) => {
-      if (!rec || gSeq !== quizGlobalSeq) return;
+    gRankUploadQuiz({ nick: nick || GRANK_DEFAULT_NICK, score, acc: accuracy, sec, mode, date: gRankToday() }).then((rec) => {
+      if (gSeq !== quizGlobalSeq) return;
+      if (!rec) {
+        /* 조회가 정상이던 공개 웹에서만 실패를 알린다(미니앱 차단·오프라인은 조용히 건너뜀) */
+        if (gRank.available === true) {
+          const fail = document.createElement("span");
+          fail.className = "quiz-rank-global fail";
+          fail.textContent = "⚠️ 전체 랭킹 등록에 실패했어요. 잠시 후 다시 도전해 주세요.";
+          note.appendChild(fail);
+        }
+        return;
+      }
       const badge = document.createElement("span");
       badge.className = "quiz-rank-global";
-      badge.textContent = "🏆 전체 랭킹 등록 완료!";
+      badge.textContent = "🏆 전체 랭킹 등록 완료!" + (rec.sec ? ` (${gRankSecText(rec.sec)})` : "");
       note.appendChild(badge);
     });
 
@@ -15307,10 +15436,10 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
       gRankLoad(gRank.sub, true);
     });
   }
-  /* 랭킹 탭을 보고 있는 동안 15초마다 실시간 재조회 */
+  /* 랭킹 탭을 보고 있는 동안 15초마다 실시간 재조회 (실패 상태였어도 연결이 돌아오면 스스로 회복) */
   setInterval(() => {
     if (document.hidden) return;
-    if (typeof currentTab === "string" && currentTab === "ranking" && gRank.view === "global" && gRank.available !== false) {
+    if (typeof currentTab === "string" && currentTab === "ranking" && gRank.view === "global") {
       gRankLoad(gRank.sub, false);
     }
   }, GRANK_POLL_MS);
