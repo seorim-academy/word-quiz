@@ -24607,7 +24607,8 @@ window.__seorimGameState = function () {
       if (typeof fetch !== "function") return false;
       const ctl = typeof AbortController === "function" ? new AbortController() : null;
       const t = ctl ? setTimeout(() => { try { ctl.abort(); } catch (_) { /* noop */ } }, 2500) : null;
-      await fetch(rlFbUrl("relayRooms"), { cache: "no-store", signal: ctl ? ctl.signal : undefined });
+      /* 목록(relayRooms) 읽기는 규칙상 401 이라 콘솔에 오류가 남는다 — 4자리 방 코드 한 건 읽기(200 null)로 연결만 확인한다 */
+      await fetch(rlFbUrl("relayRooms/0000"), { cache: "no-store", signal: ctl ? ctl.signal : undefined });
       if (t) clearTimeout(t);
       return true;
     } catch (_) {
