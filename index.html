@@ -23393,6 +23393,8 @@ window.__seorimGameState = function () {
       roomCode = String(u.searchParams.get("room") || "").replace(/\D/g, "").slice(0, 4);
       hash = String(u.hash || "").toLowerCase();
     } catch (_) { /* noop */ }
+    /* v21: ?room=…#relay 링크는 릴레이가 맡는다 — 부루마블 부팅이 탭을 덮어쓰지 않게 한다 */
+    if (hash === "#relay") return;
     if (roomCode || hash === "#marble") {
       if (typeof setTab === "function") setTab("marble", true);
     }
@@ -25330,11 +25332,11 @@ window.__seorimGameState = function () {
       code = String(u.searchParams.get("room") || "").replace(/\D/g, "").slice(0, 4);
       hash = String(u.hash || "").toLowerCase();
     } catch (_) { /* noop */ }
-    if (code || hash === "#relay") {
-      if (typeof setTab === "function") setTab("relay", true);
-      if (rl.view !== "home") rlShowView("home");
-      rlRenderHome();
-    }
+    /* v21: ?room=…#marble 링크는 부루마블이 맡는다 — 해시가 #relay 일 때만 릴레이가 연다 */
+    if (hash !== "#relay") return;
+    if (typeof setTab === "function") setTab("relay", true);
+    if (rl.view !== "home") rlShowView("home");
+    rlRenderHome();
     if (!code) return;
     const sess = rlReadSession();
     if (sess && sess.code === code) { rlNetResume(sess); return; }
