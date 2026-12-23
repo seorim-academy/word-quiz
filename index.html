@@ -23732,6 +23732,8 @@ window.__seorimGameState = function () {
     submitting: false,
     timerId: null,
     timerDeadline: 0,
+    timerRemain: 0,
+    resizeTimer: null,
     revealGame: null,
     revealMode: "seq",
     seqIdx: 0,
@@ -24138,14 +24140,29 @@ window.__seorimGameState = function () {
   function rlStopTimer() {
     if (rl.timerId) { clearInterval(rl.timerId); rl.timerId = null; }
   }
+  function rlPauseTimer() {
+    if (!rl.timerId) return;
+    rl.timerRemain = Math.max(0, rl.timerDeadline - Date.now());
+    clearInterval(rl.timerId);
+    rl.timerId = null;
+  }
+  function rlResumeTimer() {
+    if (rl.timerId || rl.view !== "draw" || !rl.cur || rl.cur.type !== "draw") return;
+    if (!(rl.timerRemain > 0)) return;
+    rl.timerDeadline = Date.now() + rl.timerRemain;
+    rlTimerTick();
+    rl.timerId = setInterval(rlTimerTick, 200);
+  }
   function rlStartTimer(sec) {
     rlStopTimer();
-    rl.timerDeadline = Date.now() + (Number(sec) || 45) * 1000;
+    rl.timerRemain = (Number(sec) || 45) * 1000;
+    rl.timerDeadline = Date.now() + rl.timerRemain;
     rlTimerTick();
     rl.timerId = setInterval(rlTimerTick, 200);
   }
   function rlTimerTick() {
-    const left = Math.max(0, Math.ceil((rl.timerDeadline - Date.now()) / 1000));
+    rl.timerRemain = Math.max(0, rl.timerDeadline - Date.now());
+    const left = Math.max(0, Math.ceil(rl.timerRemain / 1000));
     const el = $("rlDrawTimer");
     if (el) {
       el.textContent = "⏱ " + left;
@@ -25433,10 +25450,11 @@ window.__seorimGameState = function () {
 
   function relayOnShow() {
     if (!rl.inited) return;
+    rlResumeTimer();
     if (rlNet.active) { rlNetRefresh(); return; }
     if (rl.view === "home") rlRenderHome();
   }
-  function relayOnHide() { /* 타이머는 제출/화면 전환 때만 멈춘다 */ }
+  function relayOnHide() { rlPauseTimer(); }
 
   function rlInit() {
     if (!$("tab-relay")) return;
