@@ -10350,9 +10350,9 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
         <div class="rl-field">
           <span class="rl-label">3. 그리기 제한시간</span>
           <div class="rl-chips" role="group" aria-label="그리기 제한시간">
-            <button type="button" class="rl-chip" data-rl-time="30" aria-pressed="false">30초</button>
-            <button type="button" class="rl-chip" data-rl-time="45" aria-pressed="true">45초</button>
-            <button type="button" class="rl-chip" data-rl-time="60" aria-pressed="false">60초</button>
+            <button type="button" class="rl-chip" data-rl-time="10" aria-pressed="false">10초</button>
+            <button type="button" class="rl-chip" data-rl-time="15" aria-pressed="true">15초</button>
+            <button type="button" class="rl-chip" data-rl-time="20" aria-pressed="false">20초</button>
           </div>
         </div>
 
@@ -10420,7 +10420,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
             <p class="rl-step-who" id="rlDrawWho">🎨 친구1 · 그림 그리기</p>
             <p class="rl-step-stage" id="rlDrawStage">1단계</p>
           </div>
-          <div class="rl-timer" id="rlDrawTimer" aria-live="off">⏱ 45</div>
+          <div class="rl-timer" id="rlDrawTimer" aria-live="off">⏱ 15</div>
         </div>
         <div class="rl-prompt">
           <span class="rl-prompt-label">이 단어를 그려 보세요!</span>
@@ -10525,7 +10525,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
             <button type="button" class="rl-mini-btn" id="rlLobbyShareBtn">📤 공유</button>
           </div>
         </div>
-        <p class="rl-lobby-cfg" id="rlLobbyCfg">아주 쉬움 · 45초 · 한글 뜻 ON · 힌트 ON</p>
+        <p class="rl-lobby-cfg" id="rlLobbyCfg">아주 쉬움 · 15초 · 한글 뜻 ON · 힌트 ON</p>
         <div class="rl-sec-head rl-lobby-head">
           <h3>함께하는 친구 <span id="rlLobbyCount">0</span>명</h3>
           <span>최대 8명</span>
@@ -10579,7 +10579,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
           <label class="rl-label" for="rlRoomHostName">선생님 닉네임 (최대 10자)</label>
           <input id="rlRoomHostName" class="rl-text-input" type="text" maxlength="10" autocomplete="off" placeholder="예: 쌤" aria-label="선생님 닉네임" />
         </div>
-        <p class="rl-lobby-cfg" id="rlRoomCfgText">아주 쉬움 · 45초 · 한글 뜻 ON · 힌트 ON</p>
+        <p class="rl-lobby-cfg" id="rlRoomCfgText">아주 쉬움 · 15초 · 한글 뜻 ON · 힌트 ON</p>
         <p class="rl-room-err" id="rlRoomErr" role="alert" hidden></p>
         <div class="rl-btn-row">
           <button type="button" class="rl-btn primary" id="rlRoomCreateBtn">🌐 방 열기</button>
@@ -23675,6 +23675,13 @@ window.__seorimGameState = function () {
     { c: "#7c3aed", name: "보라" }
   ];
   const RLY_SIZES = [4, 9, 16];
+  /* v20: 그리기 제한시간 10 / 15 / 20초 (기본 15초) — 허용 목록 밖이면 기본값으로 보정 */
+  const RLY_TIMES = [10, 15, 20];
+  const RLY_TIME_DEF = 15;
+  function rlNormTime(t) {
+    const n = Number(t);
+    return RLY_TIMES.indexOf(n) >= 0 ? n : RLY_TIME_DEF;
+  }
 
   /* 147개 — 초등 필수 영단어 600(VOCAB)에서 그림으로 그려지는 구체 명사·쉬운 동사만 엄선 (+ 초등 친화 단어 8개 보충) */
   const RLY_WORDS = [
@@ -23742,7 +23749,7 @@ window.__seorimGameState = function () {
     draw: { canvas: null, ctx: null, dpr: 1, w: 0, h: 0, strokes: [], curStroke: null, drawing: false, color: 0, size: 1, eraser: false }
   };
 
-  var rlSetup = { count: 4, names: ["", "", "", "", "", "", "", ""], time: 45, level: "very_easy", showKo: true, hint: true };
+  var rlSetup = { count: 4, names: ["", "", "", "", "", "", "", ""], time: RLY_TIME_DEF, level: "very_easy", showKo: true, hint: true };
   var rlGame = null;
   var rlRoomCfg = { passcode: "", hostRole: "spectator", hostName: "" };
   var rlNet = {
@@ -23803,7 +23810,8 @@ window.__seorimGameState = function () {
     const c = Number(s.count);
     if (c >= 2 && c <= 8) rlSetup.count = c;
     if (Array.isArray(s.names)) s.names.slice(0, 8).forEach((n, i) => { if (typeof n === "string") rlSetup.names[i] = n.slice(0, 10); });
-    if ([30, 45, 60].indexOf(Number(s.time)) >= 0) rlSetup.time = Number(s.time);
+    if (RLY_TIMES.indexOf(Number(s.time)) >= 0) rlSetup.time = Number(s.time);
+    else rlSetup.time = RLY_TIME_DEF; /* v20: 옛 값(30/45/60) 등 허용 목록 밖이면 기본 15초로 보정 */
     if (s.level === "easy" || s.level === "very_easy") rlSetup.level = s.level;
     if (typeof s.showKo === "boolean") rlSetup.showKo = s.showKo;
     if (typeof s.hint === "boolean") rlSetup.hint = s.hint;
@@ -24155,7 +24163,7 @@ window.__seorimGameState = function () {
   }
   function rlStartTimer(sec) {
     rlStopTimer();
-    rl.timerRemain = (Number(sec) || 45) * 1000;
+    rl.timerRemain = (Number(sec) || RLY_TIME_DEF) * 1000;
     rl.timerDeadline = Date.now() + rl.timerRemain;
     rlTimerTick();
     rl.timerId = setInterval(rlTimerTick, 200);
@@ -24166,7 +24174,7 @@ window.__seorimGameState = function () {
     const el = $("rlDrawTimer");
     if (el) {
       el.textContent = "⏱ " + left;
-      el.classList.toggle("warn", left <= 10);
+      el.classList.toggle("warn", left <= 5);
     }
     if (left <= 0) {
       rlStopTimer();
@@ -24279,7 +24287,7 @@ window.__seorimGameState = function () {
     $("rlDrawKo").hidden = !(showKo && ko);
     rlLayoutCanvas();
     rlRefreshUndo();
-    rlStartTimer(ctx.config && ctx.config.time ? ctx.config.time : 45);
+    rlStartTimer(ctx.config && ctx.config.time ? rlNormTime(ctx.config.time) : RLY_TIME_DEF);
   }
 
   function rlOpenGuess(ctx) {
@@ -24734,7 +24742,7 @@ window.__seorimGameState = function () {
   function rlCfgLabel(cfg) {
     cfg = cfg || {};
     const lv = cfg.level === "easy" ? "쉬움(명사+동사)" : "아주 쉬움(명사)";
-    const t = [30, 45, 60].indexOf(Number(cfg.time)) >= 0 ? Number(cfg.time) : 45;
+    const t = rlNormTime(cfg.time);
     return `${lv} · ${t}초 · 한글 뜻 ${cfg.showKo === false ? "OFF" : "ON"} · 추측 힌트 ${cfg.hint === false ? "OFF" : "ON"}`;
   }
 
@@ -24812,7 +24820,7 @@ window.__seorimGameState = function () {
       players: players.map((p) => p.name),
       playersFull: players,
       config: {
-        time: [30, 45, 60].indexOf(Number(c.time)) >= 0 ? Number(c.time) : 45,
+        time: rlNormTime(c.time),
         level: c.level === "easy" ? "easy" : "very_easy",
         showKo: c.showKo !== false,
         hint: c.hint !== false
@@ -25007,7 +25015,7 @@ window.__seorimGameState = function () {
       }
       if (!code) throw new Error("방 코드를 만들지 못했어요. 다시 시도해 주세요.");
       const cfg = {
-        time: [30, 45, 60].indexOf(Number(rlSetup.time)) >= 0 ? Number(rlSetup.time) : 45,
+        time: rlNormTime(rlSetup.time),
         level: rlSetup.level === "easy" ? "easy" : "very_easy",
         showKo: Boolean(rlSetup.showKo),
         hint: Boolean(rlSetup.hint)
@@ -25357,7 +25365,7 @@ window.__seorimGameState = function () {
       rlRenderHome();
     }));
     document.querySelectorAll("[data-rl-time]").forEach((b) => b.addEventListener("click", () => {
-      rlSetup.time = Number(b.dataset.rlTime) || 45;
+      rlSetup.time = rlNormTime(b.dataset.rlTime);
       rlRenderHome();
     }));
     document.querySelectorAll("[data-rl-level]").forEach((b) => b.addEventListener("click", () => {
