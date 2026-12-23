@@ -1482,7 +1482,7 @@ button:focus-visible {
 
 .tabbar-inner {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 3px;
   width: min(100%, 560px);
   padding: 5px 2px;
@@ -4780,8 +4780,8 @@ html[data-tab="quiz"] .rpg-panel { display: none !important; }
 }
 .quiz-rank-note .quiz-rank-global.fail { color: #ffb4a8; }
 
-/* v17: 🎮 게임 탭 임시 비활성화 — 하단 탭 3개(퀴즈 · 부루마블 · 랭킹) 균등 정렬 */
-html.rpg-off .tabbar-inner { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* v19: 🎨 릴레이 탭 추가 — 게임 허브가 꺼져 있으면 하단 탭 4개(퀴즈 · 부루마블 · 릴레이 · 랭킹) 균등 정렬 */
+html.rpg-off .tabbar-inner { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 html.rpg-off .tab-btn[data-tab="hub"] { display: none; }
 /* 게임 탭이 꺼져 있으면 내 기기 랭킹에서도 단어 RPG · 펫 키우기 필터를 숨긴다 (기록은 그대로 보존) */
 html.rpg-off .rank-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -8093,6 +8093,760 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
 /* v17 : 🌐 전체 TOP 10 등록 완료 배지 (부루마블 결과) */
 .mbl-global-note { margin: 4px 2px 0; padding: 7px 10px; border-radius: 12px; border: 1px solid rgba(255, 211, 78, 0.45); background: rgba(255, 211, 78, 0.12); font-size: 12.5px; font-weight: 800; line-height: 1.4; color: #ffe7ab; text-align: center; }
 
+
+/* ==========================================================================
+   🎨 서림 영단어 그림 릴레이 (v19)
+   · 다크 네이비(#0f1f3d 계열) + 골드(#f59e0b) 톤, 그리기 캔버스만 크림 스케치북(#fffdf7)
+   ========================================================================== */
+
+.rpg-panel.relay {
+  --rl-navy: #0f1f3d;
+  --rl-card: #16294a;
+  --rl-card-2: #1d3560;
+  --rl-card-3: #254175;
+  --rl-line: rgba(245, 158, 11, 0.30);
+  --rl-line-soft: rgba(245, 158, 11, 0.16);
+  --rl-gold: #f59e0b;
+  --rl-gold-hi: #fcd34d;
+  --rl-gold-deep: #b45309;
+  --rl-gold-text: #fcd34d;
+  --rl-ink: #fff8ea;
+  --rl-ink-soft: #d7e3f1;
+  --rl-muted: #9fb6cf;
+  --rl-good-text: #5ee3c6;
+  --rl-bad-text: #ff9c9c;
+  --rl-cream: #fffdf7;
+  --rl-pencil: #1f2937;
+  --rl-shadow: rgba(0, 0, 0, 0.34);
+  padding-left: max(10px, env(safe-area-inset-left));
+  padding-right: max(10px, env(safe-area-inset-right));
+}
+#tab-relay { overflow-x: clip; }
+
+@media (prefers-color-scheme: light) {
+  .rpg-panel.relay {
+    --rl-navy: #f8f1e1;
+    --rl-card: #fffaf0;
+    --rl-card-2: #f4e9d3;
+    --rl-card-3: #eadbbd;
+    --rl-line: rgba(16, 35, 66, 0.20);
+    --rl-line-soft: rgba(16, 35, 66, 0.10);
+    --rl-gold: #d4820a;
+    --rl-gold-hi: #f0a81e;
+    --rl-gold-deep: #9a5c06;
+    --rl-gold-text: #8a5600;
+    --rl-ink: #102342;
+    --rl-ink-soft: #33496a;
+    --rl-muted: #51678a;
+    --rl-good-text: #0a6351;
+    --rl-bad-text: #a8261f;
+    --rl-shadow: rgba(16, 35, 66, 0.16);
+  }
+}
+
+.rl-view { display: grid; gap: 10px; }
+.rl-home { gap: 10px; }
+
+.rl-card {
+  background: var(--rl-card);
+  color: var(--rl-ink);
+  border: 1px solid var(--rl-line);
+  border-radius: 20px;
+  padding: 14px 12px;
+  box-shadow: 0 4px 14px var(--rl-shadow);
+}
+.rl-sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.rl-sec-head h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 1.2;
+  color: var(--rl-ink);
+}
+.rl-sec-head span {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--rl-muted);
+  white-space: nowrap;
+}
+
+.rl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 1.5px solid transparent;
+  border-radius: 16px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.2;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+}
+.rl-btn.big { min-height: 58px; font-size: 20px; }
+.rl-btn.primary {
+  background: linear-gradient(180deg, #fbbf24, #f59e0b);
+  color: #1a2233;
+  box-shadow: 0 4px 0 var(--rl-gold-deep);
+}
+.rl-btn.primary:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--rl-gold-deep); }
+.rl-btn.secondary {
+  background: var(--rl-card-2);
+  border-color: var(--rl-line);
+  color: var(--rl-ink);
+  box-shadow: 0 3px 0 var(--rl-shadow);
+}
+.rl-btn.secondary:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--rl-shadow); }
+.rl-btn.ghost {
+  background: transparent;
+  border-color: var(--rl-line);
+  color: var(--rl-ink-soft);
+}
+.rl-btn:disabled { opacity: 0.45; cursor: default; }
+.rl-btn:focus-visible, .rl-mode-btn:focus-visible, .rl-chip:focus-visible, .rl-seg-btn:focus-visible,
+.rl-swatch:focus-visible, .rl-size-btn:focus-visible, .rl-tool-btn:focus-visible, .rl-toggle:focus-visible,
+.rl-mini-btn:focus-visible, .rl-text-input:focus-visible {
+  outline: 3px solid var(--rl-gold-hi);
+  outline-offset: 2px;
+}
+.rl-btn-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.rl-btn-row .rl-btn.big { grid-column: 1 / -1; }
+
+/* ── 방식 고르기 ── */
+.rl-mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.rl-mode-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 92px;
+  padding: 8px 5px;
+  border-radius: 16px;
+  border: 1.5px solid var(--rl-line);
+  background: var(--rl-card-2);
+  color: var(--rl-ink-soft);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.25;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 0.12s ease, background 0.12s ease, transform 0.12s ease;
+}
+.rl-mode-btn .rl-mode-ico { font-size: 24px; line-height: 1; }
+.rl-mode-btn b { font-family: var(--font-display); font-weight: 400; font-size: 17px; color: var(--rl-ink); }
+.rl-mode-btn small { font-size: 10px; font-weight: 650; color: var(--rl-muted); line-height: 1.3; word-break: keep-all; }
+.rl-mode-btn[aria-pressed="true"] {
+  border-color: var(--rl-gold);
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.28), rgba(245, 158, 11, 0.08));
+  box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.4);
+}
+.rl-mode-btn[aria-pressed="true"] b { color: var(--rl-gold-hi); }
+.rl-mode-btn[aria-pressed="true"] small { color: var(--rl-gold-text); }
+.rl-mode-btn:active { transform: translateY(1px); }
+.rl-net-note {
+  margin: 9px 0 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--rl-line);
+  background: var(--rl-card-2);
+  color: var(--rl-gold-text);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+  word-break: keep-all;
+}
+
+/* ── 설정 ── */
+.rl-field { display: grid; gap: 6px; margin-bottom: 12px; }
+.rl-field:last-of-type { margin-bottom: 10px; }
+.rl-label { font-size: 12.5px; font-weight: 800; color: var(--rl-ink-soft); }
+.rl-field-note {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--rl-muted);
+  word-break: keep-all;
+}
+.rl-field-note.center { text-align: center; margin-top: 8px; }
+.rl-field-note b { color: var(--rl-gold-text); }
+
+.rl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+#rlCountChips { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+#rlCountChips .rl-chip { min-width: 0; padding: 0 4px; }
+.rl-chip {
+  min-width: 46px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--rl-line);
+  background: var(--rl-card-2);
+  color: var(--rl-ink-soft);
+  font-family: var(--font-body);
+  font-weight: 750;
+  font-size: 13px;
+  cursor: pointer;
+  touch-action: manipulation;
+  font-variant-numeric: tabular-nums;
+}
+.rl-chip[aria-pressed="true"] {
+  border-color: var(--rl-gold);
+  background: rgba(245, 158, 11, 0.24);
+  color: var(--rl-ink);
+  box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.35);
+}
+
+.rl-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.rl-seg-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 58px;
+  padding: 6px 4px;
+  border-radius: 13px;
+  border: 1.5px solid var(--rl-line);
+  background: var(--rl-card-2);
+  color: var(--rl-ink-soft);
+  font-family: var(--font-body);
+  font-weight: 750;
+  font-size: 13px;
+  line-height: 1.22;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease;
+}
+.rl-seg-btn small { font-size: 10px; font-weight: 650; line-height: 1.25; color: var(--rl-muted); word-break: keep-all; }
+.rl-seg-btn[aria-pressed="true"] {
+  border-color: var(--rl-gold);
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.26), rgba(245, 158, 11, 0.08));
+  color: var(--rl-ink);
+  box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.35);
+}
+.rl-seg-btn[aria-pressed="true"] small { color: var(--rl-gold-text); }
+
+.rl-toggle-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.rl-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 48px;
+  padding: 6px 10px;
+  border-radius: 13px;
+  border: 1.5px solid var(--rl-line);
+  background: var(--rl-card-2);
+  color: var(--rl-ink-soft);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 11.5px;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.rl-toggle b { flex: none; font-family: var(--font-display); font-weight: 400; font-size: 14px; color: var(--rl-muted); }
+.rl-toggle[aria-pressed="true"] { border-color: var(--rl-gold); background: rgba(245, 158, 11, 0.18); color: var(--rl-ink); }
+.rl-toggle[aria-pressed="true"] b { color: var(--rl-gold-hi); }
+
+.rl-names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.rl-name-cell { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.rl-name-idx {
+  flex: none;
+  width: 22px;
+  text-align: right;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--rl-gold-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.rl-text-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 50px;
+  padding: 0 12px;
+  border-radius: 14px;
+  border: 1.5px solid var(--rl-line);
+  background: var(--rl-card-2);
+  color: var(--rl-ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.rl-text-input::placeholder {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--rl-muted);
+  opacity: 0.9;
+}
+.rl-pass-input, .rl-code-input {
+  text-align: center;
+  font-family: "Barlow Condensed", "Pretendard", sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  min-height: 48px;
+}
+.rl-pass-input::placeholder, .rl-code-input::placeholder { font-size: 12px; letter-spacing: 0; }
+.rl-pass-row { display: flex; align-items: center; gap: 6px; }
+.rl-pass-row .rl-text-input { flex: 1 1 auto; width: auto; }
+.rl-room-err {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(201, 59, 59, 0.18);
+  border: 1px solid rgba(201, 59, 59, 0.5);
+  color: #ffb4a8;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+/* ── 최근 기록 ── */
+.rl-recent-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.rl-recent-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: var(--rl-card-2);
+  border: 1px solid var(--rl-line-soft);
+}
+.rl-recent-thumb {
+  flex: none;
+  width: 56px;
+  height: 42px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--rl-line-soft);
+  background: var(--rl-cream);
+}
+.rl-recent-thumb.empty { display: grid; place-items: center; font-size: 18px; }
+.rl-recent-main { flex: 1 1 auto; min-width: 0; display: grid; gap: 1px; }
+.rl-recent-chain { font-size: 13px; font-weight: 800; color: var(--rl-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rl-recent-meta { font-size: 10.5px; font-weight: 650; color: var(--rl-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rl-recent-badge { flex: none; font-size: 11px; font-weight: 800; padding: 3px 7px; border-radius: 999px; }
+.rl-recent-badge.ok { color: var(--rl-good-text); border: 1px solid rgba(94, 227, 198, 0.45); background: rgba(94, 227, 198, 0.10); }
+.rl-recent-badge.no { color: var(--rl-bad-text); border: 1px solid rgba(255, 156, 156, 0.4); background: rgba(255, 156, 156, 0.08); }
+
+/* ── 비밀 가리기 ── */
+.rl-pass-card { display: grid; gap: 8px; justify-items: center; text-align: center; padding: 28px 14px; }
+.rl-pass-ico { font-size: 46px; line-height: 1; }
+.rl-pass-title { margin: 4px 0 0; font-family: var(--font-display); font-weight: 400; font-size: 28px; line-height: 1.2; color: var(--rl-gold-hi); word-break: keep-all; }
+.rl-pass-sub { margin: 0; font-size: 14px; font-weight: 700; color: var(--rl-ink-soft); word-break: keep-all; }
+.rl-pass-info { margin: 0 0 10px; font-size: 12.5px; font-weight: 700; color: var(--rl-muted); }
+.rl-pass-card .rl-btn { max-width: 340px; }
+
+/* ── 그림 그리기 ── */
+.rl-draw-card { display: grid; gap: 10px; }
+.rl-draw-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rl-step-who { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 18px; line-height: 1.25; color: var(--rl-ink); }
+.rl-step-stage { margin: 2px 0 0; font-size: 11.5px; font-weight: 700; color: var(--rl-muted); }
+.rl-timer {
+  flex: none;
+  min-width: 78px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 1.5px solid var(--rl-gold);
+  background: var(--rl-card-2);
+  color: var(--rl-gold-hi);
+  font-family: "Barlow Condensed", "Pretendard", sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.rl-timer.warn { border-color: #ef4444; color: #ffb4a8; animation: rlPulse 0.9s ease-in-out infinite; }
+@keyframes rlPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+.rl-prompt {
+  display: grid;
+  gap: 1px;
+  justify-items: center;
+  padding: 10px 8px;
+  border-radius: 16px;
+  background: var(--rl-card-2);
+  border: 1px solid var(--rl-line-soft);
+  text-align: center;
+}
+.rl-prompt-label { font-size: 11.5px; font-weight: 700; color: var(--rl-muted); }
+.rl-prompt-word {
+  font-family: "Hahmlet", "Pretendard", serif;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  color: var(--rl-gold-hi);
+  word-break: break-word;
+}
+.rl-prompt-ko { font-size: 16px; font-weight: 800; color: var(--rl-ink-soft); }
+
+.rl-sketch-wrap { display: flex; justify-content: center; }
+.rl-canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 18px;
+  border: 2px solid #e6d9b8;
+  background: var(--rl-cream);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+  touch-action: none;
+  cursor: crosshair;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.rl-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.rl-palette { display: flex; flex-wrap: wrap; gap: 6px; }
+.rl-swatch {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  border: 3px solid var(--rl-card-2);
+  background: var(--sw);
+  box-shadow: 0 0 0 1px var(--rl-line);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.rl-swatch[aria-pressed="true"] {
+  border-color: var(--rl-cream);
+  box-shadow: 0 0 0 2px var(--rl-gold-hi);
+  transform: scale(1.06);
+}
+.rl-sizes { display: flex; gap: 4px; }
+.rl-size-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 12px;
+  border: 1.5px solid var(--rl-line);
+  background: var(--rl-card-2);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.rl-size-btn i { display: block; border-radius: 50%; background: var(--rl-ink); }
+.rl-size-btn[aria-pressed="true"] { border-color: var(--rl-gold); background: rgba(245, 158, 11, 0.22); }
+.rl-size-btn[aria-pressed="true"] i { background: var(--rl-gold-hi); }
+
+.rl-tool-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.rl-tool-btn {
+  min-height: 46px;
+  padding: 4px 4px;
+  border-radius: 12px;
+  border: 1.5px solid var(--rl-line);
+  background: var(--rl-card-2);
+  color: var(--rl-ink-soft);
+  font-family: var(--font-body);
+  font-weight: 750;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.rl-tool-btn[aria-pressed="true"] { border-color: var(--rl-gold); background: rgba(245, 158, 11, 0.22); color: var(--rl-ink); }
+.rl-tool-btn:disabled { opacity: 0.4; cursor: default; }
+
+/* ── 추측 ── */
+.rl-guess-card { display: grid; gap: 10px; }
+.rl-guess-frame {
+  border-radius: 18px;
+  border: 2px solid #e6d9b8;
+  background: var(--rl-cream);
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+.rl-guess-img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: var(--rl-cream); }
+.rl-guess-hint {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--rl-card-2);
+  border: 1px dashed var(--rl-line);
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--rl-gold-text);
+  text-align: center;
+  word-break: keep-all;
+}
+.rl-guess-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+.rl-guess-row .rl-btn { width: auto; padding: 0 16px; white-space: nowrap; }
+
+/* ── 공개 타임 ── */
+.rl-reveal-head { display: grid; gap: 6px; text-align: center; }
+.rl-reveal-kicker { margin: 0; font-family: var(--font-display); font-size: 20px; color: var(--rl-gold-hi); }
+.rl-reveal-banner { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 24px; line-height: 1.25; color: var(--rl-ink); word-break: keep-all; }
+.rl-reveal-sub { margin: 0; font-size: 14px; font-weight: 800; color: var(--rl-ink-soft); word-break: keep-all; }
+.rl-reveal-seg { margin-top: 6px; }
+
+.rl-reveal-seq { display: grid; gap: 10px; }
+.rl-seq-card { display: grid; gap: 8px; }
+.rl-seq-img-wrap {
+  border-radius: 16px;
+  border: 2px solid #e6d9b8;
+  background: var(--rl-cream);
+  overflow: hidden;
+}
+.rl-seq-img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: var(--rl-cream); }
+.rl-seq-img-empty { display: grid; place-items: center; aspect-ratio: 4 / 3; color: #8a7a55; font-size: 14px; font-weight: 700; }
+.rl-seq-cap { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.rl-seq-who { font-size: 13.5px; font-weight: 800; color: var(--rl-ink); }
+.rl-seq-word {
+  font-family: "Hahmlet", "Pretendard", serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--rl-gold-hi);
+}
+.rl-seq-ko { font-size: 12px; font-weight: 700; color: var(--rl-muted); }
+.rl-seq-guess {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--rl-card-2);
+  border: 1px solid var(--rl-line-soft);
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--rl-ink-soft);
+  word-break: keep-all;
+}
+.rl-seq-guess b { color: var(--rl-ink); font-size: 15px; }
+.rl-seq-guess.ok { border-color: rgba(94, 227, 198, 0.5); }
+.rl-seq-guess.no { border-color: rgba(255, 156, 156, 0.45); }
+.rl-badge { flex: none; font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.rl-badge.ok { color: var(--rl-good-text); border: 1px solid rgba(94, 227, 198, 0.5); background: rgba(94, 227, 198, 0.1); }
+.rl-badge.no { color: var(--rl-bad-text); border: 1px solid rgba(255, 156, 156, 0.45); background: rgba(255, 156, 156, 0.08); }
+.rl-seq-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+.rl-seq-nav .rl-btn { min-height: 46px; font-size: 15px; padding: 6px 8px; }
+.rl-seq-nav .rl-btn:disabled { opacity: 0.35; }
+.rl-seq-pos { font-size: 13px; font-weight: 800; color: var(--rl-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.rl-chain { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.rl-chain li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: var(--rl-card-2);
+  border: 1px solid var(--rl-line-soft);
+}
+.rl-chain-ico { flex: none; width: 30px; height: 30px; display: grid; place-items: center; font-size: 15px; }
+.rl-chain-thumb { flex: none; width: 64px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid var(--rl-line-soft); background: var(--rl-cream); }
+.rl-chain-body { flex: 1 1 auto; min-width: 0; display: grid; gap: 1px; }
+.rl-chain-label { font-size: 10.5px; font-weight: 700; color: var(--rl-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rl-chain-word { font-size: 17px; font-weight: 800; font-family: "Hahmlet", "Pretendard", serif; color: var(--rl-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rl-chain-word.seed { color: var(--rl-gold-hi); }
+.rl-chain-ko { font-size: 11px; font-weight: 700; color: var(--rl-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rl-chain li.final { border-color: var(--rl-gold); }
+
+/* ── 실시간 방 바 ── */
+.rl-roombar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 4px 0 8px;
+  padding: 7px 9px;
+  border-radius: 14px;
+  background: var(--rl-card);
+  border: 1px solid var(--rl-line);
+  box-shadow: 0 4px 14px var(--rl-shadow);
+}
+.rl-roombar-info { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 7px; min-width: 0; }
+.rl-roombar-code { font-size: 11.5px; font-weight: 700; color: var(--rl-ink-soft); white-space: nowrap; }
+.rl-roombar-code b {
+  font-family: "Barlow Condensed", "Pretendard", sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--rl-gold-text);
+  vertical-align: -1px;
+}
+.rl-roombar-role {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--rl-line);
+  color: var(--rl-ink-soft);
+  background: var(--rl-card-2);
+  white-space: nowrap;
+}
+.rl-roombar-net { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 650; color: var(--rl-muted); white-space: nowrap; }
+.rl-roombar-dot { width: 8px; height: 8px; border-radius: 50%; background: #c96a4a; flex: none; }
+.rl-roombar-dot.on { background: #35d6b4; box-shadow: 0 0 6px rgba(53, 214, 180, 0.7); }
+.rl-roombar-btns { display: flex; flex-wrap: wrap; gap: 5px; }
+.rl-mini-btn {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 9px;
+  border-radius: 12px;
+  border: 1px solid var(--rl-line);
+  background: var(--rl-card-2);
+  color: var(--rl-ink-soft);
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.rl-mini-btn.primary { background: linear-gradient(180deg, #fbbf24, #f59e0b); color: #1a2233; border-color: transparent; font-weight: 800; }
+.rl-mini-btn.danger { color: var(--rl-bad-text); border-color: rgba(201, 59, 59, 0.45); }
+.rl-mini-btn[data-armed="1"] { background: rgba(201, 59, 59, 0.22); color: #f6c0ae; border-color: rgba(201, 59, 59, 0.7); }
+
+/* ── 대기실 ── */
+.rl-lobby-card { display: grid; gap: 10px; }
+.rl-lobby-hero { display: grid; gap: 2px; justify-items: center; text-align: center; padding: 2px 0; }
+.rl-lobby-kicker { font-size: 11px; font-weight: 700; color: var(--rl-muted); }
+.rl-lobby-code {
+  font-family: "Barlow Condensed", "Pretendard", sans-serif;
+  font-size: 54px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  color: var(--rl-gold-hi);
+  font-variant-numeric: tabular-nums;
+}
+.rl-lobby-pass { margin: 2px 0 0; font-size: 12px; font-weight: 700; color: var(--rl-ink-soft); }
+.rl-lobby-pass b { font-family: "Barlow Condensed", "Pretendard", sans-serif; font-size: 20px; letter-spacing: 0.18em; color: var(--rl-gold-text); vertical-align: -2px; }
+.rl-lobby-link { display: grid; gap: 5px; }
+.rl-lobby-linkrow { display: flex; align-items: center; gap: 5px; }
+.rl-lobby-linkinput { flex: 1 1 auto; min-width: 0; width: auto; min-height: 44px; font-size: 11px; font-weight: 600; padding: 0 8px; }
+.rl-lobby-cfg {
+  margin: 0;
+  padding: 7px 9px;
+  border-radius: 12px;
+  background: var(--rl-card-2);
+  border: 1px solid var(--rl-line-soft);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--rl-ink-soft);
+  text-align: center;
+  word-break: keep-all;
+}
+.rl-lobby-head { margin-bottom: 0; }
+.rl-lobby-head h3 span { color: var(--rl-gold-text); }
+.rl-lobby-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.rl-lobby-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--rl-card-2);
+  border: 1px solid var(--rl-line-soft);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--rl-ink);
+}
+.rl-lobby-row .rl-lobby-num { flex: none; width: 22px; text-align: center; font-family: "Barlow Condensed", sans-serif; font-size: 17px; color: var(--rl-gold-text); }
+.rl-lobby-row .rl-lobby-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rl-lobby-row small { margin-left: 4px; font-size: 10px; font-weight: 700; color: var(--rl-gold-text); }
+.rl-lobby-empty { padding: 14px 10px; text-align: center; font-size: 12px; font-weight: 650; line-height: 1.5; color: var(--rl-muted); border: 1px dashed var(--rl-line); border-radius: 12px; word-break: keep-all; }
+.rl-lobby-status { margin: 0; font-size: 12.5px; font-weight: 700; color: var(--rl-ink-soft); text-align: center; word-break: keep-all; }
+.rl-lobby-tip { margin: 0; font-size: 11px; font-weight: 650; line-height: 1.5; color: var(--rl-muted); text-align: center; word-break: keep-all; }
+
+/* ── 실시간 대기(내 차례 아닐 때) + 진행 현황 ── */
+.rl-netwait-card { display: grid; gap: 6px; justify-items: center; text-align: center; padding: 22px 12px; }
+.rl-netwait-ico { font-size: 40px; line-height: 1; }
+.rl-netwait-title { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 22px; line-height: 1.25; color: var(--rl-ink); word-break: keep-all; }
+.rl-netwait-sub { margin: 0; font-size: 12.5px; font-weight: 700; color: var(--rl-muted); word-break: keep-all; }
+.rl-netwait-next { margin: 4px 0 0; font-size: 13px; font-weight: 800; color: var(--rl-gold-text); }
+
+.rl-spec { display: grid; gap: 8px; }
+.rl-spec-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.rl-spec-title { font-size: 12.5px; font-weight: 800; color: var(--rl-gold-text); }
+.rl-spec-code { font-size: 11px; font-weight: 700; color: var(--rl-muted); }
+.rl-spec-now { display: grid; gap: 5px; }
+.rl-spec-line { font-size: 12.5px; font-weight: 800; line-height: 1.45; color: var(--rl-ink); word-break: keep-all; }
+.rl-spec-line b { color: var(--rl-gold-text); }
+.rl-spec-word {
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: var(--rl-card-2);
+  border: 1px solid var(--rl-line-soft);
+  font-family: "Hahmlet", "Pretendard", serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--rl-gold-hi);
+  text-align: center;
+  word-break: break-word;
+}
+.rl-spec-word.small { font-size: 16px; }
+.rl-spec-draw { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; border-radius: 10px; border: 1px solid #e6d9b8; background: var(--rl-cream); }
+.rl-spec-sub { margin: 0; font-size: 11px; font-weight: 650; color: var(--rl-muted); text-align: center; word-break: keep-all; }
+.rl-spec-chain { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; }
+.rl-spec-chain li { font-size: 12px; font-weight: 700; color: var(--rl-ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.rl-room-entry-desc { margin: 0 0 10px; font-size: 12.5px; font-weight: 600; line-height: 1.55; color: var(--rl-ink-soft); word-break: keep-all; }
+.rl-room-entry-desc b { color: var(--rl-ink); font-weight: 800; }
+.rl-net-webnote { margin: 8px 0 0; font-size: 11px; font-weight: 600; line-height: 1.5; color: var(--rl-muted); word-break: keep-all; }
+.rl-net-webnote a { color: var(--rl-gold-text); font-weight: 700; text-decoration: underline; word-break: break-all; }
+
+/* ── 토스트 ── */
+.rl-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 16px);
+  z-index: 80;
+  max-width: min(92vw, 420px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--rl-gold);
+  background: #14223a;
+  color: #f6e7c4;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.35;
+  text-align: center;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  transform: translateX(-50%);
+}
+
+@media (max-width: 380px) {
+  .rl-lobby-code { font-size: 46px; }
+  .rl-prompt-word { font-size: 29px; }
+  .rl-pass-title { font-size: 25px; }
+  .rl-reveal-banner { font-size: 21px; }
+  .rl-swatch { width: 38px; height: 38px; }
+  .rl-name-idx { display: none; }
+  .rl-guess-row { grid-template-columns: 1fr; }
+  .rl-guess-row .rl-btn { width: 100%; }
+}
+
 </style>
 </head>
 <body>
@@ -9519,12 +10273,357 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
     <div class="mbl-toast" id="mblToast" role="status" aria-live="polite" hidden></div>
   </section>
 
-  <!-- 하단 고정 탭바 (4개: 퀴즈 · 게임 허브 · 부루마블 · 랭킹) -->
+  <!-- 🎨 서림 영단어 그림 릴레이 (v19) -->
+  <section id="tab-relay" class="rpg-panel rpg relay" data-rpg="relay" aria-label="영단어 그림 릴레이" hidden>
+    <header class="rpg-top rl-top">
+      <div class="rpg-title-wrap">
+        <span class="rpg-kicker">그림으로 이어 가는 영단어 릴레이 · 번갈아 그려요</span>
+        <h2 class="rpg-title"><span class="rpg-title-ico" aria-hidden="true">🎨</span> 영단어 그림 릴레이</h2>
+      </div>
+      <button type="button" class="sound-btn" data-sound-toggle aria-label="배경음악 끄기" aria-pressed="true">🔊</button>
+    </header>
+
+    <!-- 실시간 방 안내 바 (방에 들어가 있을 때만 표시) -->
+    <div class="rl-roombar" id="rlRoomBar" hidden>
+      <div class="rl-roombar-info">
+        <span class="rl-roombar-code">🌐 방 <b id="rlRoomBarCode">0000</b></span>
+        <span class="rl-roombar-role" id="rlRoomBarRole">👀 진행자(관전)</span>
+        <span class="rl-roombar-net"><i class="rl-roombar-dot" id="rlRoomBarDot" aria-hidden="true"></i><span id="rlRoomBarStatus">연결 중…</span></span>
+      </div>
+      <div class="rl-roombar-btns">
+        <button type="button" class="rl-mini-btn primary" id="rlHostStartBtn" hidden>▶ 게임 시작</button>
+        <button type="button" class="rl-mini-btn" id="rlHostNextBtn" hidden>⏭ 강제 다음 단계</button>
+        <button type="button" class="rl-mini-btn" id="rlHostNewSeedBtn" hidden>🔄 새 제시어로 한 판 더</button>
+        <button type="button" class="rl-mini-btn danger" id="rlHostCloseBtn" hidden>⛔ 방 닫기</button>
+        <button type="button" class="rl-mini-btn" id="rlRoomLeaveBtn" hidden>🚪 나가기</button>
+      </div>
+    </div>
+
+    <!-- ═════════════ 화면 1 : 홈 · 방식 고르기 · 설정 ═════════════ -->
+    <div id="rlHome" class="rl-view rl-home">
+      <section class="rl-card">
+        <div class="rl-sec-head">
+          <h3>어떻게 놀까요?</h3>
+          <span>2~8명</span>
+        </div>
+        <div class="rl-mode-grid" role="group" aria-label="놀이 방식">
+          <button type="button" class="rl-mode-btn" id="rlModePassBtn" data-rl-mode="pass" aria-pressed="true">
+            <span class="rl-mode-ico" aria-hidden="true">📱</span>
+            <b>한 대로 돌리기</b>
+            <small>기본 · 오프라인·교실 태블릿 OK</small>
+          </button>
+          <button type="button" class="rl-mode-btn" id="rlModeNetBtn" data-rl-mode="net" aria-pressed="false">
+            <span class="rl-mode-ico" aria-hidden="true">🌐</span>
+            <b>실시간 멀티</b>
+            <small>공개 웹 전용 · 각자 폰으로</small>
+          </button>
+        </div>
+        <p class="rl-net-note" id="rlNetNote" role="status" hidden>실시간 방 열기/참여는 공개 웹에서 가능해요.</p>
+      </section>
+
+      <!-- ── 📱 한 대로 돌리기 설정 ── -->
+      <section class="rl-card" id="rlPassSetup">
+        <div class="rl-sec-head">
+          <h3>한 대로 돌리기 설정</h3>
+          <span>기본 4명</span>
+        </div>
+
+        <div class="rl-field">
+          <span class="rl-label">1. 참가 인원</span>
+          <div class="rl-chips" id="rlCountChips" role="group" aria-label="참가 인원">
+            <button type="button" class="rl-chip" data-rl-count="2" aria-pressed="false">2명</button>
+            <button type="button" class="rl-chip" data-rl-count="3" aria-pressed="false">3명</button>
+            <button type="button" class="rl-chip" data-rl-count="4" aria-pressed="true">4명</button>
+            <button type="button" class="rl-chip" data-rl-count="5" aria-pressed="false">5명</button>
+            <button type="button" class="rl-chip" data-rl-count="6" aria-pressed="false">6명</button>
+            <button type="button" class="rl-chip" data-rl-count="7" aria-pressed="false">7명</button>
+            <button type="button" class="rl-chip" data-rl-count="8" aria-pressed="false">8명</button>
+          </div>
+        </div>
+
+        <div class="rl-field">
+          <span class="rl-label">2. 닉네임 (실명 대신 · 최대 10자)</span>
+          <div class="rl-names" id="rlNames"></div>
+          <p class="rl-field-note">비워 두면 친구1, 친구2… 로 자동으로 불러요.</p>
+        </div>
+
+        <div class="rl-field">
+          <span class="rl-label">3. 그리기 제한시간</span>
+          <div class="rl-chips" role="group" aria-label="그리기 제한시간">
+            <button type="button" class="rl-chip" data-rl-time="30" aria-pressed="false">30초</button>
+            <button type="button" class="rl-chip" data-rl-time="45" aria-pressed="true">45초</button>
+            <button type="button" class="rl-chip" data-rl-time="60" aria-pressed="false">60초</button>
+          </div>
+        </div>
+
+        <div class="rl-field">
+          <span class="rl-label">4. 단어 난이도</span>
+          <div class="rl-seg" role="group" aria-label="단어 난이도">
+            <button type="button" class="rl-seg-btn" data-rl-level="very_easy" aria-pressed="true"><span aria-hidden="true">🍎</span> 아주 쉬움<small>그림으로 딱! 명사 위주</small></button>
+            <button type="button" class="rl-seg-btn" data-rl-level="easy" aria-pressed="false"><span aria-hidden="true">🏃</span> 쉬움<small>명사 + 쉬운 동사</small></button>
+          </div>
+        </div>
+
+        <div class="rl-field">
+          <span class="rl-label">5. 보기 옵션</span>
+          <div class="rl-toggle-row">
+            <button type="button" class="rl-toggle" id="rlShowKoBtn" aria-pressed="true"><span>한글 뜻 같이 보기</span><b id="rlShowKoState">ON</b></button>
+            <button type="button" class="rl-toggle" id="rlHintBtn" aria-pressed="true"><span>추측 철자 힌트</span><b id="rlHintState">ON</b></button>
+          </div>
+        </div>
+
+        <button type="button" class="rl-btn primary big" id="rlStartBtn">🎨 릴레이 시작!</button>
+        <p class="rl-field-note center">시작하면 <b>친구1</b>이 먼저 제시어를 보고 그림을 그려요. 다음 친구는 그림만 보고 맞혀요!</p>
+      </section>
+
+      <!-- ── 🌐 실시간 멀티 (공개 웹 전용) ── -->
+      <section class="rl-card" id="rlNetSetup" hidden>
+        <div class="rl-sec-head">
+          <h3>🌐 실시간 멀티</h3>
+          <span>공개 웹 전용</span>
+        </div>
+        <p class="rl-room-entry-desc">선생님이 방을 열면 4자리 코드와 입장 비밀번호가 나와요. 친구들은 각자 폰에서 <b>방 코드 · 비밀번호 · 닉네임</b>으로 입장해요. 위에서 고른 제한시간·난이도·힌트가 그대로 적용돼요.</p>
+        <div class="rl-btn-row">
+          <button type="button" class="rl-btn primary" id="rlRoomOpenBtn">🌐 방 열기 (선생님)</button>
+          <button type="button" class="rl-btn secondary" id="rlRoomJoinBtn">🎮 방 참여 (친구)</button>
+        </div>
+        <p class="rl-net-webnote">공개 주소 · <a href="https://seorim-academy.github.io/word-quiz/#relay" target="_blank" rel="noopener">seorim-academy.github.io/word-quiz</a></p>
+        <p class="rl-field-note">피클 미니앱에서는 외부 연결이 막혀 있어 <b>한 대로 돌리기</b>만 동작해요.</p>
+      </section>
+
+      <!-- ── 최근 기록 (최대 10판) ── -->
+      <section class="rl-card" id="rlRecentWrap" hidden>
+        <div class="rl-sec-head">
+          <h3>최근 놀이 기록</h3>
+          <span>최대 10판</span>
+        </div>
+        <ul class="rl-recent-list" id="rlRecentList"></ul>
+      </section>
+    </div>
+
+    <!-- ═════════════ 화면 2 : 비밀 가리기 (패스&플레이 넘겨주기) ═════════════ -->
+    <div id="rlPass" class="rl-view" hidden>
+      <section class="rl-card rl-pass-card">
+        <div class="rl-pass-ico" aria-hidden="true">🙈</div>
+        <h3 class="rl-pass-title" id="rlPassTitle">친구1 차례예요!</h3>
+        <p class="rl-pass-sub" id="rlPassSub">다른 친구는 잠깐 눈 감기 👀</p>
+        <p class="rl-pass-info" id="rlPassInfo">1단계 · 그림 그리기</p>
+        <button type="button" class="rl-btn primary big" id="rlPassBtn">준비됐어요! 보기</button>
+      </section>
+    </div>
+
+    <!-- ═════════════ 화면 3 : 그림 그리기 ═════════════ -->
+    <div id="rlDraw" class="rl-view" hidden>
+      <section class="rl-card rl-draw-card">
+        <div class="rl-draw-head">
+          <div>
+            <p class="rl-step-who" id="rlDrawWho">🎨 친구1 · 그림 그리기</p>
+            <p class="rl-step-stage" id="rlDrawStage">1단계</p>
+          </div>
+          <div class="rl-timer" id="rlDrawTimer" aria-live="off">⏱ 45</div>
+        </div>
+        <div class="rl-prompt">
+          <span class="rl-prompt-label">이 단어를 그려 보세요!</span>
+          <strong class="rl-prompt-word" id="rlDrawWord">apple</strong>
+          <span class="rl-prompt-ko" id="rlDrawKo">사과</span>
+        </div>
+
+        <div class="rl-sketch-wrap">
+          <canvas id="rlCanvas" class="rl-canvas" aria-label="그림 그리는 스케치북"></canvas>
+        </div>
+
+        <div class="rl-tools">
+          <div class="rl-palette" id="rlPalette" role="group" aria-label="색 고르기">
+            <button type="button" class="rl-swatch" data-rl-color="0" style="--sw:#1f2937" aria-pressed="true" aria-label="검정"></button>
+            <button type="button" class="rl-swatch" data-rl-color="1" style="--sw:#e11d48" aria-pressed="false" aria-label="빨강"></button>
+            <button type="button" class="rl-swatch" data-rl-color="2" style="--sw:#2563eb" aria-pressed="false" aria-label="파랑"></button>
+            <button type="button" class="rl-swatch" data-rl-color="3" style="--sw:#16a34a" aria-pressed="false" aria-label="초록"></button>
+            <button type="button" class="rl-swatch" data-rl-color="4" style="--sw:#f59e0b" aria-pressed="false" aria-label="노랑"></button>
+            <button type="button" class="rl-swatch" data-rl-color="5" style="--sw:#7c3aed" aria-pressed="false" aria-label="보라"></button>
+          </div>
+          <div class="rl-sizes" id="rlSizes" role="group" aria-label="굵기">
+            <button type="button" class="rl-size-btn" data-rl-size="0" aria-pressed="false" aria-label="가는 굵기"><i style="width:4px;height:4px"></i></button>
+            <button type="button" class="rl-size-btn" data-rl-size="1" aria-pressed="true" aria-label="보통 굵기"><i style="width:9px;height:9px"></i></button>
+            <button type="button" class="rl-size-btn" data-rl-size="2" aria-pressed="false" aria-label="굵은 굵기"><i style="width:16px;height:16px"></i></button>
+          </div>
+        </div>
+        <div class="rl-tool-row">
+          <button type="button" class="rl-tool-btn" id="rlEraserBtn" aria-pressed="false">🧽 지우개</button>
+          <button type="button" class="rl-tool-btn" id="rlUndoBtn">↩️ 되돌리기</button>
+          <button type="button" class="rl-tool-btn" id="rlClearBtn">🗑️ 전체 지우기</button>
+        </div>
+        <button type="button" class="rl-btn primary big" id="rlDrawDone">다 그렸어요!</button>
+        <p class="rl-field-note center" id="rlDrawNote">시간이 다 되면 자동으로 넘어가요. 글자는 쓰지 말고 그림으로만!</p>
+      </section>
+    </div>
+
+    <!-- ═════════════ 화면 4 : 그림 보고 추측하기 ═════════════ -->
+    <div id="rlGuess" class="rl-view" hidden>
+      <section class="rl-card rl-guess-card">
+        <div class="rl-draw-head">
+          <div>
+            <p class="rl-step-who" id="rlGuessWho">🔍 친구2 · 그림 보고 맞히기</p>
+            <p class="rl-step-stage" id="rlGuessStage">2단계</p>
+          </div>
+        </div>
+        <div class="rl-guess-frame">
+          <img id="rlGuessImg" class="rl-guess-img" alt="앞친구가 그린 그림" />
+        </div>
+        <p class="rl-guess-hint" id="rlGuessHint">힌트 · 5글자 · 첫 글자 "a"</p>
+        <div class="rl-guess-row">
+          <input id="rlGuessInput" class="rl-text-input" type="text" maxlength="30" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="그림을 보고 영단어를 적어 보세요" aria-label="추측 영단어" />
+          <button type="button" class="rl-btn primary" id="rlGuessSubmit">정답 제출!</button>
+        </div>
+        <p class="rl-field-note center">대소문자는 상관없어요. 띄어쓰기는 알아서 정리돼요!</p>
+      </section>
+    </div>
+
+    <!-- ═════════════ 화면 5 : 공개 타임! ═════════════ -->
+    <div id="rlReveal" class="rl-view" hidden>
+      <section class="rl-card rl-reveal-head">
+        <p class="rl-reveal-kicker">✨ 공개 타임!</p>
+        <h3 class="rl-reveal-banner" id="rlRevealBanner">🎉 대성공! 완벽하게 이어졌어요!</h3>
+        <p class="rl-reveal-sub" id="rlRevealSub">apple → apple</p>
+        <div class="rl-seg rl-reveal-seg" role="group" aria-label="결과 보기 방식">
+          <button type="button" class="rl-seg-btn" id="rlRevealSeqBtn" aria-pressed="true"><span aria-hidden="true">🖼️</span> 한 장씩 크게 공개<small>단계별로 넘겨 보기</small></button>
+          <button type="button" class="rl-seg-btn" id="rlRevealAllBtn" aria-pressed="false"><span aria-hidden="true">🧵</span> 전체 릴레이 한눈에 보기<small>처음 → 마지막</small></button>
+        </div>
+      </section>
+
+      <section class="rl-card rl-reveal-seq" id="rlRevealSeq">
+        <div class="rl-seq-card" id="rlSeqCard"></div>
+        <div class="rl-seq-nav">
+          <button type="button" class="rl-btn secondary" id="rlSeqPrev">← 이전 장</button>
+          <span class="rl-seq-pos" id="rlSeqPos">1 / 2</span>
+          <button type="button" class="rl-btn primary" id="rlSeqNext">다음 장 →</button>
+        </div>
+      </section>
+
+      <section class="rl-card rl-reveal-all" id="rlRevealAll" hidden>
+        <ol class="rl-chain" id="rlChain"></ol>
+      </section>
+
+      <div class="rl-btn-row">
+        <button type="button" class="rl-btn primary big" id="rlAgainBtn">🔄 새 제시어로 한 판 더!</button>
+        <button type="button" class="rl-btn ghost" id="rlHomeBtn">설정으로 돌아가기</button>
+      </div>
+      <p class="rl-field-note center" id="rlRevealNetNote" hidden>선생님이 새 판을 시작하기를 기다리는 중…</p>
+    </div>
+
+    <!-- ═════════════ 화면 6 : 실시간 방 대기실 ═════════════ -->
+    <div id="rlRoomWait" class="rl-view" hidden>
+      <section class="rl-card rl-lobby-card">
+        <div class="rl-lobby-hero">
+          <span class="rl-lobby-kicker">방 코드</span>
+          <strong class="rl-lobby-code" id="rlLobbyCode">0000</strong>
+          <p class="rl-lobby-pass">입장 비밀번호 · <b id="rlLobbyPass">••••</b></p>
+        </div>
+        <div class="rl-lobby-link">
+          <div class="rl-lobby-linkrow">
+            <input class="rl-text-input rl-lobby-linkinput" id="rlLobbyLinkInput" type="text" readonly aria-label="초대 주소" />
+            <button type="button" class="rl-mini-btn primary" id="rlLobbyCopyBtn">📋 복사</button>
+            <button type="button" class="rl-mini-btn" id="rlLobbyShareBtn">📤 공유</button>
+          </div>
+        </div>
+        <p class="rl-lobby-cfg" id="rlLobbyCfg">아주 쉬움 · 45초 · 한글 뜻 ON · 힌트 ON</p>
+        <div class="rl-sec-head rl-lobby-head">
+          <h3>함께하는 친구 <span id="rlLobbyCount">0</span>명</h3>
+          <span>최대 8명</span>
+        </div>
+        <ul class="rl-lobby-list" id="rlLobbyList"></ul>
+        <p class="rl-lobby-status" id="rlLobbyStatus">친구들이 접속하기를 기다리는 중…</p>
+        <div class="rl-btn-row" id="rlLobbyHostBtns">
+          <button type="button" class="rl-btn primary big" id="rlLobbyStartBtn">▶ 게임 시작</button>
+        </div>
+        <p class="rl-lobby-tip" id="rlLobbyGuestTip">이 화면을 그대로 두세요! 선생님이 시작하면 자동으로 내 차례 화면이 열려요.</p>
+      </section>
+    </div>
+
+    <!-- ═════════════ 화면 7 : 실시간 멀티 진행 중 (내 차례 아닐 때) ═════════════ -->
+    <div id="rlNetWait" class="rl-view" hidden>
+      <section class="rl-card rl-netwait-card">
+        <div class="rl-netwait-ico" id="rlNetWaitIco" aria-hidden="true">⏳</div>
+        <h3 class="rl-netwait-title" id="rlNetWaitTitle">친구1이 그림을 그리는 중이에요…</h3>
+        <p class="rl-netwait-sub" id="rlNetWaitSub">내 차례가 되면 이 화면이 자동으로 바뀌어요!</p>
+        <p class="rl-netwait-next" id="rlNetWaitNext"></p>
+      </section>
+      <section class="rl-card rl-spec" id="rlSpec" hidden>
+        <div class="rl-spec-head">
+          <span class="rl-spec-title" id="rlSpecTitle">👀 진행 현황</span>
+          <span class="rl-spec-code" id="rlSpecStage">1 / 4</span>
+        </div>
+        <div class="rl-spec-now" id="rlSpecNow"></div>
+      </section>
+    </div>
+
+    <!-- ═════════════ 방 열기 시트 (선생님) ═════════════ -->
+    <div class="rpg-sheet" id="rlRoomSheet" hidden>
+      <div class="rpg-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="rlRoomTitle">
+        <h3 id="rlRoomTitle">🌐 실시간 방 열기</h3>
+        <p class="rpg-sheet-desc">방을 열면 4자리 방 코드가 만들어져요. 학생에게는 <b>방 코드 · 입장 비밀번호</b>를 알려 주세요.</p>
+        <div class="rl-field">
+          <label class="rl-label" for="rlRoomPassInput">입장 비밀번호 (숫자 4자리)</label>
+          <div class="rl-pass-row">
+            <input id="rlRoomPassInput" class="rl-text-input rl-pass-input" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="예: 4829" aria-label="입장 비밀번호 4자리" />
+            <button type="button" class="rl-mini-btn" id="rlRoomPassRand">🎲 새 번호</button>
+          </div>
+        </div>
+        <div class="rl-field">
+          <span class="rl-label">선생님 모드</span>
+          <div class="rl-seg" role="group" aria-label="선생님 모드">
+            <button type="button" class="rl-seg-btn" data-rl-rrole="spectator" aria-pressed="true"><span aria-hidden="true">👀</span> 관전·진행<small>기본 · 진행만 맡기</small></button>
+            <button type="button" class="rl-seg-btn" data-rl-rrole="player" aria-pressed="false"><span aria-hidden="true">🎨</span> 직접 참여<small>선생님도 함께 그려요</small></button>
+          </div>
+        </div>
+        <div class="rl-field" id="rlRoomHostPlayer" hidden>
+          <label class="rl-label" for="rlRoomHostName">선생님 닉네임 (최대 10자)</label>
+          <input id="rlRoomHostName" class="rl-text-input" type="text" maxlength="10" autocomplete="off" placeholder="예: 쌤" aria-label="선생님 닉네임" />
+        </div>
+        <p class="rl-lobby-cfg" id="rlRoomCfgText">아주 쉬움 · 45초 · 한글 뜻 ON · 힌트 ON</p>
+        <p class="rl-room-err" id="rlRoomErr" role="alert" hidden></p>
+        <div class="rl-btn-row">
+          <button type="button" class="rl-btn primary" id="rlRoomCreateBtn">🌐 방 열기</button>
+          <button type="button" class="rl-btn ghost" id="rlRoomSheetClose">닫기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═════════════ 방 참여 시트 (학생) ═════════════ -->
+    <div class="rpg-sheet" id="rlJoinSheet" hidden>
+      <div class="rpg-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="rlJoinTitle">
+        <h3 id="rlJoinTitle">🎮 실시간 방 참여</h3>
+        <p class="rpg-sheet-desc">선생님이 알려 준 <b>방 코드 4자리</b>와 <b>입장 비밀번호 4자리</b>를 넣고 닉네임을 적어 주세요.</p>
+        <div class="rl-field">
+          <label class="rl-label" for="rlJoinCode">방 코드 (4자리)</label>
+          <input id="rlJoinCode" class="rl-text-input rl-code-input" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="예: 4829" aria-label="방 코드 4자리" />
+        </div>
+        <div class="rl-field">
+          <label class="rl-label" for="rlJoinPass">입장 비밀번호 (4자리)</label>
+          <input id="rlJoinPass" class="rl-text-input rl-pass-input" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="선생님이 알려 준 4자리" aria-label="입장 비밀번호 4자리" />
+        </div>
+        <div class="rl-field">
+          <label class="rl-label" for="rlJoinName">닉네임 (최대 10자)</label>
+          <input id="rlJoinName" class="rl-text-input" type="text" maxlength="10" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="예: 민수" aria-label="닉네임" />
+          <p class="rl-field-note">실명·전화번호·사진은 적지 않아요. 닉네임만 써요.</p>
+        </div>
+        <p class="rl-room-err" id="rlJoinErr" role="alert" hidden></p>
+        <div class="rl-btn-row">
+          <button type="button" class="rl-btn primary" id="rlJoinSubmit">입장하기</button>
+          <button type="button" class="rl-btn ghost" id="rlJoinSheetClose">닫기</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="rl-toast" id="rlToast" role="status" aria-live="polite" hidden></div>
+  </section>
+
+  <!-- 하단 고정 탭바 (5개: 퀴즈 · 게임 허브 · 부루마블 · 릴레이 · 랭킹 / 게임 허브가 꺼지면 4개: 퀴즈 · 부루마블 · 릴레이 · 랭킹) -->
   <nav class="tabbar" aria-label="게임 모드">
-    <div class="tabbar-inner" role="tablist" aria-label="게임 모드 네 가지">
+    <div class="tabbar-inner" role="tablist" aria-label="게임 모드">
       <button type="button" class="tab-btn" role="tab" data-tab="quiz" aria-selected="true"><span class="tab-ico" aria-hidden="true">🎯</span><span>퀴즈</span></button>
       <button type="button" class="tab-btn" role="tab" data-tab="hub" aria-selected="false"><span class="tab-ico" aria-hidden="true">🕹️</span><span>게임</span></button>
       <button type="button" class="tab-btn" role="tab" data-tab="marble" aria-selected="false"><span class="tab-ico" aria-hidden="true">🎲</span><span>부루마블</span></button>
+      <button type="button" class="tab-btn" role="tab" data-tab="relay" aria-selected="false"><span class="tab-ico" aria-hidden="true">🎨</span><span>릴레이</span></button>
       <button type="button" class="tab-btn" role="tab" data-tab="ranking" aria-selected="false"><span class="tab-ico" aria-hidden="true">🏆</span><span>랭킹</span></button>
     </div>
   </nav>
@@ -14318,7 +15417,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
   /* ══════════════════════════ 탭 전환 ══════════════════════════ */
 
   let currentTab = "quiz";
-  const RPG_TABS = ["quiz", "hub", "wordrpg", "pet", "ranking", "marble"];
+  const RPG_TABS = ["quiz", "hub", "wordrpg", "pet", "ranking", "marble", "relay"];
   const GAME_TABS = ["hub", "wordrpg", "pet"];
   /* v17: 🎮 게임(서림몬 포켓몬 배틀 RPG) 탭 임시 비활성화 — true 로 바꾸면 다시 켜진다.
      저장값(word_rpg_save · pet_save · dungeon_rpg_save)과 이미지·코드는 그대로 보존한다. */
@@ -14347,6 +15446,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
     if ($("tab-shooter")) $("tab-shooter").hidden = tab !== "shooter";
     if ($("tab-pet")) $("tab-pet").hidden = tab !== "pet";
     if ($("tab-marble")) $("tab-marble").hidden = tab !== "marble";
+    if ($("tab-relay")) $("tab-relay").hidden = tab !== "relay";
     if (tab === "wordrpg") {
       wrResumeTimer();
       if (wrState.screen === "battle" && wrState.save) updateWrBattleUI();
@@ -14363,6 +15463,8 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
     }
     if (prev === "marble" && tab !== "marble" && typeof marbleOnHide === "function") marbleOnHide();
     if (tab === "marble" && typeof marbleOnShow === "function") marbleOnShow();
+    if (prev === "relay" && tab !== "relay" && typeof relayOnHide === "function") relayOnHide();
+    if (tab === "relay" && typeof relayOnShow === "function") relayOnShow();
     window.scrollTo(0, 0);
   }
 
@@ -22547,6 +23649,1831 @@ window.__seorimGameState = function () {
   }
 
   mblInit();
+
+  /* ═══════════════════════════════════════════════════════════════════════════
+     🎨 v19 : 서림 영단어 그림 릴레이
+     · 한 대로 돌리기(패스&플레이 · 오프라인·미니앱·교실 태블릿) + 🌐 실시간 멀티(공개 웹)
+     · 그림은 HTML <canvas> 로 직접 그린다 — 추가 이미지 0장
+     · 로컬 기록: relay_save (최근 10판) — 다른 저장 키는 건드리지 않는다
+     · 실시간 방: Firebase RTDB relayRooms/{4자리 코드} (rooms/ · rankings/ 와 완전히 분리)
+     ═══════════════════════════════════════════════════════════════════════════ */
+
+  const RLY_KEY = "relay_save";
+  const RLY_FB_BASE = "https://seorim-word-quiz-69d44-default-rtdb.asia-southeast1.firebasedatabase.app";
+  const RLY_WEB_URL = "https://seorim-academy.github.io/word-quiz/";
+  const RLY_HASH_SALT = "seorim-relay:";
+  const RLY_SESSION_KEY = "relay_room_session";
+  const RLY_NET_POLL_MS = 3000;
+  const RLY_IMG_MAX = 45000;
+  const RLY_CREAM = "#fffdf7";
+  const RLY_COLORS = [
+    { c: "#1f2937", name: "검정" },
+    { c: "#e11d48", name: "빨강" },
+    { c: "#2563eb", name: "파랑" },
+    { c: "#16a34a", name: "초록" },
+    { c: "#f59e0b", name: "노랑" },
+    { c: "#7c3aed", name: "보라" }
+  ];
+  const RLY_SIZES = [4, 9, 16];
+
+  /* 147개 — 초등 필수 영단어 600(VOCAB)에서 그림으로 그려지는 구체 명사·쉬운 동사만 엄선 (+ 초등 친화 단어 8개 보충) */
+  const RLY_WORDS = [
+    ["cat","고양이","n"],["dog","개","n"],["bird","새","n"],["fish","물고기","n"],["rabbit","토끼","n"],["tiger","호랑이","n"],
+    ["elephant","코끼리","n"],["monkey","원숭이","n"],["horse","말","n"],["cow","소, 암소","n"],["pig","돼지","n"],["duck","오리","n"],
+    ["chicken","닭, 닭고기","n"],["lion","사자","n"],["bear","곰","n"],["mouse","쥐","n"],["snake","뱀","n"],["frog","개구리","n"],
+    ["fox","여우","n"],["panda","판다","n"],["bee","벌, 꿀벌","n"],["butterfly","나비","n"],["tree","나무","n"],["flower","꽃","n"],
+    ["leaf","잎","n"],["mountain","산","n"],["river","강","n"],["sun","해, 태양","n"],["moon","달","n"],["star","별","n"],
+    ["rain","비","n"],["snow","눈","n"],["cloud","구름","n"],["bread","빵","n"],["milk","우유","n"],["egg","달걀","n"],
+    ["grape","포도","n"],["cake","케이크","n"],["candy","사탕","n"],["cookie","쿠키, 과자","n"],["pizza","피자","n"],["hamburger","햄버거","n"],
+    ["sandwich","샌드위치","n"],["cheese","치즈","n"],["honey","꿀","n"],["face","얼굴","n"],["eye","눈","n"],["ear","귀","n"],
+    ["nose","코","n"],["mouth","입","n"],["hand","손","n"],["arm","팔","n"],["leg","다리","n"],["foot","발","n"],
+    ["hair","머리카락","n"],["doctor","의사","n"],["nurse","간호사","n"],["chef","요리사","n"],["pilot","조종사","n"],["king","왕","n"],
+    ["firefighter","소방관","n"],["park","공원","n"],["zoo","동물원","n"],["farm","농장","n"],["beach","해변","n"],["bridge","다리","n"],
+    ["building","건물","n"],["stairs","계단","n"],["theater","극장","n"],["airport","공항","n"],["museum","박물관","n"],["car","자동차","n"],
+    ["bus","버스","n"],["train","기차","n"],["bike","자전거","n"],["boat","배, 보트","n"],["ship","배, 큰배","n"],["plane","비행기","n"],
+    ["taxi","택시","n"],["ticket","표, 티켓","n"],["hat","모자","n"],["shoes","신발","n"],["socks","양말","n"],["gloves","장갑","n"],
+    ["glasses","안경","n"],["umbrella","우산","n"],["wallet","지갑","n"],["phone","전화기","n"],["camera","카메라","n"],["toy","장난감","n"],
+    ["doll","인형","n"],["ball","공","n"],["kite","연","n"],["coin","동전","n"],["door","문","n"],["window","창문","n"],
+    ["bed","침대","n"],["table","탁자, 식탁","n"],["chair","의자","n"],["clock","시계","n"],["key","열쇠","n"],["cup","컵","n"],
+    ["box","상자","n"],["bag","가방","n"],["spoon","숟가락","n"],["fork","포크","n"],["plate","접시","n"],["bottle","병","n"],
+    ["rainbow","무지개","n"],["snowman","눈사람","n"],["robot","로봇","n"],["balloon","풍선","n"],["ghost","유령","n"],["soccer","축구","n"],
+    ["guitar","기타","n"],["icecream","아이스크림","n"],["run","달리다","v"],["walk","걷다","v"],["jump","뛰다, 점프하다","v"],["swim","수영하다","v"],
+    ["fly","날다","v"],["dance","춤추다","v"],["sing","노래하다","v"],["eat","먹다","v"],["drink","마시다","v"],["cook","요리하다","v"],
+    ["wash","씻다, 빨다","v"],["sleep","자다","v"],["smile","웃다","v"],["cry","울다","v"],["read","읽다","v"],["write","쓰다","v"],
+    ["draw","그리다","v"],["listen","듣다","v"],["open","열다","v"],["close","닫다","v"],["sit","앉다","v"],["stand","서다","v"],
+    ["throw","던지다","v"],["push","밀다","v"],["pull","당기다","v"],["cut","자르다","v"],["hug","껴안다, 안아 주다","v"],["ride","타다","v"],
+    ["drive","운전하다","v"],["buy","사다","v"],["sell","팔다","v"]
+  ];
+
+  /* 영→한 뜻: 릴레이 단어 + 초등 600단어(VOCAB) 전체 (친구가 추측한 단어도 뜻을 보여 줄 수 있게) */
+  const RLY_KO = (function () {
+    const m = {};
+    RLY_WORDS.forEach((w) => { m[w[0]] = w[1]; });
+    try {
+      if (typeof VOCAB === "object" && VOCAB && Array.isArray(VOCAB.days)) {
+        VOCAB.days.forEach((d) => (d.words || []).forEach((w) => {
+          const k = String(w[0]).toLowerCase();
+          if (!m[k]) m[k] = w[2];
+        }));
+      }
+    } catch (_) { /* noop */ }
+    return m;
+  })();
+
+  const RL_VIEW_IDS = { home: "rlHome", pass: "rlPass", draw: "rlDraw", guess: "rlGuess", reveal: "rlReveal", lobby: "rlRoomWait", netwait: "rlNetWait" };
+
+  var rl = {
+    inited: false,
+    view: "home",
+    mode: "pass",
+    save: { recent: [] },
+    toastTimer: null,
+    cur: null,
+    submitting: false,
+    timerId: null,
+    timerDeadline: 0,
+    revealGame: null,
+    revealMode: "seq",
+    seqIdx: 0,
+    lastRecorded: null,
+    netKey: null,
+    draw: { canvas: null, ctx: null, dpr: 1, w: 0, h: 0, strokes: [], curStroke: null, drawing: false, color: 0, size: 1, eraser: false }
+  };
+
+  var rlSetup = { count: 4, names: ["", "", "", "", "", "", "", ""], time: 45, level: "very_easy", showKo: true, hint: true };
+  var rlGame = null;
+  var rlRoomCfg = { passcode: "", hostRole: "spectator", hostName: "" };
+  var rlNet = {
+    active: false, role: null, hostRole: null, code: null, memberId: null, name: null, passcode: null,
+    room: null, connected: false, es: null, pollTimer: null, refreshTimer: null, refreshing: false,
+    closedHandled: false, busy: false, closeArmed: false, closeArmTimer: null
+  };
+
+  /* ───────────────────────── 도우미 ───────────────────────── */
+
+  function rlNorm(s) {
+    return String(s == null ? "" : s).trim().toLowerCase().replace(/\s+/g, " ");
+  }
+  function rlKoOf(en) { return RLY_KO[rlNorm(en)] || ""; }
+  function rlWordPool(level) {
+    return level === "easy" ? RLY_WORDS : RLY_WORDS.filter((w) => w[2] === "n");
+  }
+  function rlPickSeed(level, avoid) {
+    const pool = rlWordPool(level);
+    for (let i = 0; i < 24; i += 1) {
+      const w = pool[Math.floor(Math.random() * pool.length)];
+      if (rlNorm(w[0]) !== rlNorm(avoid)) return w[0];
+    }
+    return pool[0][0];
+  }
+  function rlNameOf(i) {
+    const s = String(rlSetup.names[i] || "").trim().slice(0, 10);
+    return s || ("친구" + (i + 1));
+  }
+  function rlDateLabel(ts) {
+    try {
+      const d = new Date(ts);
+      return `${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    } catch (_) { return ""; }
+  }
+  function rlToast(msg, ms) {
+    const el = $("rlToast");
+    if (!el) return;
+    el.textContent = String(msg || "");
+    el.hidden = false;
+    clearTimeout(rl.toastTimer);
+    rl.toastTimer = setTimeout(() => { el.hidden = true; }, Number(ms) || 2200);
+  }
+
+  /* ───────────────────────── 저장 (relay_save) ───────────────────────── */
+
+  function rlLoadSave() {
+    let o = null;
+    try { o = JSON.parse(localStorage.getItem(RLY_KEY) || "null"); } catch (_) { o = null; }
+    if (!o || typeof o !== "object" || !Array.isArray(o.recent)) o = { recent: [] };
+    o.recent = o.recent.filter((r) => r && typeof r === "object").slice(0, 10);
+    return o;
+  }
+  function rlPersist() { try { localStorage.setItem(RLY_KEY, JSON.stringify(rl.save)); } catch (_) { /* 저장 못 해도 동작 */ } }
+  function rlLoadSetup() {
+    const s = rl.save && rl.save.setup;
+    if (!s || typeof s !== "object") return;
+    const c = Number(s.count);
+    if (c >= 2 && c <= 8) rlSetup.count = c;
+    if (Array.isArray(s.names)) s.names.slice(0, 8).forEach((n, i) => { if (typeof n === "string") rlSetup.names[i] = n.slice(0, 10); });
+    if ([30, 45, 60].indexOf(Number(s.time)) >= 0) rlSetup.time = Number(s.time);
+    if (s.level === "easy" || s.level === "very_easy") rlSetup.level = s.level;
+    if (typeof s.showKo === "boolean") rlSetup.showKo = s.showKo;
+    if (typeof s.hint === "boolean") rlSetup.hint = s.hint;
+  }
+  function rlSaveSetup() {
+    rl.save.setup = { count: rlSetup.count, names: rlSetup.names.slice(0, 8), time: rlSetup.time, level: rlSetup.level, showKo: rlSetup.showKo, hint: rlSetup.hint };
+    rlPersist();
+  }
+
+  /* ───────────────────────── 화면 전환 ───────────────────────── */
+
+  function rlShowView(v) {
+    rl.view = v;
+    Object.keys(RL_VIEW_IDS).forEach((k) => { const el = $(RL_VIEW_IDS[k]); if (el) el.hidden = k !== v; });
+    if (v !== "draw") rlStopTimer();
+    if (v !== "draw" && v !== "guess") rl.cur = null;
+    rlSetNetStatus();
+    try { window.scrollTo(0, 0); } catch (_) { /* noop */ }
+  }
+
+  /* ───────────────────────── 홈 · 설정 ───────────────────────── */
+
+  function rlBuildNames() {
+    const box = $("rlNames");
+    if (!box) return;
+    box.innerHTML = "";
+    for (let i = 0; i < 8; i += 1) {
+      const cell = document.createElement("label");
+      cell.className = "rl-name-cell";
+      cell.dataset.rlNameCell = String(i);
+      const idx = document.createElement("span");
+      idx.className = "rl-name-idx";
+      idx.textContent = String(i + 1);
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.className = "rl-text-input";
+      inp.maxLength = 10;
+      inp.id = "rlName" + i;
+      inp.autocomplete = "off";
+      inp.autocapitalize = "off";
+      inp.spellcheck = false;
+      inp.value = rlSetup.names[i] || "";
+      inp.placeholder = "친구" + (i + 1);
+      inp.setAttribute("aria-label", (i + 1) + "번 친구 닉네임");
+      inp.addEventListener("input", () => { rlSetup.names[i] = inp.value.slice(0, 10); });
+      cell.appendChild(idx);
+      cell.appendChild(inp);
+      box.appendChild(cell);
+    }
+  }
+
+  function rlRenderHome() {
+    const pass = rl.mode !== "net";
+    $("rlModePassBtn").setAttribute("aria-pressed", String(pass));
+    $("rlModeNetBtn").setAttribute("aria-pressed", String(!pass));
+    $("rlPassSetup").hidden = !pass;
+    $("rlNetSetup").hidden = pass;
+    document.querySelectorAll("#rlCountChips [data-rl-count]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.rlCount) === rlSetup.count)));
+    document.querySelectorAll("[data-rl-time]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.rlTime) === rlSetup.time)));
+    document.querySelectorAll("[data-rl-level]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.rlLevel === rlSetup.level)));
+    document.querySelectorAll("#rlNames [data-rl-name-cell]").forEach((cell) => { cell.hidden = Number(cell.dataset.rlNameCell) >= rlSetup.count; });
+    $("rlShowKoBtn").setAttribute("aria-pressed", String(rlSetup.showKo));
+    $("rlShowKoState").textContent = rlSetup.showKo ? "ON" : "OFF";
+    $("rlHintBtn").setAttribute("aria-pressed", String(rlSetup.hint));
+    $("rlHintState").textContent = rlSetup.hint ? "ON" : "OFF";
+    const cfgEl = $("rlRoomCfgText");
+    if (cfgEl) cfgEl.textContent = rlCfgLabel(rlSetup);
+    rlRenderRecent();
+  }
+
+  function rlRenderRecent() {
+    const wrap = $("rlRecentWrap");
+    const list = $("rlRecentList");
+    if (!wrap || !list) return;
+    const rec = rl.save.recent || [];
+    wrap.hidden = rec.length === 0;
+    list.innerHTML = "";
+    rec.forEach((r) => {
+      const li = document.createElement("li");
+      li.className = "rl-recent-row";
+      if (r.thumb) {
+        const img = document.createElement("img");
+        img.className = "rl-recent-thumb";
+        img.src = r.thumb;
+        img.alt = "";
+        li.appendChild(img);
+      } else {
+        const ph = document.createElement("div");
+        ph.className = "rl-recent-thumb empty";
+        ph.textContent = "🎨";
+        li.appendChild(ph);
+      }
+      const main = document.createElement("div");
+      main.className = "rl-recent-main";
+      const a = document.createElement("span");
+      a.className = "rl-recent-chain";
+      a.textContent = `${r.seed || "?"} → ${r.final || "?"}`;
+      const b = document.createElement("span");
+      b.className = "rl-recent-meta";
+      b.textContent = `${(r.players || []).join(", ")} · ${r.date || ""} · ${r.total || 0}단계`;
+      main.appendChild(a);
+      main.appendChild(b);
+      li.appendChild(main);
+      const badge = document.createElement("span");
+      badge.className = "rl-recent-badge " + (r.success ? "ok" : "no");
+      badge.textContent = r.success ? "🎉 대성공" : "😂 변신";
+      li.appendChild(badge);
+      list.appendChild(li);
+    });
+  }
+
+  async function rlSelectMode(m) {
+    if (m === "net") {
+      if (rlNet.active) { rl.mode = "net"; rlRenderHome(); return; }
+      rl.mode = "net";
+      rlRenderHome();
+      const ok = await rlNetProbe();
+      if (!ok) {
+        rl.mode = "pass";
+        rlRenderHome();
+        $("rlNetNote").hidden = false;
+        rlToast("실시간 방 열기/참여는 공개 웹에서 가능해요.", 3000);
+      } else {
+        $("rlNetNote").hidden = true;
+      }
+      return;
+    }
+    rl.mode = "pass";
+    $("rlNetNote").hidden = true;
+    rlRenderHome();
+  }
+
+  /* ───────────────────────── 캔버스 (그림 그리기) ───────────────────────── */
+
+  function rlSetupCanvas() {
+    const canvas = $("rlCanvas");
+    if (!canvas) return;
+    rl.draw.canvas = canvas;
+    rl.draw.ctx = canvas.getContext("2d");
+    canvas.addEventListener("pointerdown", rlCanvasDown);
+    canvas.addEventListener("pointermove", rlCanvasMove);
+    canvas.addEventListener("pointerup", rlCanvasUp);
+    canvas.addEventListener("pointercancel", rlCanvasUp);
+    canvas.addEventListener("pointerleave", (e) => { if (rl.draw.drawing) rlCanvasUp(e); });
+    canvas.addEventListener("touchstart", (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  }
+
+  function rlCanvasPos(e) {
+    const c = rl.draw.canvas;
+    const r = c.getBoundingClientRect();
+    return {
+      x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)),
+      y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))
+    };
+  }
+  function rlCanvasDown(e) {
+    if (!rl.cur || rl.cur.type !== "draw" || rl.submitting) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    e.preventDefault();
+    try { rl.draw.canvas.setPointerCapture(e.pointerId); } catch (_) { /* noop */ }
+    const p = rlCanvasPos(e);
+    const size = RLY_SIZES[rl.draw.size];
+    const st = {
+      color: rl.draw.eraser ? RLY_CREAM : RLY_COLORS[rl.draw.color].c,
+      size: rl.draw.eraser ? Math.max(14, size * 2.2) : size,
+      points: [p]
+    };
+    rl.draw.strokes.push(st);
+    rl.draw.curStroke = st;
+    rl.draw.drawing = true;
+    rlDrawDot(st, p);
+    rlRefreshUndo();
+  }
+  function rlCanvasMove(e) {
+    if (!rl.draw.drawing || !rl.draw.curStroke) return;
+    e.preventDefault();
+    const p = rlCanvasPos(e);
+    const pts = rl.draw.curStroke.points;
+    const prev = pts[pts.length - 1];
+    if (Math.abs(p.x - prev.x) < 0.0015 && Math.abs(p.y - prev.y) < 0.0015) return;
+    pts.push(p);
+    rlDrawSegment(rl.draw.curStroke, prev, p);
+  }
+  function rlCanvasUp() {
+    if (!rl.draw.drawing) return;
+    rl.draw.drawing = false;
+    rl.draw.curStroke = null;
+  }
+
+  function rlApplyCtxStyle(st) {
+    const ctx = rl.draw.ctx;
+    ctx.setTransform(rl.draw.dpr, 0, 0, rl.draw.dpr, 0, 0);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = st.color;
+    ctx.fillStyle = st.color;
+    ctx.lineWidth = st.size;
+  }
+  function rlDrawDot(st, p) {
+    const ctx = rl.draw.ctx;
+    if (!ctx) return;
+    rlApplyCtxStyle(st);
+    ctx.beginPath();
+    ctx.arc(p.x * rl.draw.w, p.y * rl.draw.h, Math.max(0.5, st.size / 2), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  function rlDrawSegment(st, a, b) {
+    const ctx = rl.draw.ctx;
+    if (!ctx) return;
+    rlApplyCtxStyle(st);
+    ctx.beginPath();
+    ctx.moveTo(a.x * rl.draw.w, a.y * rl.draw.h);
+    ctx.lineTo(b.x * rl.draw.w, b.y * rl.draw.h);
+    ctx.stroke();
+  }
+  function rlRedrawCanvas() {
+    const ctx = rl.draw.ctx;
+    const canvas = rl.draw.canvas;
+    if (!ctx || !canvas || !rl.draw.w) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(rl.draw.dpr, 0, 0, rl.draw.dpr, 0, 0);
+    ctx.fillStyle = RLY_CREAM;
+    ctx.fillRect(0, 0, rl.draw.w, rl.draw.h);
+    /* 아주 옅은 스케치북 줄 */
+    ctx.strokeStyle = "rgba(180, 160, 110, 0.10)";
+    ctx.lineWidth = 1;
+    for (let i = 1; i < 6; i += 1) {
+      const y = (rl.draw.h / 6) * i;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(rl.draw.w, y);
+      ctx.stroke();
+    }
+    rl.draw.strokes.forEach((st) => {
+      rlApplyCtxStyle(st);
+      const pts = st.points;
+      if (pts.length === 1) {
+        ctx.beginPath();
+        ctx.arc(pts[0].x * rl.draw.w, pts[0].y * rl.draw.h, Math.max(0.5, st.size / 2), 0, Math.PI * 2);
+        ctx.fill();
+        return;
+      }
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x * rl.draw.w, pts[0].y * rl.draw.h);
+      for (let i = 1; i < pts.length - 1; i += 1) {
+        const mx = ((pts[i].x + pts[i + 1].x) / 2) * rl.draw.w;
+        const my = ((pts[i].y + pts[i + 1].y) / 2) * rl.draw.h;
+        ctx.quadraticCurveTo(pts[i].x * rl.draw.w, pts[i].y * rl.draw.h, mx, my);
+      }
+      const last = pts[pts.length - 1];
+      ctx.lineTo(last.x * rl.draw.w, last.y * rl.draw.h);
+      ctx.stroke();
+    });
+  }
+  function rlLayoutCanvas() {
+    const canvas = rl.draw.canvas;
+    if (!canvas) return;
+    const wrap = canvas.parentElement;
+    const avail = wrap ? wrap.clientWidth : 340;
+    const cssW = Math.max(240, Math.min(avail, 520));
+    const cssH = Math.round(cssW * 0.75);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    canvas.style.width = cssW + "px";
+    canvas.style.height = cssH + "px";
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    rl.draw.w = cssW;
+    rl.draw.h = cssH;
+    rl.draw.dpr = dpr;
+    rlRedrawCanvas();
+  }
+  function rlRefreshUndo() {
+    const b = $("rlUndoBtn");
+    if (b) b.disabled = rl.draw.strokes.length === 0;
+  }
+  function rlUndo() {
+    if (!rl.draw.strokes.length) return;
+    rl.draw.strokes.pop();
+    rlRedrawCanvas();
+    rlRefreshUndo();
+  }
+  function rlClearCanvas() {
+    if (!rl.draw.strokes.length) return;
+    rl.draw.strokes = [];
+    rlRedrawCanvas();
+    rlRefreshUndo();
+  }
+  function rlExportCanvas() {
+    const W = 480;
+    const H = 360;
+    const off = document.createElement("canvas");
+    off.width = W;
+    off.height = H;
+    const c = off.getContext("2d");
+    c.fillStyle = RLY_CREAM;
+    c.fillRect(0, 0, W, H);
+    try { c.drawImage(rl.draw.canvas, 0, 0, W, H); } catch (_) { /* noop */ }
+    let q = 0.65;
+    let url = off.toDataURL("image/jpeg", q);
+    while (url.length > RLY_IMG_MAX && q > 0.31) {
+      q = Math.round((q - 0.08) * 100) / 100;
+      url = off.toDataURL("image/jpeg", q);
+    }
+    if (url.length > RLY_IMG_MAX) {
+      const o2 = document.createElement("canvas");
+      o2.width = 360;
+      o2.height = 270;
+      const c2 = o2.getContext("2d");
+      c2.drawImage(off, 0, 0, 360, 270);
+      url = o2.toDataURL("image/jpeg", 0.5);
+    }
+    return url;
+  }
+  function rlMakeThumb(imgUrl, cb) {
+    try {
+      const im = new Image();
+      im.onload = () => {
+        try {
+          const c = document.createElement("canvas");
+          c.width = 160;
+          c.height = 120;
+          c.getContext("2d").drawImage(im, 0, 0, 160, 120);
+          cb(c.toDataURL("image/jpeg", 0.5));
+        } catch (_) { cb(""); }
+      };
+      im.onerror = () => cb("");
+      im.src = imgUrl;
+    } catch (_) { cb(""); }
+  }
+
+  /* ───────────────────────── 타이머 ───────────────────────── */
+
+  function rlStopTimer() {
+    if (rl.timerId) { clearInterval(rl.timerId); rl.timerId = null; }
+  }
+  function rlStartTimer(sec) {
+    rlStopTimer();
+    rl.timerDeadline = Date.now() + (Number(sec) || 45) * 1000;
+    rlTimerTick();
+    rl.timerId = setInterval(rlTimerTick, 200);
+  }
+  function rlTimerTick() {
+    const left = Math.max(0, Math.ceil((rl.timerDeadline - Date.now()) / 1000));
+    const el = $("rlDrawTimer");
+    if (el) {
+      el.textContent = "⏱ " + left;
+      el.classList.toggle("warn", left <= 10);
+    }
+    if (left <= 0) {
+      rlStopTimer();
+      rlSubmitDraw(true);
+    }
+  }
+
+  /* ───────────────────────── 단계 도우미 ───────────────────────── */
+
+  function rlTypeAt(k) { return k % 2 === 0 ? "draw" : "guess"; }
+  function rlActorAt(g, k) { return g.players[k % g.players.length]; }
+  function rlPromptForDraw(g, k) {
+    if (k <= 0) return g.seed;
+    for (let i = k - 1; i >= 0; i -= 1) {
+      const s = g.steps && g.steps[i];
+      if (s && s.type === "guess" && rlNorm(s.word)) return rlNorm(s.word);
+    }
+    return g.seed;
+  }
+  function rlFinalGuess(g) {
+    const st = g.steps || [];
+    for (let i = (g.total || st.length) - 1; i >= 0; i -= 1) {
+      const s = st[i];
+      if (s && s.type === "guess" && rlNorm(s.word)) return rlNorm(s.word);
+    }
+    return "";
+  }
+
+  /* ───────────────────────── 📱 한 대로 돌리기 ───────────────────────── */
+
+  function rlStartPassGame(seed) {
+    const prevSeed = rlGame ? rlGame.seed : null;
+    const n = rlSetup.count;
+    const players = [];
+    for (let i = 0; i < n; i += 1) players.push(rlNameOf(i));
+    const total = n % 2 === 0 ? n : n + 1;
+    rlGame = {
+      mode: "pass",
+      id: "p_" + Date.now().toString(36),
+      at: Date.now(),
+      players,
+      config: { time: rlSetup.time, level: rlSetup.level, showKo: rlSetup.showKo, hint: rlSetup.hint },
+      seed: seed || rlPickSeed(rlSetup.level, prevSeed),
+      steps: [],
+      total,
+      index: 0,
+      phase: "privacy"
+    };
+    rlSaveSetup();
+    rlPassBeginStep();
+  }
+
+  function rlPassBeginStep() {
+    const g = rlGame;
+    if (!g) return;
+    if (g.index >= g.total) { rlPassReveal(); return; }
+    g.phase = "privacy";
+    rlShowView("pass");
+    const k = g.index;
+    $("rlPassTitle").textContent = `${rlActorAt(g, k)} 차례예요!`;
+    $("rlPassSub").textContent = "다른 친구는 잠깐 눈 감기 👀";
+    $("rlPassInfo").textContent = `${k + 1} / ${g.total} · ` + (rlTypeAt(k) === "draw" ? "그림 그리기" : "그림 보고 추측하기");
+    $("rlPassBtn").textContent = "준비됐어요! 보기";
+  }
+
+  function rlPassReady() {
+    const g = rlGame;
+    if (!g || g.phase !== "privacy") return;
+    const k = g.index;
+    const type = rlTypeAt(k);
+    if (type === "draw") {
+      rlOpenDraw({
+        mode: "pass", type: "draw", stage: k, total: g.total,
+        actor: rlActorAt(g, k), prompt: rlPromptForDraw(g, k), config: g.config
+      });
+    } else {
+      const prev = g.steps[k - 1] || null;
+      rlOpenGuess({
+        mode: "pass", type: "guess", stage: k, total: g.total,
+        actor: rlActorAt(g, k), img: prev ? prev.img : "", answer: prev ? prev.word : "", config: g.config
+      });
+    }
+  }
+
+  function rlPassReveal() {
+    const g = rlGame;
+    if (!g) return;
+    g.phase = "reveal";
+    rlRecordResult(g);
+    rlOpenReveal(g);
+  }
+
+  /* ───────────────────────── 그리기 · 추측 (공통) ───────────────────────── */
+
+  function rlOpenDraw(ctx) {
+    rl.cur = ctx;
+    rl.draw.strokes = [];
+    rl.draw.curStroke = null;
+    rl.draw.drawing = false;
+    rl.draw.eraser = false;
+    $("rlEraserBtn").setAttribute("aria-pressed", "false");
+    if (rlGame && ctx.mode === "pass") rlGame.phase = "draw";
+    rlShowView("draw");
+    $("rlDrawWho").textContent = `🎨 ${ctx.actor} · 그림 그리기`;
+    $("rlDrawStage").textContent = `${ctx.stage + 1} / ${ctx.total} 단계` + (ctx.mode === "net" ? " · 내 차례!" : "");
+    $("rlDrawWord").textContent = ctx.prompt;
+    const ko = rlKoOf(ctx.prompt);
+    const showKo = ctx.config && ctx.config.showKo !== false;
+    $("rlDrawKo").textContent = ko ? "뜻 · " + ko : "";
+    $("rlDrawKo").hidden = !(showKo && ko);
+    rlLayoutCanvas();
+    rlRefreshUndo();
+    rlStartTimer(ctx.config && ctx.config.time ? ctx.config.time : 45);
+  }
+
+  function rlOpenGuess(ctx) {
+    rl.cur = ctx;
+    if (rlGame && ctx.mode === "pass") rlGame.phase = "guess";
+    rlShowView("guess");
+    $("rlGuessWho").textContent = `🔍 ${ctx.actor} · 그림 보고 맞히기`;
+    $("rlGuessStage").textContent = `${ctx.stage + 1} / ${ctx.total} 단계` + (ctx.mode === "net" ? " · 내 차례!" : "");
+    const img = $("rlGuessImg");
+    img.src = ctx.img || "";
+    img.hidden = !ctx.img;
+    const hintEl = $("rlGuessHint");
+    const ans = rlNorm(ctx.answer);
+    if (ctx.config && ctx.config.hint && ans) {
+      hintEl.textContent = `힌트 · ${ans.replace(/\s+/g, "").length}글자 · 첫 글자 "${ans.charAt(0).toUpperCase()}"`;
+      hintEl.hidden = false;
+    } else {
+      hintEl.hidden = true;
+    }
+    const inp = $("rlGuessInput");
+    inp.value = "";
+    inp.disabled = false;
+    $("rlGuessSubmit").disabled = false;
+  }
+
+  function rlSubmitDraw(auto) {
+    if (!rl.cur || rl.cur.type !== "draw" || rl.submitting) return;
+    const ctx = rl.cur;
+    rl.submitting = true;
+    rlStopTimer();
+    let img = "";
+    try { img = rlExportCanvas(); } catch (_) { img = ""; }
+    if (ctx.mode === "pass") {
+      const g = rlGame;
+      if (!g || g.phase !== "draw") { rl.submitting = false; return; }
+      g.steps.push({ type: "draw", author: ctx.actor, word: rlNorm(ctx.prompt), img, at: Date.now() });
+      g.index += 1;
+      rl.cur = null;
+      rl.submitting = false;
+      rlPassBeginStep();
+      return;
+    }
+    rlNetSubmitDraw(ctx, img, auto).then(() => { rl.submitting = false; });
+  }
+
+  function rlSubmitGuess() {
+    if (!rl.cur || rl.cur.type !== "guess" || rl.submitting) return;
+    const inp = $("rlGuessInput");
+    const val = rlNorm(inp.value).slice(0, 30);
+    if (!val) {
+      rlToast("그림을 보고 영단어를 적어 주세요!");
+      try { inp.focus(); } catch (_) { /* noop */ }
+      return;
+    }
+    const ctx = rl.cur;
+    rl.submitting = true;
+    if (ctx.mode === "pass") {
+      const g = rlGame;
+      if (!g || g.phase !== "guess") { rl.submitting = false; return; }
+      g.steps.push({ type: "guess", author: ctx.actor, word: val, at: Date.now() });
+      g.index += 1;
+      rl.cur = null;
+      rl.submitting = false;
+      rlPassBeginStep();
+      return;
+    }
+    rlNetSubmitGuess(ctx, val).then(() => { rl.submitting = false; });
+  }
+
+  /* ───────────────────────── 공개 타임 (결과) ───────────────────────── */
+
+  function rlRecordResult(g) {
+    if (!g || rl.lastRecorded === g.id) return;
+    rl.lastRecorded = g.id;
+    const fin = rlFinalGuess(g);
+    const success = rlNorm(fin) !== "" && rlNorm(fin) === rlNorm(g.seed);
+    const rec = {
+      id: g.id, at: Date.now(), date: rlDateLabel(Date.now()),
+      seed: g.seed, final: fin || "?", success,
+      players: (g.players || []).slice(0, 8), total: g.total, thumb: ""
+    };
+    rl.save.recent.unshift(rec);
+    rl.save.recent = rl.save.recent.slice(0, 10);
+    rlPersist();
+    const firstDraw = (g.steps || []).find((s) => s && s.type === "draw" && s.img);
+    if (firstDraw) {
+      rlMakeThumb(firstDraw.img, (url) => {
+        if (!url) return;
+        const cur = rl.save.recent.find((x) => x && x.id === rec.id);
+        if (cur) { cur.thumb = url; rlPersist(); }
+        if (rl.view === "home") rlRenderRecent();
+      });
+    }
+  }
+
+  function rlRevealCards(g) {
+    const cards = [];
+    const st = g.steps || [];
+    for (let k = 0; k < g.total; k += 1) {
+      if (rlTypeAt(k) !== "draw") continue;
+      const d = st[k] || null;
+      const q = st[k + 1] || null;
+      cards.push({ idx: k, d, q, ok: q && d ? rlNorm(q.word) === rlNorm(d.word) : null });
+    }
+    return cards;
+  }
+
+  function rlOpenReveal(g) {
+    rl.revealGame = g;
+    rl.seqIdx = 0;
+    rlShowView("reveal");
+    const finalW = rlFinalGuess(g);
+    const ok = rlNorm(finalW) !== "" && rlNorm(finalW) === rlNorm(g.seed);
+    $("rlRevealBanner").textContent = ok
+      ? "🎉 대성공! 완벽하게 이어졌어요!"
+      : `😂 아깝다! [${g.seed}] → [${finalW || "?"}]으로 변신!`;
+    $("rlRevealSub").textContent = `시작 제시어 [${g.seed}] → 최종 추측 [${finalW || "?"}]` + (ok ? " · 완벽 일치!" : "");
+    const isNet = g.mode === "net";
+    const host = isNet ? rlNetIsHost() : true;
+    $("rlAgainBtn").hidden = !host;
+    $("rlHomeBtn").hidden = isNet;
+    $("rlRevealNetNote").hidden = !(isNet && !host);
+    rlSetRevealMode("seq");
+    rlRenderReveal();
+  }
+
+  function rlSetRevealMode(m) {
+    rl.revealMode = m;
+    $("rlRevealSeqBtn").setAttribute("aria-pressed", String(m === "seq"));
+    $("rlRevealAllBtn").setAttribute("aria-pressed", String(m === "all"));
+    $("rlRevealSeq").hidden = m !== "seq";
+    $("rlRevealAll").hidden = m !== "all";
+  }
+
+  function rlRenderReveal() {
+    const g = rl.revealGame;
+    if (!g) return;
+    const cards = rlRevealCards(g);
+    if (rl.seqIdx >= cards.length) rl.seqIdx = Math.max(0, cards.length - 1);
+
+    const box = $("rlSeqCard");
+    box.innerHTML = "";
+    const c = cards[rl.seqIdx];
+    if (c) {
+      const wrap = document.createElement("div");
+      wrap.className = "rl-seq-img-wrap";
+      if (c.d && c.d.img && /^data:image\//.test(c.d.img)) {
+        const img = document.createElement("img");
+        img.className = "rl-seq-img";
+        img.alt = "그림";
+        img.src = c.d.img;
+        wrap.appendChild(img);
+      } else {
+        const ph = document.createElement("div");
+        ph.className = "rl-seq-img-empty";
+        ph.textContent = "그림 없이 넘어간 단계예요";
+        wrap.appendChild(ph);
+      }
+      box.appendChild(wrap);
+
+      const cap = document.createElement("div");
+      cap.className = "rl-seq-cap";
+      const who = document.createElement("span");
+      who.className = "rl-seq-who";
+      who.textContent = c.d ? `🎨 ${c.d.author} · 제시어` : "🎨 건너뛴 단계";
+      const wordEl = document.createElement("span");
+      wordEl.className = "rl-seq-word";
+      wordEl.textContent = c.d && c.d.word ? c.d.word : "—";
+      cap.appendChild(who);
+      cap.appendChild(wordEl);
+      box.appendChild(cap);
+      const ko = c.d && c.d.word ? rlKoOf(c.d.word) : "";
+      if (ko) {
+        const kel = document.createElement("span");
+        kel.className = "rl-seq-ko";
+        kel.textContent = "뜻 · " + ko;
+        box.appendChild(kel);
+      }
+      const gd = document.createElement("div");
+      if (c.q) {
+        gd.className = "rl-seq-guess " + (c.ok ? "ok" : "no");
+        const t = document.createElement("span");
+        t.textContent = `🔍 ${c.q.author}의 추측: `;
+        const b = document.createElement("b");
+        b.textContent = c.q.word || "(비었음)";
+        t.appendChild(b);
+        const badge = document.createElement("span");
+        badge.className = "rl-badge " + (c.ok ? "ok" : "no");
+        badge.textContent = c.ok ? "✅ 정답과 일치" : "❌ 아쉽게 달라요";
+        gd.appendChild(t);
+        gd.appendChild(badge);
+      } else {
+        gd.className = "rl-seq-guess";
+        gd.textContent = "🔍 아직 추측 단계가 없어요";
+      }
+      box.appendChild(gd);
+    } else {
+      const ph = document.createElement("div");
+      ph.className = "rl-seq-img-empty";
+      ph.textContent = "공개할 그림이 없어요";
+      box.appendChild(ph);
+    }
+    $("rlSeqPos").textContent = cards.length ? `${rl.seqIdx + 1} / ${cards.length}` : "0 / 0";
+    $("rlSeqPrev").disabled = rl.seqIdx <= 0;
+    $("rlSeqNext").disabled = rl.seqIdx >= cards.length - 1;
+
+    /* 전체 릴레이 한눈에 보기 */
+    const chain = $("rlChain");
+    chain.innerHTML = "";
+    const addLi = (opts) => {
+      const li = document.createElement("li");
+      if (opts.cls) li.className = opts.cls;
+      if (opts.ico) {
+        const ic = document.createElement("span");
+        ic.className = "rl-chain-ico";
+        ic.textContent = opts.ico;
+        li.appendChild(ic);
+      }
+      if (opts.thumb) {
+        const im = document.createElement("img");
+        im.className = "rl-chain-thumb";
+        im.alt = "";
+        im.src = opts.thumb;
+        li.appendChild(im);
+      }
+      const body = document.createElement("div");
+      body.className = "rl-chain-body";
+      const lab = document.createElement("span");
+      lab.className = "rl-chain-label";
+      lab.textContent = opts.label;
+      const wd = document.createElement("span");
+      wd.className = "rl-chain-word" + (opts.seed ? " seed" : "");
+      wd.textContent = opts.word;
+      body.appendChild(lab);
+      body.appendChild(wd);
+      if (opts.ko) {
+        const ke = document.createElement("span");
+        ke.className = "rl-chain-ko";
+        ke.textContent = "뜻 · " + opts.ko;
+        body.appendChild(ke);
+      }
+      li.appendChild(body);
+      if (opts.badge) {
+        const bd = document.createElement("span");
+        bd.className = "rl-badge " + opts.badge.kind;
+        bd.textContent = opts.badge.text;
+        li.appendChild(bd);
+      }
+      chain.appendChild(li);
+    };
+    addLi({ ico: "🎯", label: "시작 제시어", word: g.seed, ko: rlKoOf(g.seed), seed: true });
+    for (let k = 0; k < g.total; k += 1) {
+      const s = g.steps ? g.steps[k] : null;
+      if (!s) continue;
+      if (s.type === "draw") {
+        addLi({
+          ico: "🎨",
+          label: `${s.author}의 그림 · 제시어`,
+          word: s.word || "(없음)",
+          ko: s.word ? rlKoOf(s.word) : "",
+          thumb: (s.img && /^data:image\//.test(s.img)) ? s.img : ""
+        });
+      } else {
+        const prev = g.steps[k - 1];
+        const same = prev ? rlNorm(prev.word) === rlNorm(s.word) : null;
+        addLi({
+          ico: "🔍",
+          label: `${s.author}의 추측`,
+          word: s.word || "(비었음)",
+          badge: same === null ? null : (same ? { kind: "ok", text: "✅ 일치" } : { kind: "no", text: "❌ 달라요" })
+        });
+      }
+    }
+    const fin = rlFinalGuess(g);
+    const ok = rlNorm(fin) !== "" && rlNorm(fin) === rlNorm(g.seed);
+    addLi({
+      ico: "🏁",
+      label: "최종 추측 · 시작 제시어와 비교",
+      word: fin || "(비었음)",
+      cls: "final",
+      badge: { kind: ok ? "ok" : "no", text: ok ? "🎉 대성공" : "😂 변신" }
+    });
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════════════
+     🌐 실시간 멀티 (Firebase RTDB REST + SSE · relayRooms/{4자리 코드})
+     ═══════════════════════════════════════════════════════════════════════════ */
+
+  function rlFbUrl(path) { return `${RLY_FB_BASE}/${path}.json`; }
+  function rlPasscodeHash(pass) { return mblSha256Hex(RLY_HASH_SALT + String(pass || "").trim()); }
+  function rlNewMemberId() { return "m_" + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3); }
+
+  async function rlNetGetRoom(code) {
+    const r = await fetch(rlFbUrl(`relayRooms/${encodeURIComponent(code)}`), { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const txt = await r.text();
+    if (!txt || txt === "null") return null;
+    const data = JSON.parse(txt);
+    return data && typeof data === "object" ? data : null;
+  }
+  async function rlNetPut(path, value) {
+    const r = await fetch(rlFbUrl(path), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(value) });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.text();
+  }
+  async function rlNetPatch(path, value) {
+    const r = await fetch(rlFbUrl(path), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(value) });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.text();
+  }
+  async function rlNetDelete(path) {
+    const r = await fetch(rlFbUrl(path), { method: "DELETE" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.text();
+  }
+  function rlNetErrText(e) {
+    const msg = String((e && e.message) || e || "");
+    if (/failed to fetch|networkerror|load failed|network|fetch|abort/i.test(msg)) {
+      return "네트워크에 연결할 수 없어요. 실시간 방은 공개 웹(seorim-academy.github.io/word-quiz)에서 열려요.";
+    }
+    return msg || "알 수 없는 오류";
+  }
+  async function rlNetProbe() {
+    try {
+      if (typeof fetch !== "function") return false;
+      const ctl = typeof AbortController === "function" ? new AbortController() : null;
+      const t = ctl ? setTimeout(() => { try { ctl.abort(); } catch (_) { /* noop */ } }, 2500) : null;
+      await fetch(rlFbUrl("relayRooms"), { cache: "no-store", signal: ctl ? ctl.signal : undefined });
+      if (t) clearTimeout(t);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function rlNetIsHost() { return Boolean(rlNet.active && rlNet.role === "host"); }
+
+  function rlPlayersOf(room) {
+    const p = (room && room.players) || {};
+    return Object.keys(p).map((k) => p[k]).filter((x) => x && typeof x === "object")
+      .sort((a, b) => ((a.joinedAt || 0) - (b.joinedAt || 0)) || String(a.id || "").localeCompare(String(b.id || "")));
+  }
+
+  function rlSaveSession() {
+    if (!rlNet.active) return;
+    try {
+      sessionStorage.setItem(RLY_SESSION_KEY, JSON.stringify({
+        code: rlNet.code, memberId: rlNet.memberId, role: rlNet.role, hostRole: rlNet.hostRole, name: rlNet.name
+      }));
+    } catch (_) { /* noop */ }
+  }
+  function rlReadSession() {
+    try {
+      const s = JSON.parse(sessionStorage.getItem(RLY_SESSION_KEY) || "null");
+      return s && s.code ? s : null;
+    } catch (_) { return null; }
+  }
+  function rlClearSession() { try { sessionStorage.removeItem(RLY_SESSION_KEY); } catch (_) { /* noop */ } }
+
+  function rlNetSubscribe() {
+    if (rlNet.es) { try { rlNet.es.close(); } catch (_) { /* noop */ } rlNet.es = null; }
+    clearInterval(rlNet.pollTimer);
+    rlNet.pollTimer = setInterval(() => { if (rlNet.active) rlNetRefresh(); }, RLY_NET_POLL_MS);
+    if (typeof EventSource !== "function") return;
+    try {
+      const es = new EventSource(rlFbUrl(`relayRooms/${encodeURIComponent(rlNet.code)}`));
+      rlNet.es = es;
+      es.onopen = () => { rlNet.connected = true; rlSetNetStatus(); };
+      es.onerror = () => { rlNet.connected = false; rlSetNetStatus(); };
+      es.addEventListener("put", rlNetOnStreamEvent);
+      es.addEventListener("patch", rlNetOnStreamEvent);
+    } catch (_) { rlNet.es = null; }
+  }
+  function rlNetOnStreamEvent() {
+    if (!rlNet.active) return;
+    clearTimeout(rlNet.refreshTimer);
+    rlNet.refreshTimer = setTimeout(() => { rlNetRefresh(); }, 120);
+  }
+  async function rlNetRefresh() {
+    if (!rlNet.active || rlNet.refreshing) return;
+    rlNet.refreshing = true;
+    try {
+      const room = await rlNetGetRoom(rlNet.code);
+      if (!rlNet.active) return;
+      if (room) { rlNet.connected = true; rlNetHandleRoom(room); }
+      else { rlNet.connected = false; rlSetNetStatus(); }
+    } catch (_) {
+      rlNet.connected = false;
+      rlSetNetStatus();
+    } finally { rlNet.refreshing = false; }
+  }
+
+  function rlNetEnter(info) {
+    rlNet.active = true;
+    rlNet.role = info.role;
+    rlNet.hostRole = info.hostRole || null;
+    rlNet.code = info.code;
+    rlNet.memberId = info.memberId || null;
+    rlNet.name = info.name || null;
+    rlNet.passcode = info.passcode || null;
+    rlNet.room = info.room || null;
+    rlNet.connected = false;
+    rlNet.closedHandled = false;
+    rlNet.closeArmed = false;
+    rl.netKey = null;
+    rlSaveSession();
+    rlSetNetStatus();
+    rlNetSubscribe();
+    if (info.room) rlNetHandleRoom(info.room);
+  }
+
+  function rlNetLeave(opts) {
+    opts = opts || {};
+    clearTimeout(rlNet.refreshTimer);
+    clearInterval(rlNet.pollTimer);
+    rlNet.pollTimer = null;
+    clearTimeout(rlNet.closeArmTimer);
+    if (rlNet.es) { try { rlNet.es.close(); } catch (_) { /* noop */ } }
+    rlNet.es = null;
+    rlNet.active = false;
+    rlNet.connected = false;
+    rlNet.room = null;
+    rlNet.role = null;
+    rlNet.hostRole = null;
+    rlNet.code = null;
+    rlNet.memberId = null;
+    rlNet.name = null;
+    rlNet.passcode = null;
+    rlNet.closedHandled = false;
+    rlNet.closeArmed = false;
+    rl.netKey = null;
+    rl.revealGame = null;
+    rlClearSession();
+    const b = $("rlHostCloseBtn");
+    if (b) { delete b.dataset.armed; b.textContent = "⛔ 방 닫기"; }
+    if (opts.toHome !== false) {
+      rl.mode = "pass";
+      rlShowView("home");
+      rlRenderHome();
+    }
+    rlSetNetStatus();
+  }
+
+  function rlNetHandleClosed() {
+    if (!rlNet.active || rlNetIsHost() || rlNet.closedHandled) return;
+    rlNet.closedHandled = true;
+    rlNetLeave({ toHome: true });
+    rlToast("⛔ 선생님이 방을 닫았어요. 새 방 코드를 받아 주세요.", 3400);
+  }
+
+  function rlCfgLabel(cfg) {
+    cfg = cfg || {};
+    const lv = cfg.level === "easy" ? "쉬움(명사+동사)" : "아주 쉬움(명사)";
+    const t = [30, 45, 60].indexOf(Number(cfg.time)) >= 0 ? Number(cfg.time) : 45;
+    return `${lv} · ${t}초 · 한글 뜻 ${cfg.showKo === false ? "OFF" : "ON"} · 추측 힌트 ${cfg.hint === false ? "OFF" : "ON"}`;
+  }
+
+  function rlSetNetStatus() {
+    const bar = $("rlRoomBar");
+    if (!bar) return;
+    const show = Boolean(rlNet.active) && ["lobby", "draw", "guess", "reveal", "netwait"].indexOf(rl.view) >= 0;
+    bar.hidden = !show;
+    if (!show) return;
+    $("rlRoomBarCode").textContent = rlNet.code || "----";
+    const roleEl = $("rlRoomBarRole");
+    if (rlNetIsHost()) roleEl.textContent = rlNet.hostRole === "player" ? `🎮 ${rlNet.name || "선생님"} · 진행` : "👀 진행자(관전)";
+    else roleEl.textContent = `🎨 ${rlNet.name || "친구"}`;
+    const dot = $("rlRoomBarDot");
+    if (dot) { dot.classList.toggle("on", Boolean(rlNet.connected)); dot.classList.toggle("off", !rlNet.connected); }
+    const st = $("rlRoomBarStatus");
+    if (st) st.textContent = rlNet.connected ? "실시간 연결됨" : "연결 중…";
+    const host = rlNetIsHost();
+    const meta = (rlNet.room && rlNet.room.meta) || null;
+    const started = Boolean(meta && meta.started);
+    const total = Number(meta && meta.total) || 0;
+    const revealed = Boolean(started && total > 0 && Number(meta.stage) >= total);
+    $("rlHostStartBtn").hidden = !(host && !started);
+    $("rlHostNextBtn").hidden = !(host && started && !revealed);
+    $("rlHostNewSeedBtn").hidden = !(host && revealed);
+    $("rlHostCloseBtn").hidden = !host;
+    $("rlRoomLeaveBtn").hidden = host;
+  }
+
+  function rlNetHandleRoom(room) {
+    if (!rlNet.active || !room || !room.meta) return;
+    rlNet.room = room;
+    rlNet.connected = true;
+    const meta = room.meta;
+    if (meta.closed) {
+      if (!rlNetIsHost()) rlNetHandleClosed();
+      rlSetNetStatus();
+      return;
+    }
+    if (!meta.started) {
+      if (rl.view !== "lobby") rlShowView("lobby");
+      rlRenderLobby();
+      rlSetNetStatus();
+      return;
+    }
+    rlRenderNetGame();
+    rlSetNetStatus();
+  }
+
+  function rlNetGameFromRoom(room) {
+    const meta = room.meta || {};
+    const players = rlPlayersOf(room);
+    const total = Number(meta.total) || 0;
+    const steps = [];
+    const raw = room.steps || {};
+    for (let i = 0; i < total; i += 1) {
+      const s = raw[i] != null ? raw[i] : raw[String(i)];
+      if (s && typeof s === "object") {
+        steps.push({
+          type: s.type === "guess" ? "guess" : "draw",
+          author: String(s.author == null ? "" : s.author).slice(0, 20),
+          word: String(s.word == null ? "" : s.word).slice(0, 60),
+          img: typeof s.img === "string" ? s.img : "",
+          at: Number(s.at) || 0
+        });
+      } else {
+        steps.push(null);
+      }
+    }
+    const c = meta.config || {};
+    return {
+      mode: "net",
+      id: `net|${meta.code || rlNet.code}|${meta.createdAt || 0}|${meta.seed || ""}`,
+      seed: String(meta.seed || ""),
+      players: players.map((p) => p.name),
+      playersFull: players,
+      config: {
+        time: [30, 45, 60].indexOf(Number(c.time)) >= 0 ? Number(c.time) : 45,
+        level: c.level === "easy" ? "easy" : "very_easy",
+        showKo: c.showKo !== false,
+        hint: c.hint !== false
+      },
+      steps,
+      total,
+      index: Number(meta.stage) || 0
+    };
+  }
+
+  function rlRenderNetGame() {
+    const room = rlNet.room;
+    if (!room || !room.meta) return;
+    const meta = room.meta;
+    const g = rlNetGameFromRoom(room);
+    const stage = Number(meta.stage) || 0;
+    const total = g.total;
+    if (!total) return;
+    if (stage >= total) {
+      if (rl.view !== "reveal" || !rl.revealGame || rl.revealGame.id !== g.id) {
+        rlRecordResult(g);
+        rlOpenReveal(g);
+      } else {
+        rl.revealGame = g;
+        rlRenderReveal();
+      }
+      return;
+    }
+    const players = g.playersFull;
+    const n = players.length;
+    if (!n) return;
+    const actor = players[stage % n];
+    const type = stage % 2 === 0 ? "draw" : "guess";
+    const key = `${g.id}|${stage}|${type}`;
+    const mine = Boolean(rlNet.memberId && actor && actor.id === rlNet.memberId);
+    if (mine) {
+      if (rl.netKey !== key) {
+        rl.netKey = key;
+        if (type === "draw") {
+          rlOpenDraw({
+            mode: "net", type: "draw", stage, total,
+            actor: actor.name, prompt: rlPromptForDraw(g, stage), config: g.config
+          });
+        } else {
+          const prev = g.steps[stage - 1] || null;
+          rlOpenGuess({
+            mode: "net", type: "guess", stage, total,
+            actor: actor.name, img: prev ? prev.img : "", answer: prev ? prev.word : "", config: g.config
+          });
+        }
+      }
+      return;
+    }
+    rl.netKey = null;
+    if (rl.view !== "netwait") rlShowView("netwait");
+    rlRenderNetWait(g, stage);
+  }
+
+  function rlRenderNetWait(g, stage) {
+    const players = g.playersFull;
+    const n = players.length;
+    const actor = players[stage % n];
+    const type = stage % 2 === 0 ? "draw" : "guess";
+    $("rlNetWaitIco").textContent = type === "draw" ? "✏️" : "🔍";
+    $("rlNetWaitTitle").textContent = type === "draw"
+      ? `${actor.name}이(가) 그림을 그리는 중이에요…`
+      : `${actor.name}이(가) 그림을 보고 추측 중이에요…`;
+    $("rlNetWaitSub").textContent = "내 차례가 되면 이 화면이 자동으로 바뀌어요!";
+    const myIdx = players.findIndex((p) => p.id === rlNet.memberId);
+    let nextK = -1;
+    if (myIdx >= 0) {
+      for (let k = stage; k < g.total; k += 1) {
+        if (players[k % n].id === rlNet.memberId) { nextK = k; break; }
+      }
+    }
+    $("rlNetWaitNext").textContent = myIdx < 0
+      ? "👀 관전·진행 중"
+      : (nextK >= 0 ? `내 차례는 ${nextK + 1} / ${g.total} 단계 · ${nextK % 2 === 0 ? "그림 그리기" : "추측하기"}` : "이번 판에서 내 차례는 끝났어요");
+    const spec = $("rlSpec");
+    const showSpec = rlNetIsHost() || myIdx < 0;
+    spec.hidden = !showSpec;
+    if (!showSpec) return;
+    $("rlSpecTitle").textContent = (rlNetIsHost() && rlNet.hostRole !== "player") ? "👀 관전 중 · 진행 현황" : "👀 진행 현황";
+    $("rlSpecStage").textContent = `${stage + 1} / ${g.total}`;
+    const box = $("rlSpecNow");
+    box.innerHTML = "";
+    const line = document.createElement("p");
+    line.className = "rl-spec-line";
+    line.textContent = type === "draw" ? `🎨 ${actor.name} · 그림 그리기 차례` : `🔍 ${actor.name} · 추측 차례`;
+    box.appendChild(line);
+    if (type === "draw") {
+      const pw = rlPromptForDraw(g, stage);
+      const w = document.createElement("div");
+      w.className = "rl-spec-word";
+      w.textContent = pw;
+      box.appendChild(w);
+      const ko = rlKoOf(pw);
+      if (ko) {
+        const s = document.createElement("p");
+        s.className = "rl-spec-sub";
+        s.textContent = "뜻 · " + ko;
+        box.appendChild(s);
+      }
+    } else {
+      const prev = g.steps[stage - 1];
+      if (prev && prev.img && /^data:image\//.test(prev.img)) {
+        const im = document.createElement("img");
+        im.className = "rl-spec-draw";
+        im.src = prev.img;
+        im.alt = "지금 맞히는 그림";
+        box.appendChild(im);
+      }
+      if (prev && prev.word) {
+        const s = document.createElement("p");
+        s.className = "rl-spec-sub";
+        s.textContent = `제시어 [${prev.word}] 그림이에요`;
+        box.appendChild(s);
+      }
+    }
+    const done = [];
+    for (let k = 0; k < stage; k += 1) {
+      const s = g.steps[k];
+      if (!s) continue;
+      done.push(`${k + 1}. ${s.author} ${s.type === "draw" ? "🎨" : "🔍"} ${s.word || "—"}`);
+    }
+    if (done.length) {
+      const ul = document.createElement("ul");
+      ul.className = "rl-spec-chain";
+      done.slice(-4).forEach((t) => {
+        const li = document.createElement("li");
+        li.textContent = t;
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    }
+  }
+
+  /* 방 열기 / 참여 */
+
+  function rlRoomErr(msg) {
+    const el = $("rlRoomErr");
+    if (!el) return;
+    el.textContent = msg || "";
+    el.hidden = !msg;
+  }
+  function rlJoinErr(msg) {
+    const el = $("rlJoinErr");
+    if (!el) return;
+    el.textContent = msg || "";
+    el.hidden = !msg;
+  }
+  function rlRandomPass() { return String(Math.floor(1000 + Math.random() * 9000)); }
+
+  function rlOpenRoomSheet() {
+    if (rlNet.active) { rlToast("이미 방에 들어가 있어요."); return; }
+    if (!/^\d{4}$/.test(rlRoomCfg.passcode)) rlRoomCfg.passcode = rlRandomPass();
+    $("rlRoomPassInput").value = rlRoomCfg.passcode;
+    $("rlRoomHostName").value = rlRoomCfg.hostName || "";
+    document.querySelectorAll("#rlRoomSheet [data-rl-rrole]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.rlRrole === rlRoomCfg.hostRole)));
+    $("rlRoomHostPlayer").hidden = rlRoomCfg.hostRole !== "player";
+    $("rlRoomCfgText").textContent = rlCfgLabel(rlSetup);
+    rlRoomErr("");
+    $("rlRoomSheet").hidden = false;
+  }
+
+  function rlOpenJoinSheet(code) {
+    if (rlNet.active) { rlToast("이미 방에 들어가 있어요."); return; }
+    if (code) $("rlJoinCode").value = String(code).replace(/\D/g, "").slice(0, 4);
+    rlJoinErr("");
+    $("rlJoinSheet").hidden = false;
+  }
+
+  async function rlCreateRoom() {
+    if (rlNet.busy) return;
+    const pass = String($("rlRoomPassInput").value || "").trim();
+    if (!/^\d{4}$/.test(pass)) { rlRoomErr("입장 비밀번호는 숫자 4자리로 정해 주세요."); return; }
+    const hostRole = rlRoomCfg.hostRole === "player" ? "player" : "spectator";
+    const hostName = hostRole === "player"
+      ? (String($("rlRoomHostName").value || "").trim().slice(0, 10) || "선생님")
+      : "";
+    const btn = $("rlRoomCreateBtn");
+    rlNet.busy = true;
+    if (btn) btn.disabled = true;
+    rlRoomErr("");
+    try {
+      const passcodeHash = rlPasscodeHash(pass);
+      let code = "";
+      for (let i = 0; i < 12; i += 1) {
+        const cand = String(Math.floor(1000 + Math.random() * 9000));
+        const got = await rlNetGetRoom(cand);
+        if (!got) { code = cand; break; }
+      }
+      if (!code) throw new Error("방 코드를 만들지 못했어요. 다시 시도해 주세요.");
+      const cfg = {
+        time: [30, 45, 60].indexOf(Number(rlSetup.time)) >= 0 ? Number(rlSetup.time) : 45,
+        level: rlSetup.level === "easy" ? "easy" : "very_easy",
+        showKo: Boolean(rlSetup.showKo),
+        hint: Boolean(rlSetup.hint)
+      };
+      const meta = {
+        v: 1, code, createdAt: Date.now(), hostRole, hostName, passcodeHash,
+        config: cfg, started: false, stage: 0, seed: "", total: 0, closed: false
+      };
+      const players = {};
+      let memberId = null;
+      if (hostRole === "player") {
+        memberId = rlNewMemberId();
+        players[memberId] = { id: memberId, name: hostName, joinedAt: Date.now(), host: true };
+      }
+      const roomInit = { meta, players, steps: {} };
+      await rlNetPut(`relayRooms/${encodeURIComponent(code)}`, roomInit);
+      $("rlRoomSheet").hidden = true;
+      rlNetEnter({ role: "host", code, memberId, name: hostName, hostRole, passcode: pass, room: roomInit });
+      rlToast(`🌐 방이 열렸어요! 방 코드 ${code}`, 2600);
+    } catch (e) {
+      rlRoomErr("방을 열지 못했어요: " + rlNetErrText(e));
+    } finally {
+      rlNet.busy = false;
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function rlSubmitJoin() {
+    if (rlNet.busy) return;
+    const code = String($("rlJoinCode").value || "").replace(/\D/g, "").slice(0, 4);
+    const pass = String($("rlJoinPass").value || "").trim();
+    const name = String($("rlJoinName").value || "").trim().slice(0, 10);
+    if (!/^\d{4}$/.test(code)) { rlJoinErr("방 코드는 숫자 4자리예요."); return; }
+    if (!/^\d{4}$/.test(pass)) { rlJoinErr("입장 비밀번호 4자리를 입력해 주세요."); return; }
+    if (!name) { rlJoinErr("닉네임을 입력해 주세요. (실명 말고 닉네임만!)"); return; }
+    const btn = $("rlJoinSubmit");
+    rlNet.busy = true;
+    if (btn) btn.disabled = true;
+    rlJoinErr("");
+    try {
+      const room = await rlNetGetRoom(code);
+      if (!room || !room.meta) { rlJoinErr("방을 찾을 수 없어요. 방 코드를 다시 확인해 주세요."); return; }
+      if (room.meta.closed) { rlJoinErr("선생님이 이 방을 닫았어요. 새 방 코드를 받아 주세요."); return; }
+      if (room.meta.started) { rlJoinErr("이미 게임이 시작된 방이에요. 선생님께 새 방 코드를 물어봐 주세요."); return; }
+      if (rlPasscodeHash(pass) !== room.meta.passcodeHash) { rlJoinErr("입장 비밀번호가 맞지 않아요. 선생님께 다시 확인해 주세요."); return; }
+      const players = rlPlayersOf(room);
+      if (players.length >= 8) { rlJoinErr("정원(8명)이 가득 찼어요."); return; }
+      if (players.some((p) => String(p.name || "").toLowerCase() === name.toLowerCase())) {
+        rlJoinErr("같은 닉네임이 이미 있어요. 다른 닉네임을 골라 주세요.");
+        return;
+      }
+      const memberId = rlNewMemberId();
+      const member = { id: memberId, name, joinedAt: Date.now() };
+      await rlNetPut(`relayRooms/${encodeURIComponent(code)}/players/${encodeURIComponent(memberId)}`, member);
+      let fresh = room;
+      try { fresh = (await rlNetGetRoom(code)) || room; } catch (_) { fresh = room; }
+      $("rlJoinSheet").hidden = true;
+      rlNetEnter({ role: "player", code, memberId, name, hostRole: null, room: fresh });
+      playSfx && playSfx("open");
+      rlToast(`🌐 ${code} 방에 입장! 선생님이 시작하면 자동으로 내 차례 화면이 열려요.`, 2600);
+    } catch (e) {
+      rlJoinErr(rlNetErrText(e));
+    } finally {
+      rlNet.busy = false;
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function rlNetSubmitDraw(ctx, img, auto) {
+    if (!rlNet.active || !rlNet.code) return;
+    const code = rlNet.code;
+    const stage = ctx.stage;
+    try {
+      const room = await rlNetGetRoom(code);
+      if (!room || !room.meta || room.meta.closed) throw new Error("방이 닫혔어요.");
+      if (Number(room.meta.stage) !== stage) { rlNetRefresh(); return; }
+      const author = String(rlNet.name || ctx.actor || "친구").slice(0, 10);
+      await rlNetPut(`relayRooms/${encodeURIComponent(code)}/steps/${stage}`, {
+        type: "draw", author, word: rlNorm(ctx.prompt).slice(0, 30), img, at: Date.now()
+      });
+      await rlNetPatch(`relayRooms/${encodeURIComponent(code)}/meta`, { stage: stage + 1 });
+      rl.netKey = null;
+      if (auto) rlToast("⏱ 시간 종료! 그림을 제출했어요.");
+    } catch (e) {
+      rlToast("그림을 보내지 못했어요: " + rlNetErrText(e), 3200);
+    } finally {
+      rlNetRefresh();
+    }
+  }
+
+  async function rlNetSubmitGuess(ctx, val) {
+    if (!rlNet.active || !rlNet.code) return;
+    const code = rlNet.code;
+    const stage = ctx.stage;
+    try {
+      const room = await rlNetGetRoom(code);
+      if (!room || !room.meta || room.meta.closed) throw new Error("방이 닫혔어요.");
+      if (Number(room.meta.stage) !== stage) { rlNetRefresh(); return; }
+      const author = String(rlNet.name || ctx.actor || "친구").slice(0, 10);
+      await rlNetPut(`relayRooms/${encodeURIComponent(code)}/steps/${stage}`, {
+        type: "guess", author, word: rlNorm(val).slice(0, 30), at: Date.now()
+      });
+      await rlNetPatch(`relayRooms/${encodeURIComponent(code)}/meta`, { stage: stage + 1 });
+      rl.netKey = null;
+    } catch (e) {
+      rlToast("추측을 보내지 못했어요: " + rlNetErrText(e), 3200);
+    } finally {
+      rlNetRefresh();
+    }
+  }
+
+  async function rlHostStart() {
+    if (!rlNetIsHost()) return;
+    const room = rlNet.room;
+    const meta = room && room.meta;
+    if (!meta || meta.started) return;
+    const players = rlPlayersOf(room);
+    if (players.length < 2) { rlToast("친구가 2명 이상 모여야 시작할 수 있어요.", 2600); return; }
+    const n = players.length;
+    const total = n % 2 === 0 ? n : n + 1;
+    const cfg = meta.config || {};
+    const seed = rlPickSeed(cfg.level === "easy" ? "easy" : "very_easy", null);
+    try {
+      await rlNetPut(`relayRooms/${encodeURIComponent(rlNet.code)}/steps`, null);
+      await rlNetPatch(`relayRooms/${encodeURIComponent(rlNet.code)}/meta`, { started: true, stage: 0, seed, total });
+      rl.netKey = null;
+      playSfx && playSfx("open");
+    } catch (e) {
+      rlToast("게임을 시작하지 못했어요: " + rlNetErrText(e), 3000);
+    }
+    rlNetRefresh();
+  }
+
+  async function rlHostNext() {
+    if (!rlNetIsHost()) return;
+    const room = rlNet.room;
+    if (!room || !room.meta || !room.meta.started || room.meta.closed) return;
+    const stage = Number(room.meta.stage) || 0;
+    const total = Number(room.meta.total) || 0;
+    if (stage >= total) { rlToast("이미 결과 공개 화면이에요. 새 제시어로 한 판 더를 눌러 주세요."); return; }
+    const players = rlPlayersOf(room);
+    if (!players.length) return;
+    const g = rlNetGameFromRoom(room);
+    const actor = players[stage % players.length];
+    try {
+      const has = room.steps && room.steps[stage] != null;
+      if (!has) {
+        if (stage % 2 === 0) {
+          await rlNetPut(`relayRooms/${encodeURIComponent(rlNet.code)}/steps/${stage}`, {
+            type: "draw", author: String(actor.name || "친구").slice(0, 10),
+            word: rlNorm(rlPromptForDraw(g, stage)).slice(0, 30), img: "", at: Date.now()
+          });
+        } else {
+          await rlNetPut(`relayRooms/${encodeURIComponent(rlNet.code)}/steps/${stage}`, {
+            type: "guess", author: String(actor.name || "친구").slice(0, 10), word: "", at: Date.now()
+          });
+        }
+      }
+      await rlNetPatch(`relayRooms/${encodeURIComponent(rlNet.code)}/meta`, { stage: stage + 1 });
+      rl.netKey = null;
+      rlToast(`⏭ ${stage + 1}단계를 넘겼어요` + (stage + 1 >= total ? " · 결과 공개!" : ""), 2200);
+    } catch (e) {
+      rlToast("단계를 넘기지 못했어요: " + rlNetErrText(e), 3000);
+    }
+    rlNetRefresh();
+  }
+
+  async function rlHostNewRound() {
+    if (!rlNetIsHost()) return;
+    const room = rlNet.room;
+    if (!room || !room.meta) return;
+    const players = rlPlayersOf(room);
+    if (players.length < 2) { rlToast("친구가 2명 이상 있어야 새 판을 시작할 수 있어요."); return; }
+    const n = players.length;
+    const total = n % 2 === 0 ? n : n + 1;
+    const cfg = room.meta.config || {};
+    const seed = rlPickSeed(cfg.level === "easy" ? "easy" : "very_easy", room.meta.seed);
+    try {
+      await rlNetPut(`relayRooms/${encodeURIComponent(rlNet.code)}/steps`, null);
+      await rlNetPatch(`relayRooms/${encodeURIComponent(rlNet.code)}/meta`, { started: true, stage: 0, seed, total });
+      rl.netKey = null;
+      rl.revealGame = null;
+      playSfx && playSfx("open");
+    } catch (e) {
+      rlToast("새 판을 시작하지 못했어요: " + rlNetErrText(e), 3000);
+    }
+    rlNetRefresh();
+  }
+
+  async function rlHostClose() {
+    if (!rlNetIsHost()) return;
+    if (!rlNet.closeArmed) {
+      rlNet.closeArmed = true;
+      const b = $("rlHostCloseBtn");
+      if (b) { b.dataset.armed = "1"; b.textContent = "⚠️ 한 번 더 누르면 닫혀요"; }
+      clearTimeout(rlNet.closeArmTimer);
+      rlNet.closeArmTimer = setTimeout(() => {
+        rlNet.closeArmed = false;
+        const bb = $("rlHostCloseBtn");
+        if (bb) { delete bb.dataset.armed; bb.textContent = "⛔ 방 닫기"; }
+      }, 3200);
+      rlToast("방을 닫으려면 ⛔ 방 닫기를 한 번 더 눌러 주세요.", 2600);
+      return;
+    }
+    rlNet.closeArmed = false;
+    clearTimeout(rlNet.closeArmTimer);
+    const code = rlNet.code;
+    try {
+      await rlNetPatch(`relayRooms/${encodeURIComponent(code)}/meta`, { closed: true, closedAt: Date.now() });
+    } catch (_) { /* 닫기 실패해도 화면은 정리 */ }
+    rlNetLeave({ toHome: true });
+    rlToast("⛔ 방을 닫았어요. 이제 이 방에는 새로 입장할 수 없어요.", 2800);
+  }
+
+  async function rlLeaveRoom() {
+    if (!rlNet.active) return;
+    const code = rlNet.code;
+    const mid = rlNet.memberId;
+    const role = rlNet.role;
+    const started = Boolean(rlNet.room && rlNet.room.meta && rlNet.room.meta.started);
+    rlNetLeave({ toHome: true });
+    if (role === "player" && mid && !started) {
+      try { await rlNetDelete(`relayRooms/${encodeURIComponent(code)}/players/${encodeURIComponent(mid)}`); } catch (_) { /* noop */ }
+    }
+    rlToast("방에서 나왔어요.", 2000);
+  }
+
+  function rlCopyText(text) {
+    const done = (ok) => { rlToast(ok ? "📋 복사했어요! 친구에게 붙여넣어 보내 주세요." : "복사가 막혔어요. 주소를 길게 눌러 직접 복사해 주세요.", 2600); };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => done(true)).catch(() => {
+          const inp = $("rlLobbyLinkInput");
+          if (inp) { inp.focus(); inp.select(); const ok = (() => { try { return document.execCommand("copy"); } catch (_) { return false; } })(); done(ok); } else done(false);
+        });
+        return;
+      }
+    } catch (_) { /* fallback */ }
+    const inp = $("rlLobbyLinkInput");
+    if (inp) { inp.focus(); inp.select(); const ok = (() => { try { return document.execCommand("copy"); } catch (_) { return false; } })(); done(ok); } else done(false);
+  }
+  async function rlShareLobbyLink() {
+    const code = rlNet.code || "";
+    const url = `${RLY_WEB_URL}?room=${code}#relay`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: `서림 영단어 그림 릴레이 · 방 ${code}`, text: `서림 영단어 그림 릴레이 실시간 방 ${code}! 아래 주소로 들어와 주세요. (입장 비밀번호는 선생님이 알려 줘요)`, url });
+        return;
+      }
+    } catch (_) { /* 사용자가 취소했거나 미지원 */ }
+    rlCopyText(url);
+  }
+
+  function rlRenderLobby() {
+    const room = rlNet.room;
+    if (!room || !rlNet.active) return;
+    const meta = room.meta || {};
+    $("rlLobbyCode").textContent = rlNet.code || "----";
+    $("rlLobbyPass").textContent = rlNetIsHost() ? (rlNet.passcode || "••••") : "선생님이 알려 준 4자리";
+    const url = `${RLY_WEB_URL}?room=${rlNet.code}#relay`;
+    const inp = $("rlLobbyLinkInput");
+    if (inp && inp.value !== url) inp.value = url;
+    $("rlLobbyCfg").textContent = rlCfgLabel(meta.config);
+    const players = rlPlayersOf(room);
+    $("rlLobbyCount").textContent = String(players.length);
+    const list = $("rlLobbyList");
+    list.innerHTML = "";
+    if (!players.length) {
+      const li = document.createElement("li");
+      li.className = "rl-lobby-empty";
+      li.textContent = `아직 접속한 친구가 없어요. 방 코드 ${rlNet.code} 와 입장 비밀번호를 알려 주세요!`;
+      list.appendChild(li);
+    } else {
+      players.forEach((p, i) => {
+        const li = document.createElement("li");
+        li.className = "rl-lobby-row";
+        const num = document.createElement("span");
+        num.className = "rl-lobby-num";
+        num.textContent = String(i + 1);
+        const nm = document.createElement("span");
+        nm.className = "rl-lobby-name";
+        nm.textContent = p.name || "친구";
+        if (p.host) { const h = document.createElement("small"); h.textContent = "선생님"; nm.appendChild(h); }
+        if (p.id && p.id === rlNet.memberId) { const me = document.createElement("small"); me.textContent = "나"; nm.appendChild(me); }
+        li.appendChild(num);
+        li.appendChild(nm);
+        list.appendChild(li);
+      });
+    }
+    const host = rlNetIsHost();
+    $("rlLobbyStatus").textContent = host
+      ? (players.length ? `접속 ${players.length}명 · ▶ 게임 시작을 누를 수 있어요` : "친구가 접속하기를 기다리는 중…")
+      : "선생님이 게임을 시작하기를 기다리는 중…";
+    $("rlLobbyHostBtns").hidden = !host;
+    $("rlLobbyGuestTip").hidden = host;
+    const sb = $("rlLobbyStartBtn");
+    if (sb) sb.disabled = !(host && players.length >= 2);
+    rlSetNetStatus();
+  }
+
+  function rlBootFromUrl() {
+    let code = "";
+    let hash = "";
+    try {
+      const u = new URL(location.href);
+      code = String(u.searchParams.get("room") || "").replace(/\D/g, "").slice(0, 4);
+      hash = String(u.hash || "").toLowerCase();
+    } catch (_) { /* noop */ }
+    if (code || hash === "#relay") {
+      if (typeof setTab === "function") setTab("relay", true);
+      if (rl.view !== "home") rlShowView("home");
+      rlRenderHome();
+    }
+    if (!code) return;
+    const sess = rlReadSession();
+    if (sess && sess.code === code) { rlNetResume(sess); return; }
+    setTimeout(() => rlOpenJoinSheet(code), 80);
+  }
+
+  async function rlNetResume(sess) {
+    try {
+      const room = await rlNetGetRoom(sess.code);
+      if (!room || !room.meta) { rlClearSession(); return; }
+      if (room.meta.closed) { rlClearSession(); rlToast("⛔ 이미 닫힌 방이에요.", 2600); return; }
+      if (sess.role === "host") {
+        rlNetEnter({ role: "host", code: sess.code, memberId: sess.memberId || null, name: sess.name || "", hostRole: room.meta.hostRole || "spectator", passcode: null, room });
+      } else {
+        const p = room.players && sess.memberId ? room.players[sess.memberId] : null;
+        if (!p) { rlClearSession(); return; }
+        rlNetEnter({ role: "player", code: sess.code, memberId: sess.memberId, name: p.name || sess.name || "", hostRole: null, room });
+      }
+      rl.mode = "net";
+      rlRenderHome();
+    } catch (_) { /* 네트워크 없음(미니앱 등) → 오프라인 모드 그대로 */ }
+  }
+
+  /* ───────────────────────── 이벤트 연결 ───────────────────────── */
+
+  function rlBindEvents() {
+    const on = (id, fn) => { const el = $(id); if (el) el.addEventListener("click", fn); };
+
+    on("rlModePassBtn", () => { rlSelectMode("pass"); });
+    on("rlModeNetBtn", () => { rlSelectMode("net"); });
+
+    document.querySelectorAll("#rlCountChips [data-rl-count]").forEach((b) => b.addEventListener("click", () => {
+      rlSetup.count = Math.min(8, Math.max(2, Number(b.dataset.rlCount) || 4));
+      rlRenderHome();
+    }));
+    document.querySelectorAll("[data-rl-time]").forEach((b) => b.addEventListener("click", () => {
+      rlSetup.time = Number(b.dataset.rlTime) || 45;
+      rlRenderHome();
+    }));
+    document.querySelectorAll("[data-rl-level]").forEach((b) => b.addEventListener("click", () => {
+      rlSetup.level = b.dataset.rlLevel === "easy" ? "easy" : "very_easy";
+      rlRenderHome();
+    }));
+    on("rlShowKoBtn", () => { rlSetup.showKo = !rlSetup.showKo; rlRenderHome(); });
+    on("rlHintBtn", () => { rlSetup.hint = !rlSetup.hint; rlRenderHome(); });
+    on("rlStartBtn", () => { rlStartPassGame(); });
+
+    on("rlRoomOpenBtn", rlOpenRoomSheet);
+    on("rlRoomJoinBtn", () => rlOpenJoinSheet(""));
+    on("rlRoomSheetClose", () => { $("rlRoomSheet").hidden = true; });
+    $("rlRoomSheet").addEventListener("click", (e) => { if (e.target === $("rlRoomSheet")) $("rlRoomSheet").hidden = true; });
+    on("rlRoomPassRand", () => { rlRoomCfg.passcode = rlRandomPass(); $("rlRoomPassInput").value = rlRoomCfg.passcode; });
+    document.querySelectorAll("#rlRoomSheet [data-rl-rrole]").forEach((b) => b.addEventListener("click", () => {
+      rlRoomCfg.hostRole = b.dataset.rlRrole === "player" ? "player" : "spectator";
+      document.querySelectorAll("#rlRoomSheet [data-rl-rrole]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      $("rlRoomHostPlayer").hidden = rlRoomCfg.hostRole !== "player";
+    }));
+    on("rlRoomCreateBtn", rlCreateRoom);
+
+    on("rlJoinSheetClose", () => { $("rlJoinSheet").hidden = true; });
+    $("rlJoinSheet").addEventListener("click", (e) => { if (e.target === $("rlJoinSheet")) $("rlJoinSheet").hidden = true; });
+    on("rlJoinSubmit", rlSubmitJoin);
+    ["rlJoinCode", "rlJoinPass", "rlJoinName"].forEach((id) => {
+      const el = $(id);
+      if (el) el.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); rlSubmitJoin(); } });
+    });
+
+    on("rlPassBtn", rlPassReady);
+
+    document.querySelectorAll("#rlPalette [data-rl-color]").forEach((b) => b.addEventListener("click", () => {
+      rl.draw.color = Number(b.dataset.rlColor) || 0;
+      rl.draw.eraser = false;
+      $("rlEraserBtn").setAttribute("aria-pressed", "false");
+      document.querySelectorAll("#rlPalette [data-rl-color]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    }));
+    document.querySelectorAll("#rlSizes [data-rl-size]").forEach((b) => b.addEventListener("click", () => {
+      rl.draw.size = Number(b.dataset.rlSize) || 1;
+      document.querySelectorAll("#rlSizes [data-rl-size]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    }));
+    on("rlEraserBtn", () => {
+      rl.draw.eraser = !rl.draw.eraser;
+      $("rlEraserBtn").setAttribute("aria-pressed", String(rl.draw.eraser));
+    });
+    on("rlUndoBtn", rlUndo);
+    on("rlClearBtn", rlClearCanvas);
+    on("rlDrawDone", () => rlSubmitDraw(false));
+
+    on("rlGuessSubmit", rlSubmitGuess);
+    const gi = $("rlGuessInput");
+    if (gi) gi.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); rlSubmitGuess(); } });
+
+    on("rlRevealSeqBtn", () => rlSetRevealMode("seq"));
+    on("rlRevealAllBtn", () => rlSetRevealMode("all"));
+    on("rlSeqPrev", () => { if (rl.seqIdx > 0) { rl.seqIdx -= 1; rlRenderReveal(); } });
+    on("rlSeqNext", () => {
+      const g = rl.revealGame;
+      if (!g) return;
+      const cards = rlRevealCards(g);
+      if (rl.seqIdx < cards.length - 1) { rl.seqIdx += 1; rlRenderReveal(); }
+    });
+    on("rlAgainBtn", () => {
+      const g = rl.revealGame;
+      if (rlNet.active) { rlHostNewRound(); return; }
+      rlStartPassGame(rlPickSeed(rlSetup.level, g ? g.seed : null));
+    });
+    on("rlHomeBtn", () => {
+      if (rlNet.active) return;
+      rl.revealGame = null;
+      rlShowView("home");
+      rlRenderHome();
+    });
+
+    on("rlLobbyCopyBtn", () => rlCopyText($("rlLobbyLinkInput").value || `${RLY_WEB_URL}?room=${rlNet.code}#relay`));
+    on("rlLobbyShareBtn", rlShareLobbyLink);
+    on("rlLobbyStartBtn", rlHostStart);
+    on("rlHostStartBtn", rlHostStart);
+    on("rlHostNextBtn", rlHostNext);
+    on("rlHostNewSeedBtn", rlHostNewRound);
+    on("rlHostCloseBtn", rlHostClose);
+    on("rlRoomLeaveBtn", rlLeaveRoom);
+
+    window.addEventListener("resize", () => {
+      if (rl.view !== "draw") return;
+      clearTimeout(rl.resizeTimer);
+      rl.resizeTimer = setTimeout(() => { rlLayoutCanvas(); }, 120);
+    });
+  }
+
+  function relayOnShow() {
+    if (!rl.inited) return;
+    if (rlNet.active) { rlNetRefresh(); return; }
+    if (rl.view === "home") rlRenderHome();
+  }
+  function relayOnHide() { /* 타이머는 제출/화면 전환 때만 멈춘다 */ }
+
+  function rlInit() {
+    if (!$("tab-relay")) return;
+    rl.save = rlLoadSave();
+    rlLoadSetup();
+    rl.inited = true;
+    rlBuildNames();
+    rlSetupCanvas();
+    rlBindEvents();
+    rlShowView("home");
+    rlRenderHome();
+    rlBootFromUrl();
+    window.__seorimRelayHash = rlPasscodeHash;
+    window.__seorimRelayNet = rlNet;
+    window.__seorimRelayState = function () {
+      return {
+        view: rl.view, mode: rl.mode,
+        setup: JSON.parse(JSON.stringify(rlSetup)),
+        game: rlGame ? JSON.parse(JSON.stringify(rlGame)) : null,
+        revealId: rl.revealGame ? rl.revealGame.id : null,
+        revealMode: rl.revealMode, seqIdx: rl.seqIdx,
+        drawing: { strokes: rl.draw.strokes.length, color: rl.draw.color, size: rl.draw.size, eraser: rl.draw.eraser },
+        net: {
+          active: rlNet.active, role: rlNet.role, hostRole: rlNet.hostRole, code: rlNet.code,
+          memberId: rlNet.memberId, name: rlNet.name, connected: rlNet.connected, isHost: rlNetIsHost(),
+          started: Boolean(rlNet.room && rlNet.room.meta && rlNet.room.meta.started),
+          closed: Boolean(rlNet.room && rlNet.room.meta && rlNet.room.meta.closed),
+          stage: rlNet.room && rlNet.room.meta ? Number(rlNet.room.meta.stage) || 0 : null,
+          total: rlNet.room && rlNet.room.meta ? Number(rlNet.room.meta.total) || 0 : null,
+          room: rlNet.room ? JSON.parse(JSON.stringify(rlNet.room)) : null
+        },
+        saved: JSON.parse(JSON.stringify(rl.save))
+      };
+    };
+  }
+
+  rlInit();
 
 })();
 
