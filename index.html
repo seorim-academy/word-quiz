@@ -8207,7 +8207,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
   padding-left: max(10px, env(safe-area-inset-left));
   padding-right: max(10px, env(safe-area-inset-right));
 }
-#tab-relay { overflow-x: clip; }
+#tab-relay { overflow-x: clip; overscroll-behavior-y: none; }
 
 @media (prefers-color-scheme: light) {
   .rpg-panel.relay {
@@ -8397,6 +8397,10 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
 }
 
 .rl-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+/* v27: 난이도 3단계(아주 쉬움·쉬움·중등) — 360px 에서도 3열이 넘치지 않게 */
+.rl-seg.rl-seg-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rl-seg-3 .rl-seg-btn { padding: 6px 2px; }
+.rl-seg-3 .rl-seg-btn small { word-break: keep-all; }
 .rl-seg-btn {
   display: flex;
   flex-direction: column;
@@ -8588,7 +8592,19 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
 }
 .rl-prompt-ko { font-size: 16px; font-weight: 800; color: var(--rl-ink-soft); }
 
-.rl-sketch-wrap { display: flex; justify-content: center; }
+/* v27: 그리기 화면 터치 스크롤·당겨서 새로고침 차단 */
+#rlDraw, .rl-draw-card, .rl-sketch-wrap { overscroll-behavior: contain; overscroll-behavior-y: none; }
+html.rl-drawing, html.rl-drawing body { overscroll-behavior: contain; overscroll-behavior-y: none; }
+.rl-sketch-wrap {
+  display: flex;
+  justify-content: center;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  overscroll-behavior: contain;
+  overscroll-behavior-y: none;
+}
 .rl-canvas {
   display: block;
   width: 100%;
@@ -8602,6 +8618,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
+  overscroll-behavior: contain;
 }
 
 .rl-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
@@ -9209,6 +9226,8 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
 .rl-final-round-sub { font-size: 11px; font-weight: 650; color: var(--rl-ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 @media (max-width: 380px) {
+  .rl-seg-3 .rl-seg-btn { font-size: 12px; }
+  .rl-seg-3 .rl-seg-btn small { font-size: 9px; }
   .rl-rr-auto-badge { font-size: 12px; }
   .rl-lobby-code { font-size: 46px; }
   .rl-prompt-word { font-size: 29px; }
@@ -10762,9 +10781,10 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
 
         <div class="rl-field">
           <span class="rl-label">4. 단어 난이도</span>
-          <div class="rl-seg" role="group" aria-label="단어 난이도">
+          <div class="rl-seg rl-seg-3" role="group" aria-label="단어 난이도">
             <button type="button" class="rl-seg-btn" data-rl-level="very_easy" aria-pressed="true"><span aria-hidden="true">🍎</span> 아주 쉬움<small>그림으로 딱! 명사 위주</small></button>
             <button type="button" class="rl-seg-btn" data-rl-level="easy" aria-pressed="false"><span aria-hidden="true">🏃</span> 쉬움<small>명사 + 쉬운 동사</small></button>
+            <button type="button" class="rl-seg-btn" data-rl-level="middle" aria-pressed="false"><span aria-hidden="true">🎓</span> 중등<small>중등 명사 · 도전!</small></button>
           </div>
         </div>
 
@@ -11049,6 +11069,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
           <div class="rl-chips" role="group" aria-label="방 난이도">
             <button type="button" class="rl-chip" data-rl-level="very_easy" aria-pressed="true">아주 쉬움(명사)</button>
             <button type="button" class="rl-chip" data-rl-level="easy" aria-pressed="false">쉬움(명사+동사)</button>
+            <button type="button" class="rl-chip" data-rl-level="middle" aria-pressed="false">중등(명사)</button>
           </div>
         </div>
         <div class="rl-field">
@@ -24640,10 +24661,38 @@ window.__seorimGameState = function () {
     ["drive","운전하다","v"],["buy","사다","v"],["sell","팔다","v"]
   ];
 
-  /* 영→한 뜻: 릴레이 단어 + 초등 600단어(VOCAB) 전체 (친구가 추측한 단어도 뜻을 보여 줄 수 있게) */
+  /* v27: 중등(명사) 135개 — 중등 영단어 1800(DAY 1~60)에서 그림으로 그리는 구체 명사만 엄선 (추상어 제외) */
+  const RLY_MIDDLE_WORDS = [
+    ["volcano","화산","n"],["waterfall","폭포","n"],["pond","연못","n"],["cliff","절벽, 벼랑","n"],["valley","계곡, 골짜기","n"],["hill","언덕, 구릉","n"],
+    ["desert","사막","n"],["jungle","정글, 밀림","n"],["cave","동굴","n"],["stream","개울, 시내","n"],["lightning","번개","n"],["sunrise","일출, 해돋이","n"],
+    ["sunset","일몰, 노을","n"],["glacier","빙하","n"],["iceberg","빙산","n"],["rock","바위, 암석","n"],["flood","홍수, 범람","n"],["telescope","망원경","n"],
+    ["microscope","현미경","n"],["satellite","위성","n"],["rocket","로켓","n"],["spacecraft","우주선","n"],["magnet","자석","n"],["battery","배터리, 건전지","n"],
+    ["keyboard","키보드, 건반","n"],["printer","프린터, 인쇄기","n"],["drone","드론, 무인기","n"],["engine","엔진, 기관","n"],["palace","궁궐, 궁전","n"],["temple","사원, 절","n"],
+    ["pyramid","피라미드","n"],["statue","조각상, 동상","n"],["monument","기념물, 기념비","n"],["ruins","유적, 폐허","n"],["harbor","항구, 항만","n"],["tunnel","터널, 지하도","n"],
+    ["balcony","발코니, 베란다","n"],["chimney","굴뚝","n"],["garage","차고","n"],["stage","무대, 단계","n"],["greenhouse","온실","n"],["bakery","빵집, 제과점","n"],
+    ["pillow","베개, 쿠션","n"],["curtain","커튼, 휘장","n"],["carpet","카펫, 융단","n"],["closet","옷장, 벽장","n"],["cabinet","수납장, 캐비닛","n"],["oven","오븐","n"],
+    ["microwave","전자레인지","n"],["refrigerator","냉장고","n"],["stove","난로, 가스레인지","n"],["kettle","주전자","n"],["bucket","양동이, 물통","n"],["broom","빗자루","n"],
+    ["hanger","옷걸이","n"],["drawer","서랍","n"],["shelf","선반","n"],["vacuum","진공청소기","n"],["iron","다리미","n"],["basin","세면대, 대야","n"],
+    ["coffee","커피","n"],["soda","탄산음료","n"],["cereal","시리얼, 곡물","n"],["pepper","후추, 고추","n"],["bean","콩, 열매","n"],["nut","견과, 견과류","n"],
+    ["jacket","재킷, 겉옷","n"],["sweater","스웨터, 털옷","n"],["blouse","블라우스","n"],["vest","조끼","n"],["scarf","목도리, 스카프","n"],["belt","허리띠, 벨트","n"],
+    ["cap","모자, 챙 모자","n"],["boots","장화, 부츠","n"],["sneakers","운동화","n"],["sandals","샌들","n"],["slippers","슬리퍼","n"],["pajamas","잠옷","n"],
+    ["apron","앞치마","n"],["button","단추","n"],["zipper","지퍼","n"],["pocket","주머니, 포켓","n"],["sleeve","소매","n"],["collar","옷깃, 칼라","n"],
+    ["brain","뇌, 두뇌","n"],["neck","목, 목덜미","n"],["shoulder","어깨","n"],["stomach","위, 배","n"],["knee","무릎","n"],["ankle","발목","n"],
+    ["elbow","팔꿈치","n"],["wrist","손목","n"],["thumb","엄지손가락","n"],["bone","뼈","n"],["skeleton","해골, 골격","n"],["tongue","혀, 언어","n"],
+    ["lip","입술","n"],["beard","수염, 턱수염","n"],["eyebrow","눈썹","n"],["waist","허리","n"],["palm","손바닥","n"],["muscle","근육","n"],
+    ["farmer","농부","n"],["fisherman","어부","n"],["gardener","정원사, 원예사","n"],["veterinarian","수의사","n"],["architect","건축가","n"],["carpenter","목수","n"],
+    ["sailor","선원, 뱃사람","n"],["cashier","계산원, 출납원","n"],["pharmacist","약사","n"],["journalist","기자, 언론인","n"],["sculpture","조각, 조각품","n"],["painting","그림, 회화","n"],
+    ["portrait","초상화, 인물 사진","n"],["photograph","사진","n"],["drum","북, 드럼","n"],["ballet","발레","n"],["festival","축제, 축일","n"],["instrument","악기, 기구","n"],
+    ["textbook","교과서","n"],["uniform","교복, 제복","n"],["laboratory","실험실","n"],["auditorium","강당, 대강당","n"],["cafeteria","구내 식당","n"],["locker","사물함","n"],
+    ["principal","교장","n"],["librarian","사서","n"],["professor","교수","n"],["tutor","개인 교사, 가정 교사","n"],["certificate","증서, 자격증","n"],["scale","저울, 규모","n"],
+    ["net","그물, 망","n"],["receipt","영수증","n"],["tray","쟁반, 트레이","n"]
+  ];
+
+  /* 영→한 뜻: 릴레이 단어 + 중등 명사 + 초등 600단어(VOCAB) 전체 (친구가 추측한 단어도 뜻을 보여 줄 수 있게) */
   const RLY_KO = (function () {
     const m = {};
     RLY_WORDS.forEach((w) => { m[w[0]] = w[1]; });
+    RLY_MIDDLE_WORDS.forEach((w) => { m[w[0]] = w[1]; });
     try {
       if (typeof VOCAB === "object" && VOCAB && Array.isArray(VOCAB.days)) {
         VOCAB.days.forEach((d) => (d.words || []).forEach((w) => {
@@ -24715,8 +24764,15 @@ window.__seorimGameState = function () {
     if (gs && gs === rlStripSpace(a)) return true;
     return rlKoOptions(answerEn).indexOf(gs) >= 0;
   }
+  /* v27: 난이도 값 정규화 — very_easy(아주 쉬움·명사) · easy(쉬움·명사+동사) · middle(중등·명사) */
+  function rlNormLevel(level) {
+    return level === "middle" ? "middle" : (level === "easy" ? "easy" : "very_easy");
+  }
   function rlWordPool(level) {
-    return level === "easy" ? RLY_WORDS : RLY_WORDS.filter((w) => w[2] === "n");
+    const lv = rlNormLevel(level);
+    if (lv === "middle") return RLY_MIDDLE_WORDS;
+    if (lv === "easy") return RLY_WORDS;
+    return RLY_WORDS.filter((w) => w[2] === "n");
   }
   function rlShuffle(arr) {
     const a = arr.slice();
@@ -24762,7 +24818,28 @@ window.__seorimGameState = function () {
     run: "move", walk: "move", jump: "move", swim: "move", fly: "move", dance: "move", ride: "move", drive: "move",
     sing: "act", eat: "act", drink: "act", cook: "act", wash: "act", sleep: "act", smile: "act", cry: "act",
     read: "act", write: "act", draw: "act", listen: "act", open: "act", close: "act", sit: "act", stand: "act",
-    throw: "act", push: "act", pull: "act", cut: "act", hug: "act", buy: "act", sell: "act"
+    throw: "act", push: "act", pull: "act", cut: "act", hug: "act", buy: "act", sell: "act",
+    /* v27: 중등(명사) 135개 의미 분류 (5지선다 오답 생성용) */
+    volcano: "nature", waterfall: "nature", pond: "nature", cliff: "nature", valley: "nature", hill: "nature", desert: "nature",
+    jungle: "nature", cave: "nature", stream: "nature", lightning: "nature", sunrise: "nature", sunset: "nature", glacier: "nature",
+    iceberg: "nature", rock: "nature", flood: "nature", telescope: "science", microscope: "science", satellite: "science", rocket: "science",
+    spacecraft: "science", magnet: "science", battery: "science", keyboard: "science", printer: "science", drone: "science", engine: "science",
+    palace: "place", temple: "place", pyramid: "place", statue: "place", monument: "place", ruins: "place", harbor: "place",
+    tunnel: "place", balcony: "place", chimney: "place", garage: "place", stage: "place", greenhouse: "place", bakery: "place",
+    pillow: "home", curtain: "home", carpet: "home", closet: "home", cabinet: "home", oven: "home", microwave: "home",
+    refrigerator: "home", stove: "home", kettle: "home", bucket: "home", broom: "home", hanger: "home", drawer: "home",
+    shelf: "home", vacuum: "home", iron: "home", basin: "home", coffee: "food", soda: "food", cereal: "food",
+    pepper: "food", bean: "food", nut: "food", jacket: "clothing", sweater: "clothing", blouse: "clothing", vest: "clothing",
+    scarf: "clothing", belt: "clothing", cap: "clothing", boots: "clothing", sneakers: "clothing", sandals: "clothing", slippers: "clothing",
+    pajamas: "clothing", apron: "clothing", button: "clothing", zipper: "clothing", pocket: "clothing", sleeve: "clothing", collar: "clothing",
+    brain: "body", neck: "body", shoulder: "body", stomach: "body", knee: "body", ankle: "body", elbow: "body",
+    wrist: "body", thumb: "body", bone: "body", skeleton: "body", tongue: "body", lip: "body", beard: "body",
+    eyebrow: "body", waist: "body", palm: "body", muscle: "body", farmer: "job", fisherman: "job", gardener: "job",
+    veterinarian: "job", architect: "job", carpenter: "job", sailor: "job", cashier: "job", pharmacist: "job", journalist: "job",
+    sculpture: "art", painting: "art", portrait: "art", photograph: "art", drum: "art", ballet: "art", festival: "art",
+    instrument: "art", textbook: "school", uniform: "school", laboratory: "school", auditorium: "school", cafeteria: "school", locker: "school",
+    principal: "school", librarian: "school", professor: "school", tutor: "school", certificate: "school", scale: "object", net: "object",
+    receipt: "object", tray: "object"
   };
   /* 반의어·짝 단어 — 오답으로 나오면 특히 헷갈리는 조합 */
   const RLY_PAIRS = [
@@ -24771,7 +24848,16 @@ window.__seorimGameState = function () {
     ["bus", "train"], ["sun", "moon"], ["rain", "snow"], ["tree", "flower"], ["bread", "cake"],
     ["milk", "egg"], ["candy", "cookie"], ["socks", "gloves"], ["hat", "shoes"], ["phone", "camera"],
     ["mountain", "river"], ["bike", "train"], ["soccer", "guitar"], ["snowman", "snow"], ["ghost", "robot"],
-    ["robot", "toy"], ["dog", "cat"], ["chicken", "duck"], ["horse", "cow"], ["lion", "tiger"]
+    ["robot", "toy"], ["dog", "cat"], ["chicken", "duck"], ["horse", "cow"], ["lion", "tiger"],
+    /* v27: 중등(명사) 헷갈리는 짝 */
+    ["sunrise", "sunset"], ["telescope", "microscope"], ["sneakers", "sandals"], ["boots", "sneakers"],
+    ["oven", "microwave"], ["stove", "oven"], ["pillow", "carpet"], ["curtain", "carpet"],
+    ["statue", "sculpture"], ["painting", "portrait"], ["portrait", "photograph"], ["rocket", "satellite"],
+    ["volcano", "glacier"], ["pond", "stream"], ["cliff", "valley"], ["palace", "temple"],
+    ["scarf", "belt"], ["button", "zipper"], ["coffee", "soda"], ["pepper", "bean"],
+    ["brain", "bone"], ["lip", "tongue"], ["knee", "elbow"], ["wrist", "ankle"],
+    ["farmer", "gardener"], ["carpenter", "architect"], ["textbook", "uniform"], ["locker", "shelf"],
+    ["scale", "bucket"], ["harbor", "tunnel"]
   ];
   const RLY_PAIR_MAP = (function () {
     const m = {};
@@ -24829,20 +24915,28 @@ window.__seorimGameState = function () {
   function rlBuildChoices(answerEn, level, seed) {
     const ans = rlNorm(answerEn);
     if (!ans) return [];
-    const lv = level === "easy" ? "easy" : "very_easy";
+    const lv = rlNormLevel(level);
     let ansWord = null;
+    let isMiddle = false;
     for (let i = 0; i < RLY_WORDS.length; i += 1) {
       if (rlNorm(RLY_WORDS[i][0]) === ans) { ansWord = RLY_WORDS[i]; break; }
     }
+    if (!ansWord) {
+      for (let i = 0; i < RLY_MIDDLE_WORDS.length; i += 1) {
+        if (rlNorm(RLY_MIDDLE_WORDS[i][0]) === ans) { ansWord = RLY_MIDDLE_WORDS[i]; isMiddle = true; break; }
+      }
+    }
+    /* v27: 중등 모드(또는 중등 단어)는 중등 명사 풀에서, 나머지는 기존 초등 풀에서 오답을 고른다 */
+    const src = (lv === "middle" || isMiddle) ? RLY_MIDDLE_WORDS : RLY_WORDS;
     const pos = ansWord ? ansWord[2] : "n";
     const cat = RLY_CATS[ans] || "";
     const pals = RLY_PAIR_MAP[ans] || {};
     const cands = [];
-    for (let i = 0; i < RLY_WORDS.length; i += 1) {
-      const w = rlNorm(RLY_WORDS[i][0]);
+    for (let i = 0; i < src.length; i += 1) {
+      const w = rlNorm(src[i][0]);
       if (!w || w === ans) continue;
-      /* 품사 일치 우선 (very_easy 는 명사만, easy 는 명사·동사 같은 품사끼리) */
-      if (RLY_WORDS[i][2] !== pos) continue;
+      /* 품사 일치 우선 (very_easy 는 명사만, easy 는 명사·동사 같은 품사끼리, middle 은 중등 명사끼리) */
+      if (src[i][2] !== pos) continue;
       let s = 0;
       const c = RLY_CATS[w] || "";
       if (cat && c === cat) s += 60;                 /* 같은 의미 분류 */
@@ -24930,7 +25024,7 @@ window.__seorimGameState = function () {
     if (Array.isArray(s.names)) s.names.slice(0, 8).forEach((n, i) => { if (typeof n === "string") rlSetup.names[i] = n.slice(0, 10); });
     if (RLY_TIMES.indexOf(Number(s.time)) >= 0) rlSetup.time = Number(s.time);
     else rlSetup.time = RLY_TIME_DEF; /* v20: 옛 값(30/45/60) 등 허용 목록 밖이면 기본 15초로 보정 */
-    if (s.level === "easy" || s.level === "very_easy") rlSetup.level = s.level;
+    if (s.level === "easy" || s.level === "very_easy" || s.level === "middle") rlSetup.level = s.level;
     if (typeof s.showKo === "boolean") rlSetup.showKo = s.showKo;
     if (typeof s.hint === "boolean") rlSetup.hint = s.hint;
   }
@@ -24943,6 +25037,7 @@ window.__seorimGameState = function () {
 
   function rlShowView(v) {
     rl.view = v;
+    try { document.documentElement.classList.toggle("rl-drawing", v === "draw"); } catch (_) { /* noop */ }
     Object.keys(RL_VIEW_IDS).forEach((k) => { const el = $(RL_VIEW_IDS[k]); if (el) el.hidden = k !== v; });
     if (v !== "draw") rlStopTimer();
     if (v !== "roundres") rlAutoReset(); /* v25: 결과 화면을 떠나면 자동 카운트다운 타이머 즉시 정리 */
@@ -25105,7 +25200,13 @@ window.__seorimGameState = function () {
     canvas.addEventListener("pointerup", rlCanvasUp);
     canvas.addEventListener("pointercancel", rlCanvasUp);
     canvas.addEventListener("pointerleave", (e) => { if (rl.draw.drawing) rlCanvasUp(e); });
-    canvas.addEventListener("touchstart", (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+    /* v27: 그리는 동안 캔버스 터치가 화면을 스크롤·튕김하지 않도록 touch 이벤트도 직접 막는다 (passive:false) */
+    const rlTouchScrollLock = (e) => { if (e.cancelable) e.preventDefault(); };
+    canvas.addEventListener("touchstart", rlTouchScrollLock, { passive: false });
+    canvas.addEventListener("touchmove", rlTouchScrollLock, { passive: false });
+    canvas.addEventListener("touchend", rlTouchScrollLock, { passive: false });
+    canvas.addEventListener("touchcancel", rlTouchScrollLock, { passive: false });
+    canvas.addEventListener("contextmenu", (e) => e.preventDefault());
   }
 
   function rlCanvasPos(e) {
@@ -25135,8 +25236,8 @@ window.__seorimGameState = function () {
     rlRefreshUndo();
   }
   function rlCanvasMove(e) {
+    if (e.cancelable) e.preventDefault(); /* v27: 캔버스 위 포인터 이동은 항상 스크롤 잠금 */
     if (!rl.draw.drawing || !rl.draw.curStroke) return;
-    e.preventDefault();
     const p = rlCanvasPos(e);
     const pts = rl.draw.curStroke.points;
     const prev = pts[pts.length - 1];
@@ -26410,7 +26511,7 @@ window.__seorimGameState = function () {
 
   function rlCfgLabel(cfg) {
     cfg = cfg || {};
-    const lv = cfg.level === "easy" ? "쉬움(명사+동사)" : "아주 쉬움(명사)";
+    const lv = ({ very_easy: "아주 쉬움(명사)", easy: "쉬움(명사+동사)", middle: "중등(명사)" })[rlNormLevel(cfg.level)];
     const t = rlNormTime(cfg.time);
     return `${lv} · ${t}초 · 한글 뜻 ${cfg.showKo === false ? "OFF" : "ON"} · 추측 힌트 ${cfg.hint === false ? "OFF" : "ON"} · ${RLY_ROUNDS}라운드`;
   }
@@ -26513,7 +26614,7 @@ window.__seorimGameState = function () {
       playersFull: players,
       config: {
         time: rlNormTime(c.time),
-        level: c.level === "easy" ? "easy" : "very_easy",
+        level: rlNormLevel(c.level),
         showKo: c.showKo !== false,
         hint: c.hint !== false
       },
@@ -26830,7 +26931,7 @@ window.__seorimGameState = function () {
       if (!code) throw new Error("방 코드를 만들지 못했어요. 다시 시도해 주세요.");
       const cfg = {
         time: rlNormTime(rlSetup.time),
-        level: rlSetup.level === "easy" ? "easy" : "very_easy",
+        level: rlNormLevel(rlSetup.level),
         showKo: Boolean(rlSetup.showKo),
         hint: Boolean(rlSetup.hint)
       };
@@ -26959,7 +27060,7 @@ window.__seorimGameState = function () {
     const n = players.length;
     const guessers = rlPickGuessers(n);
     const cfg = meta.config || {};
-    const seed = rlPickSeed(cfg.level === "easy" ? "easy" : "very_easy", null);
+    const seed = rlPickSeed(cfg.level, null);
     const gp = players[guessers[0]] || players[0];
     const gameNo = (Number(meta.game) || 0) + 1;
     try {
@@ -27271,7 +27372,7 @@ window.__seorimGameState = function () {
       rlRenderHome();
     }));
     document.querySelectorAll("[data-rl-level]").forEach((b) => b.addEventListener("click", () => {
-      rlSetup.level = b.dataset.rlLevel === "easy" ? "easy" : "very_easy";
+      rlSetup.level = rlNormLevel(b.dataset.rlLevel);
       rlRenderHome();
     }));
     on("rlShowKoBtn", () => { rlSetup.showKo = !rlSetup.showKo; rlRenderHome(); });
@@ -27420,6 +27521,10 @@ window.__seorimGameState = function () {
     window.__seorimRelayBuildChoices = rlBuildChoices;
     window.__seorimRelayChoiceSeed = rlChoiceSeed;
     window.__seorimRelayWords = RLY_WORDS.map((w) => [w[0], w[1], w[2]]);
+    window.__seorimRelayMiddleWords = RLY_MIDDLE_WORDS.map((w) => [w[0], w[1], w[2]]);
+    window.__seorimRelayNormLevel = rlNormLevel;
+    window.__seorimRelayWordPool = rlWordPool;
+    window.__seorimRelayPickSeed = rlPickSeed;
     window.__seorimRelayCats = RLY_CATS;
     window.__seorimRelayNet = rlNet;
     window.__seorimRelayNetDebug = {

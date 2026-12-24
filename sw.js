@@ -1,5 +1,5 @@
 /* 서림 영단어 스피드 퀴즈 — 오프라인 캐시 서비스 워커 */
-const CACHE = 'seorim-word-quiz-v26';
+const CACHE = 'seorim-word-quiz-v27';
 const ASSETS = [
   './',
   './index.html',
