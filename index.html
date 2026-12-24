@@ -8836,6 +8836,156 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
   transform: translateX(-50%);
 }
 
+/* ── v22 : 5라운드 · 이어 덧그리기 · 라운드 결과 · 최종 결과 ── */
+.rl-round-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid var(--rl-line);
+  color: var(--rl-gold-text);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.rl-draw-headtext { min-width: 0; display: grid; gap: 2px; justify-items: start; }
+.rl-pass-card .rl-round-pill { margin-bottom: 2px; }
+
+.rl-roundres-head { display: grid; gap: 6px; text-align: center; }
+.rl-roundres-top { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+.rl-roundres-who { font-size: 12px; font-weight: 700; color: var(--rl-muted); }
+.rl-roundres-answer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.rl-roundres-answer > div {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  align-content: start;
+  min-width: 0;
+  padding: 8px 6px;
+  border-radius: 12px;
+  background: var(--rl-card-2);
+  border: 1px solid var(--rl-line-soft);
+}
+.rl-roundres-answer .rl-label { font-size: 10.5px; color: var(--rl-muted); }
+.rl-roundres-answer strong {
+  font-family: "Hahmlet", "Pretendard", serif;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--rl-gold-hi);
+  text-align: center;
+  word-break: break-word;
+}
+.rl-roundres-answer em { font-style: normal; font-size: 11.5px; font-weight: 700; color: var(--rl-muted); text-align: center; word-break: keep-all; }
+.rl-roundres-answer em:empty { display: none; }
+.rl-roundres-answer .rl-badge { margin-top: 3px; }
+
+.rl-rr-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.rl-rr-step {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  padding: 5px;
+  border-radius: 10px;
+  background: var(--rl-card-2);
+  border: 1px solid var(--rl-line-soft);
+}
+.rl-rr-step img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  border-radius: 7px;
+  background: var(--rl-cream);
+  border: 1px solid #e6d9b8;
+}
+.rl-rr-step-ph {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 7px;
+  background: var(--rl-card-3);
+  color: var(--rl-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+.rl-rr-step span {
+  font-size: 10.5px;
+  font-weight: 750;
+  color: var(--rl-ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rl-final-players { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.rl-final-player {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 7px 9px;
+  border-radius: 11px;
+  background: var(--rl-card-2);
+  border: 1px solid var(--rl-line-soft);
+}
+.rl-final-rank { flex: none; width: 22px; text-align: center; font-family: "Barlow Condensed", sans-serif; font-size: 17px; color: var(--rl-gold-text); }
+.rl-final-pname { flex: 1 1 auto; min-width: 0; font-size: 13.5px; font-weight: 800; color: var(--rl-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rl-final-pstat { flex: none; font-size: 11px; font-weight: 700; color: var(--rl-muted); white-space: nowrap; }
+.rl-final-pstat b { color: var(--rl-good-text); }
+
+.rl-final-rounds { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.rl-final-round {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 7px;
+  border-radius: 12px;
+  background: var(--rl-card-2);
+  border: 1px solid var(--rl-line-soft);
+}
+.rl-final-round.ok { border-color: rgba(94, 227, 198, 0.45); }
+.rl-final-round.no { border-color: rgba(255, 156, 156, 0.4); }
+.rl-final-round img {
+  flex: none;
+  width: 86px;
+  height: 64px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: var(--rl-cream);
+  border: 1px solid #e6d9b8;
+}
+.rl-final-round-ph {
+  flex: none;
+  width: 86px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--rl-card-3);
+  color: var(--rl-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+.rl-final-round-body { flex: 1 1 auto; min-width: 0; display: grid; gap: 1px; }
+.rl-final-round-top { font-size: 10.5px; font-weight: 750; color: var(--rl-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rl-final-round-word {
+  font-family: "Hahmlet", "Pretendard", serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--rl-gold-hi);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rl-final-round-word em { font-style: normal; font-family: var(--font-body); font-size: 11px; font-weight: 700; color: var(--rl-muted); margin-left: 4px; }
+.rl-final-round-sub { font-size: 11px; font-weight: 650; color: var(--rl-ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 @media (max-width: 380px) {
   .rl-lobby-code { font-size: 46px; }
   .rl-prompt-word { font-size: 29px; }
@@ -10274,11 +10424,11 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
     <div class="mbl-toast" id="mblToast" role="status" aria-live="polite" hidden></div>
   </section>
 
-  <!-- 🎨 서림 영단어 그림 릴레이 (v19) -->
+  <!-- 🎨 서림 영단어 그림 릴레이 (v22 · 5라운드 이어 덧그리기) -->
   <section id="tab-relay" class="rpg-panel rpg relay" data-rpg="relay" aria-label="영단어 그림 릴레이" hidden>
     <header class="rpg-top rl-top">
       <div class="rpg-title-wrap">
-        <span class="rpg-kicker">그림으로 이어 가는 영단어 릴레이 · 번갈아 그려요</span>
+        <span class="rpg-kicker">5라운드 · 한 장에 이어 덧그리기 영단어 릴레이</span>
         <h2 class="rpg-title"><span class="rpg-title-ico" aria-hidden="true">🎨</span> 영단어 그림 릴레이</h2>
       </div>
       <button type="button" class="sound-btn" data-sound-toggle aria-label="배경음악 끄기" aria-pressed="true">🔊</button>
@@ -10293,7 +10443,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
       </div>
       <div class="rl-roombar-btns">
         <button type="button" class="rl-mini-btn primary" id="rlHostStartBtn" hidden>▶ 게임 시작</button>
-        <button type="button" class="rl-mini-btn" id="rlHostNextBtn" hidden>⏭ 강제 다음 단계</button>
+        <button type="button" class="rl-mini-btn" id="rlHostNextBtn" hidden>⏭ 다음 차례 넘기기</button>
         <button type="button" class="rl-mini-btn" id="rlHostNewSeedBtn" hidden>🔄 새 제시어로 한 판 더</button>
         <button type="button" class="rl-mini-btn danger" id="rlHostCloseBtn" hidden>⛔ 방 닫기</button>
         <button type="button" class="rl-mini-btn" id="rlRoomLeaveBtn" hidden>🚪 나가기</button>
@@ -10305,7 +10455,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
       <section class="rl-card">
         <div class="rl-sec-head">
           <h3>어떻게 놀까요?</h3>
-          <span>2~8명</span>
+          <span>2~8명 · 5라운드</span>
         </div>
         <div class="rl-mode-grid" role="group" aria-label="놀이 방식">
           <button type="button" class="rl-mode-btn" id="rlModePassBtn" data-rl-mode="pass" aria-pressed="true">
@@ -10326,7 +10476,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
       <section class="rl-card" id="rlPassSetup">
         <div class="rl-sec-head">
           <h3>한 대로 돌리기 설정</h3>
-          <span>기본 4명</span>
+          <span>기본 5명 · 1게임 5라운드</span>
         </div>
 
         <div class="rl-field">
@@ -10334,8 +10484,8 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
           <div class="rl-chips" id="rlCountChips" role="group" aria-label="참가 인원">
             <button type="button" class="rl-chip" data-rl-count="2" aria-pressed="false">2명</button>
             <button type="button" class="rl-chip" data-rl-count="3" aria-pressed="false">3명</button>
-            <button type="button" class="rl-chip" data-rl-count="4" aria-pressed="true">4명</button>
-            <button type="button" class="rl-chip" data-rl-count="5" aria-pressed="false">5명</button>
+            <button type="button" class="rl-chip" data-rl-count="4" aria-pressed="false">4명</button>
+            <button type="button" class="rl-chip" data-rl-count="5" aria-pressed="true">5명</button>
             <button type="button" class="rl-chip" data-rl-count="6" aria-pressed="false">6명</button>
             <button type="button" class="rl-chip" data-rl-count="7" aria-pressed="false">7명</button>
             <button type="button" class="rl-chip" data-rl-count="8" aria-pressed="false">8명</button>
@@ -10349,7 +10499,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
         </div>
 
         <div class="rl-field">
-          <span class="rl-label">3. 그리기 제한시간</span>
+          <span class="rl-label">3. 그리기 제한시간 (한 사람당)</span>
           <div class="rl-chips" role="group" aria-label="그리기 제한시간">
             <button type="button" class="rl-chip" data-rl-time="10" aria-pressed="false">10초</button>
             <button type="button" class="rl-chip" data-rl-time="15" aria-pressed="true">15초</button>
@@ -10374,7 +10524,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
         </div>
 
         <button type="button" class="rl-btn primary big" id="rlStartBtn">🎨 릴레이 시작!</button>
-        <p class="rl-field-note center">시작하면 <b>친구1</b>이 먼저 제시어를 보고 그림을 그려요. 다음 친구는 그림만 보고 맞혀요!</p>
+        <p class="rl-field-note center"><b>1게임 = 5라운드</b> · 라운드마다 <b>정답자 1명</b>이 뽑히고, 나머지 친구들이 <b>한 장에 이어서</b> 그림을 덧그려요. 마지막에 정답자 1명이 완성된 그림을 보고 영단어를 맞혀요!</p>
       </section>
 
       <!-- ── 🌐 실시간 멀티 (공개 웹 전용) ── -->
@@ -10383,7 +10533,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
           <h3>🌐 실시간 멀티</h3>
           <span>공개 웹 전용</span>
         </div>
-        <p class="rl-room-entry-desc">누구나 <b>방 만들기</b>로 4자리 코드와 입장 비밀번호를 만들 수 있어요. 친구들은 각자 폰에서 <b>방 코드 · 비밀번호 · 닉네임</b>으로 입장해요. 위에서 고른 제한시간·난이도·힌트가 그대로 적용돼요. <b>누구나 4자리 코드+비밀번호로 친구와 함께!</b></p>
+        <p class="rl-room-entry-desc">누구나 <b>방 만들기</b>로 4자리 코드와 입장 비밀번호를 만들 수 있어요. 친구들은 각자 폰에서 <b>방 코드 · 비밀번호 · 닉네임</b>으로 입장해요. 위에서 고른 제한시간·난이도·힌트가 그대로 적용돼요. <b>1게임 = 5라운드 · 한 장에 이어 덧그리기!</b></p>
         <div class="rl-btn-row">
           <button type="button" class="rl-btn primary" id="rlRoomOpenBtn">🌐 방 만들기</button>
           <button type="button" class="rl-btn secondary" id="rlRoomJoinBtn">🎨 방 참여</button>
@@ -10405,32 +10555,34 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
     <!-- ═════════════ 화면 2 : 비밀 가리기 (패스&플레이 넘겨주기) ═════════════ -->
     <div id="rlPass" class="rl-view" hidden>
       <section class="rl-card rl-pass-card">
+        <span class="rl-round-pill" id="rlPassPill">라운드 1 / 5</span>
         <div class="rl-pass-ico" aria-hidden="true">🙈</div>
-        <h3 class="rl-pass-title" id="rlPassTitle">친구1 차례예요!</h3>
-        <p class="rl-pass-sub" id="rlPassSub">다른 친구는 잠깐 눈 감기 👀</p>
-        <p class="rl-pass-info" id="rlPassInfo">1단계 · 그림 그리기</p>
+        <h3 class="rl-pass-title" id="rlPassTitle">친구1 님 차례</h3>
+        <p class="rl-pass-sub" id="rlPassSub">이번 라운드 맞히는 사람: 친구2 · 다른 친구는 잠깐 눈 감아 주세요 🙈</p>
+        <p class="rl-pass-info" id="rlPassInfo">라운드 1 / 5 · 그리기 1 / 4</p>
         <button type="button" class="rl-btn primary big" id="rlPassBtn">준비됐어요! 보기</button>
       </section>
     </div>
 
-    <!-- ═════════════ 화면 3 : 그림 그리기 ═════════════ -->
+    <!-- ═════════════ 화면 3 : 그림 그리기 (이어 덧그리기) ═════════════ -->
     <div id="rlDraw" class="rl-view" hidden>
       <section class="rl-card rl-draw-card">
         <div class="rl-draw-head">
-          <div>
-            <p class="rl-step-who" id="rlDrawWho">🎨 친구1 · 그림 그리기</p>
-            <p class="rl-step-stage" id="rlDrawStage">1단계</p>
+          <div class="rl-draw-headtext">
+            <span class="rl-round-pill" id="rlDrawRound">라운드 1 / 5</span>
+            <p class="rl-step-who" id="rlDrawWho">🎨 친구1 · 첫 번째 그리기</p>
+            <p class="rl-step-stage" id="rlDrawStage">그리기 1 / 4 · 맞히는 사람: 친구2</p>
           </div>
           <div class="rl-timer" id="rlDrawTimer" aria-live="off">⏱ 15</div>
         </div>
         <div class="rl-prompt">
-          <span class="rl-prompt-label">이 단어를 그려 보세요!</span>
+          <span class="rl-prompt-label">이 단어를 그림으로 이어 그려 보세요!</span>
           <strong class="rl-prompt-word" id="rlDrawWord">apple</strong>
-          <span class="rl-prompt-ko" id="rlDrawKo">사과</span>
+          <span class="rl-prompt-ko" id="rlDrawKo">뜻 · 사과</span>
         </div>
 
         <div class="rl-sketch-wrap">
-          <canvas id="rlCanvas" class="rl-canvas" aria-label="그림 그리는 스케치북"></canvas>
+          <canvas id="rlCanvas" class="rl-canvas" aria-label="그림 그리는 스케치북 (앞사람 그림 위에 이어 그리기)"></canvas>
         </div>
 
         <div class="rl-tools">
@@ -10451,24 +10603,25 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
         <div class="rl-tool-row">
           <button type="button" class="rl-tool-btn" id="rlEraserBtn" aria-pressed="false">🧽 지우개</button>
           <button type="button" class="rl-tool-btn" id="rlUndoBtn">↩️ 되돌리기</button>
-          <button type="button" class="rl-tool-btn" id="rlClearBtn">🗑️ 전체 지우기</button>
+          <button type="button" class="rl-tool-btn" id="rlClearBtn">🗑️ 이번 차례 지우기</button>
         </div>
         <button type="button" class="rl-btn primary big" id="rlDrawDone">다 그렸어요!</button>
-        <p class="rl-field-note center" id="rlDrawNote">시간이 다 되면 자동으로 넘어가요. 글자는 쓰지 말고 그림으로만!</p>
+        <p class="rl-field-note center" id="rlDrawNote">앞사람 그림 위에 그대로 이어서 그려요! 되돌리기·지우기는 <b>이번 차례에 그린 선만</b> 바뀌어요. 글자는 쓰지 말고 그림으로만!</p>
       </section>
     </div>
 
-    <!-- ═════════════ 화면 4 : 그림 보고 추측하기 ═════════════ -->
+    <!-- ═════════════ 화면 4 : 완성된 그림 보고 맞히기 (정답자 1명) ═════════════ -->
     <div id="rlGuess" class="rl-view" hidden>
       <section class="rl-card rl-guess-card">
         <div class="rl-draw-head">
-          <div>
+          <div class="rl-draw-headtext">
+            <span class="rl-round-pill" id="rlGuessRound">라운드 1 / 5</span>
             <p class="rl-step-who" id="rlGuessWho">🔍 친구2 · 그림 보고 맞히기</p>
-            <p class="rl-step-stage" id="rlGuessStage">2단계</p>
+            <p class="rl-step-stage" id="rlGuessStage">최종 그림 1장 · 정답 맞히기</p>
           </div>
         </div>
         <div class="rl-guess-frame">
-          <img id="rlGuessImg" class="rl-guess-img" alt="앞친구가 그린 그림" />
+          <img id="rlGuessImg" class="rl-guess-img" alt="친구들이 이어 그린 완성된 그림" />
         </div>
         <p class="rl-guess-hint" id="rlGuessHint">힌트 · 5글자 · 첫 글자 "a"</p>
         <div class="rl-guess-row">
@@ -10479,29 +10632,72 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
       </section>
     </div>
 
-    <!-- ═════════════ 화면 5 : 공개 타임! ═════════════ -->
+    <!-- ═════════════ 화면 5a : 라운드 결과 ═════════════ -->
+    <div id="rlRoundResult" class="rl-view" hidden>
+      <section class="rl-card rl-roundres-head">
+        <div class="rl-roundres-top">
+          <span class="rl-round-pill" id="rlRRPill">라운드 1 / 5 결과</span>
+          <span class="rl-roundres-who" id="rlRRWho">정답자 · 친구2</span>
+        </div>
+        <h3 class="rl-reveal-banner" id="rlRRBanner">🎉 정답!</h3>
+        <p class="rl-reveal-sub" id="rlRRSub">apple → apple</p>
+      </section>
+
+      <section class="rl-card">
+        <div class="rl-guess-frame">
+          <img id="rlRRImg" class="rl-guess-img" alt="완성된 그림" />
+        </div>
+        <div class="rl-roundres-answer">
+          <div>
+            <span class="rl-label">정답 영단어</span>
+            <strong id="rlRRWord">apple</strong>
+            <em id="rlRRKo">사과</em>
+          </div>
+          <div>
+            <span class="rl-label" id="rlRRGuessLabel">정답자 입력</span>
+            <strong id="rlRRGuess">apple</strong>
+            <span class="rl-badge ok" id="rlRRBadge">✅ 정답</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="rl-card" id="rlRRStepsWrap">
+        <div class="rl-sec-head">
+          <h3>단계별 이어 그리기 변화</h3>
+          <span id="rlRRStepCount">4단계</span>
+        </div>
+        <ol class="rl-rr-steps" id="rlRRSteps"></ol>
+      </section>
+
+      <div class="rl-btn-row" id="rlRRBtnRow">
+        <button type="button" class="rl-btn primary big" id="rlRRNextBtn">▶ 다음 라운드 (2 / 5)</button>
+        <button type="button" class="rl-btn primary big" id="rlRRFinalBtn" hidden>🏁 최종 결과 보기</button>
+      </div>
+      <p class="rl-field-note center" id="rlRRNote" hidden>방장이 다음 라운드를 시작하기를 기다리는 중…</p>
+    </div>
+
+    <!-- ═════════════ 화면 5b : 최종 결과 (5라운드 완주) ═════════════ -->
     <div id="rlReveal" class="rl-view" hidden>
       <section class="rl-card rl-reveal-head">
-        <p class="rl-reveal-kicker">✨ 공개 타임!</p>
-        <h3 class="rl-reveal-banner" id="rlRevealBanner">🎉 대성공! 완벽하게 이어졌어요!</h3>
-        <p class="rl-reveal-sub" id="rlRevealSub">apple → apple</p>
-        <div class="rl-seg rl-reveal-seg" role="group" aria-label="결과 보기 방식">
-          <button type="button" class="rl-seg-btn" id="rlRevealSeqBtn" aria-pressed="true"><span aria-hidden="true">🖼️</span> 한 장씩 크게 공개<small>단계별로 넘겨 보기</small></button>
-          <button type="button" class="rl-seg-btn" id="rlRevealAllBtn" aria-pressed="false"><span aria-hidden="true">🧵</span> 전체 릴레이 한눈에 보기<small>처음 → 마지막</small></button>
-        </div>
+        <p class="rl-reveal-kicker" id="rlRevealKicker">🏁 최종 결과 · 5라운드 완주!</p>
+        <h3 class="rl-reveal-banner" id="rlRevealBanner">정답 3 / 5</h3>
+        <p class="rl-reveal-sub" id="rlRevealSub">5라운드 완주! 대단해요!</p>
       </section>
 
-      <section class="rl-card rl-reveal-seq" id="rlRevealSeq">
-        <div class="rl-seq-card" id="rlSeqCard"></div>
-        <div class="rl-seq-nav">
-          <button type="button" class="rl-btn secondary" id="rlSeqPrev">← 이전 장</button>
-          <span class="rl-seq-pos" id="rlSeqPos">1 / 2</span>
-          <button type="button" class="rl-btn primary" id="rlSeqNext">다음 장 →</button>
+      <section class="rl-card">
+        <div class="rl-sec-head">
+          <h3>플레이어별 요약</h3>
+          <span>정답 · 그리기</span>
         </div>
+        <ul class="rl-final-players" id="rlFinalPlayers"></ul>
       </section>
 
-      <section class="rl-card rl-reveal-all" id="rlRevealAll" hidden>
-        <ol class="rl-chain" id="rlChain"></ol>
+      <section class="rl-card">
+        <div class="rl-sec-head">
+          <h3>라운드별 그림과 정답</h3>
+          <span id="rlFinalRoundCount">1 ~ 5라운드</span>
+        </div>
+        <ol class="rl-final-rounds" id="rlFinalRounds"></ol>
       </section>
 
       <div class="rl-btn-row">
@@ -10526,7 +10722,8 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
             <button type="button" class="rl-mini-btn" id="rlLobbyShareBtn">📤 공유</button>
           </div>
         </div>
-        <p class="rl-lobby-cfg" id="rlLobbyCfg">아주 쉬움 · 15초 · 한글 뜻 ON · 힌트 ON</p>
+        <p class="rl-lobby-cfg" id="rlLobbyCfg">아주 쉬움 · 15초 · 한글 뜻 ON · 힌트 ON · 5라운드</p>
+        <p class="rl-lobby-tip">1게임 = 5라운드 · 매 라운드 정답자 1명을 뽑고, 나머지 친구들이 <b>한 장에 이어 덧그리기</b>!</p>
         <div class="rl-sec-head rl-lobby-head">
           <h3>함께하는 친구 <span id="rlLobbyCount">0</span>명</h3>
           <span>최대 8명</span>
@@ -10543,15 +10740,16 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
     <!-- ═════════════ 화면 7 : 실시간 멀티 진행 중 (내 차례 아닐 때) ═════════════ -->
     <div id="rlNetWait" class="rl-view" hidden>
       <section class="rl-card rl-netwait-card">
+        <span class="rl-round-pill" id="rlNetWaitPill">라운드 1 / 5</span>
         <div class="rl-netwait-ico" id="rlNetWaitIco" aria-hidden="true">⏳</div>
-        <h3 class="rl-netwait-title" id="rlNetWaitTitle">친구1이 그림을 그리는 중이에요…</h3>
+        <h3 class="rl-netwait-title" id="rlNetWaitTitle">친구1이 그림을 이어 그리는 중이에요…</h3>
         <p class="rl-netwait-sub" id="rlNetWaitSub">내 차례가 되면 이 화면이 자동으로 바뀌어요!</p>
         <p class="rl-netwait-next" id="rlNetWaitNext"></p>
       </section>
       <section class="rl-card rl-spec" id="rlSpec" hidden>
         <div class="rl-spec-head">
           <span class="rl-spec-title" id="rlSpecTitle">👀 진행 현황</span>
-          <span class="rl-spec-code" id="rlSpecStage">1 / 4</span>
+          <span class="rl-spec-code" id="rlSpecStage">1 / 5</span>
         </div>
         <div class="rl-spec-now" id="rlSpecNow"></div>
       </section>
@@ -10561,7 +10759,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
     <div class="rpg-sheet" id="rlRoomSheet" hidden>
       <div class="rpg-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="rlRoomTitle">
         <h3 id="rlRoomTitle">🌐 실시간 방 만들기</h3>
-        <p class="rpg-sheet-desc">방을 만들면 4자리 방 코드가 만들어져요. 친구에게는 <b>방 코드 · 입장 비밀번호</b>를 알려 주세요. 누구나 4자리 코드+비밀번호로 친구와 함께!</p>
+        <p class="rpg-sheet-desc">방을 만들면 4자리 방 코드가 만들어져요. 친구에게는 <b>방 코드 · 입장 비밀번호</b>를 알려 주세요. 누구나 4자리 코드+비밀번호로 친구와 함께! <b>1게임 = 5라운드</b></p>
         <div class="rl-field">
           <label class="rl-label" for="rlRoomPassInput">입장 비밀번호 (숫자 4자리)</label>
           <div class="rl-pass-row">
@@ -10580,7 +10778,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
           <label class="rl-label" for="rlRoomHostName">방장 닉네임 (최대 10자)</label>
           <input id="rlRoomHostName" class="rl-text-input" type="text" maxlength="10" autocomplete="off" placeholder="예: 민수" aria-label="방장 닉네임" />
         </div>
-        <p class="rl-lobby-cfg" id="rlRoomCfgText">아주 쉬움 · 15초 · 한글 뜻 ON · 힌트 ON</p>
+        <p class="rl-lobby-cfg" id="rlRoomCfgText">아주 쉬움 · 15초 · 한글 뜻 ON · 힌트 ON · 5라운드</p>
         <p class="rl-room-err" id="rlRoomErr" role="alert" hidden></p>
         <div class="rl-btn-row">
           <button type="button" class="rl-btn primary" id="rlRoomCreateBtn">🌐 방 만들기</button>
@@ -23658,10 +23856,13 @@ window.__seorimGameState = function () {
   mblInit();
 
   /* ═══════════════════════════════════════════════════════════════════════════
-     🎨 v19 : 서림 영단어 그림 릴레이
+     🎨 v22 : 서림 영단어 그림 릴레이 — 5라운드 · 한 장에 이어 덧그리기
      · 한 대로 돌리기(패스&플레이 · 오프라인·미니앱·교실 태블릿) + 🌐 실시간 멀티(공개 웹)
+     · 1게임 = 5라운드. 라운드마다 정답자(맞히는 사람) 1명을 랜덤 선정하고,
+       나머지 친구들이 한 장의 캔버스에 이전 그림을 그대로 둔 채 이어서 덧그린다.
+     · 제시어는 그리는 사람 화면에만 보이고, 정답자 화면에는 절대 보이지 않는다.
      · 그림은 HTML <canvas> 로 직접 그린다 — 추가 이미지 0장
-     · 로컬 기록: relay_save (최근 10판) — 다른 저장 키는 건드리지 않는다
+     · 로컬 기록: relay_save (최근 10판 · v19~v21 옛 기록과 함께 안전하게 표시)
      · 실시간 방: Firebase RTDB relayRooms/{4자리 코드} (rooms/ · rankings/ 와 완전히 분리)
      ═══════════════════════════════════════════════════════════════════════════ */
 
@@ -23670,9 +23871,10 @@ window.__seorimGameState = function () {
   const RLY_WEB_URL = "https://seorim-academy.github.io/word-quiz/";
   const RLY_HASH_SALT = "seorim-relay:";
   const RLY_SESSION_KEY = "relay_room_session";
-  const RLY_NET_POLL_MS = 3000;
+  const RLY_NET_POLL_MS = 4000;
   const RLY_IMG_MAX = 45000;
   const RLY_CREAM = "#fffdf7";
+  const RLY_ROUNDS = 5;
   const RLY_COLORS = [
     { c: "#1f2937", name: "검정" },
     { c: "#e11d48", name: "빨강" },
@@ -23734,7 +23936,7 @@ window.__seorimGameState = function () {
     return m;
   })();
 
-  const RL_VIEW_IDS = { home: "rlHome", pass: "rlPass", draw: "rlDraw", guess: "rlGuess", reveal: "rlReveal", lobby: "rlRoomWait", netwait: "rlNetWait" };
+  const RL_VIEW_IDS = { home: "rlHome", pass: "rlPass", draw: "rlDraw", guess: "rlGuess", roundres: "rlRoundResult", reveal: "rlReveal", lobby: "rlRoomWait", netwait: "rlNetWait" };
 
   var rl = {
     inited: false,
@@ -23748,15 +23950,14 @@ window.__seorimGameState = function () {
     timerDeadline: 0,
     timerRemain: 0,
     resizeTimer: null,
-    revealGame: null,
-    revealMode: "seq",
-    seqIdx: 0,
+    roundRes: null,
+    finalModel: null,
     lastRecorded: null,
     netKey: null,
-    draw: { canvas: null, ctx: null, dpr: 1, w: 0, h: 0, strokes: [], curStroke: null, drawing: false, color: 0, size: 1, eraser: false }
+    draw: { canvas: null, ctx: null, dpr: 1, w: 0, h: 0, strokes: [], curStroke: null, drawing: false, color: 0, size: 1, eraser: false, bg: null, bgUrl: "" }
   };
 
-  var rlSetup = { count: 4, names: ["", "", "", "", "", "", "", ""], time: RLY_TIME_DEF, level: "very_easy", showKo: true, hint: true };
+  var rlSetup = { count: 5, names: ["", "", "", "", "", "", "", ""], time: RLY_TIME_DEF, level: "very_easy", showKo: true, hint: true };
   var rlGame = null;
   var rlRoomCfg = { passcode: "", hostRole: "player", hostName: "" };
   var rlNet = {
@@ -23774,13 +23975,41 @@ window.__seorimGameState = function () {
   function rlWordPool(level) {
     return level === "easy" ? RLY_WORDS : RLY_WORDS.filter((w) => w[2] === "n");
   }
+  function rlShuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
   function rlPickSeed(level, avoid) {
     const pool = rlWordPool(level);
-    for (let i = 0; i < 24; i += 1) {
+    const av = (Array.isArray(avoid) ? avoid : [avoid]).map(rlNorm).filter(Boolean);
+    for (let i = 0; i < 60; i += 1) {
       const w = pool[Math.floor(Math.random() * pool.length)];
-      if (rlNorm(w[0]) !== rlNorm(avoid)) return w[0];
+      if (av.indexOf(rlNorm(w[0])) < 0) return w[0];
     }
     return pool[0][0];
+  }
+  /* v22: 라운드별 정답자 5명 뽑기 —
+     인원 5명 이상: 5라운드 동안 서로 겹치지 않게 랜덤 배정
+     인원 2~4명: 한 바퀴 다 돈 뒤 다시 랜덤, 직전 라운드 정답자와 연속되지 않게 회피 */
+  function rlPickGuessers(n) {
+    n = Math.max(2, Math.min(8, Number(n) || 2));
+    if (n >= RLY_ROUNDS) return rlShuffle(Array.from({ length: n }, (_, i) => i)).slice(0, RLY_ROUNDS);
+    const out = [];
+    let prevLast = -1;
+    while (out.length < RLY_ROUNDS) {
+      const perm = rlShuffle(Array.from({ length: n }, (_, i) => i));
+      if (perm[0] === prevLast) {
+        const j = 1 + Math.floor(Math.random() * (n - 1));
+        const t = perm[0]; perm[0] = perm[j]; perm[j] = t;
+      }
+      out.push.apply(out, perm);
+      prevLast = perm[perm.length - 1];
+    }
+    return out.slice(0, RLY_ROUNDS);
   }
   function rlNameOf(i) {
     const s = String(rlSetup.names[i] || "").trim().slice(0, 10);
@@ -23897,12 +24126,14 @@ window.__seorimGameState = function () {
     wrap.hidden = rec.length === 0;
     list.innerHTML = "";
     rec.forEach((r) => {
+      const isNew = r && (r.v === 22 || Array.isArray(r.rounds));
       const li = document.createElement("li");
       li.className = "rl-recent-row";
-      if (r.thumb) {
+      const thumbSrc = r.thumb || (isNew && r.rounds[0] && r.rounds[0].thumb) || "";
+      if (thumbSrc) {
         const img = document.createElement("img");
         img.className = "rl-recent-thumb";
-        img.src = r.thumb;
+        img.src = thumbSrc;
         img.alt = "";
         li.appendChild(img);
       } else {
@@ -23915,16 +24146,25 @@ window.__seorimGameState = function () {
       main.className = "rl-recent-main";
       const a = document.createElement("span");
       a.className = "rl-recent-chain";
-      a.textContent = `${r.seed || "?"} → ${r.final || "?"}`;
       const b = document.createElement("span");
       b.className = "rl-recent-meta";
-      b.textContent = `${(r.players || []).join(", ")} · ${r.date || ""} · ${r.total || 0}단계`;
+      const badge = document.createElement("span");
+      if (isNew) {
+        const cor = Number(r.correct) || 0;
+        const tot = Number(r.totalRounds) || Number(r.total) || (r.rounds ? r.rounds.length : RLY_ROUNDS);
+        a.textContent = `정답 ${cor} / ${tot} · ${r.seed || "?"} …`;
+        b.textContent = `${(r.players || []).join(", ")} · ${r.date || ""} · ${tot}라운드`;
+        badge.className = "rl-recent-badge " + (cor * 2 >= tot ? "ok" : "no");
+        badge.textContent = `🎯 ${cor}/${tot}`;
+      } else {
+        a.textContent = `${r.seed || "?"} → ${r.final || "?"}`;
+        b.textContent = `${(r.players || []).join(", ")} · ${r.date || ""} · ${r.total || 0}단계`;
+        badge.className = "rl-recent-badge " + (r.success ? "ok" : "no");
+        badge.textContent = r.success ? "🎉 대성공" : "😂 변신";
+      }
       main.appendChild(a);
       main.appendChild(b);
       li.appendChild(main);
-      const badge = document.createElement("span");
-      badge.className = "rl-recent-badge " + (r.success ? "ok" : "no");
-      badge.textContent = r.success ? "🎉 대성공" : "😂 변신";
       li.appendChild(badge);
       list.appendChild(li);
     });
@@ -23951,7 +24191,7 @@ window.__seorimGameState = function () {
     rlRenderHome();
   }
 
-  /* ───────────────────────── 캔버스 (그림 그리기) ───────────────────────── */
+  /* ───────────────────────── 캔버스 (그림 그리기 · 이어 덧그리기) ───────────────────────── */
 
   function rlSetupCanvas() {
     const canvas = $("rlCanvas");
@@ -24008,6 +24248,17 @@ window.__seorimGameState = function () {
     rl.draw.curStroke = null;
   }
 
+  /* v22: 앞사람 그림(배경 이미지)은 그대로 두고, 이번 차례에 그린 선(strokes)만 위에 얹는다 */
+  function rlSetCanvasBg(url) {
+    rl.draw.bg = null;
+    rl.draw.bgUrl = url || "";
+    if (!url || !/^data:image\//.test(url)) { rlRedrawCanvas(); return; }
+    const im = new Image();
+    im.onload = () => { if (rl.draw.bgUrl === url) { rl.draw.bg = im; rlRedrawCanvas(); } };
+    im.onerror = () => { if (rl.draw.bgUrl === url) { rl.draw.bg = null; rlRedrawCanvas(); } };
+    im.src = url;
+  }
+
   function rlApplyCtxStyle(st) {
     const ctx = rl.draw.ctx;
     ctx.setTransform(rl.draw.dpr, 0, 0, rl.draw.dpr, 0, 0);
@@ -24043,15 +24294,19 @@ window.__seorimGameState = function () {
     ctx.setTransform(rl.draw.dpr, 0, 0, rl.draw.dpr, 0, 0);
     ctx.fillStyle = RLY_CREAM;
     ctx.fillRect(0, 0, rl.draw.w, rl.draw.h);
-    /* 아주 옅은 스케치북 줄 */
-    ctx.strokeStyle = "rgba(180, 160, 110, 0.10)";
-    ctx.lineWidth = 1;
-    for (let i = 1; i < 6; i += 1) {
-      const y = (rl.draw.h / 6) * i;
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(rl.draw.w, y);
-      ctx.stroke();
+    if (rl.draw.bg) {
+      try { ctx.drawImage(rl.draw.bg, 0, 0, rl.draw.w, rl.draw.h); } catch (_) { /* noop */ }
+    } else {
+      /* 아주 옅은 스케치북 줄 */
+      ctx.strokeStyle = "rgba(180, 160, 110, 0.10)";
+      ctx.lineWidth = 1;
+      for (let i = 1; i < 6; i += 1) {
+        const y = (rl.draw.h / 6) * i;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(rl.draw.w, y);
+        ctx.stroke();
+      }
     }
     rl.draw.strokes.forEach((st) => {
       rlApplyCtxStyle(st);
@@ -24094,7 +24349,10 @@ window.__seorimGameState = function () {
   function rlRefreshUndo() {
     const b = $("rlUndoBtn");
     if (b) b.disabled = rl.draw.strokes.length === 0;
+    const c = $("rlClearBtn");
+    if (c) c.disabled = rl.draw.strokes.length === 0;
   }
+  /* v22: 되돌리기·지우기는 이번 차례에 그린 선만 — 앞사람 그림(배경)은 건드리지 않는다 */
   function rlUndo() {
     if (!rl.draw.strokes.length) return;
     rl.draw.strokes.pop();
@@ -24189,92 +24447,107 @@ window.__seorimGameState = function () {
     }
   }
 
-  /* ───────────────────────── 단계 도우미 ───────────────────────── */
+  /* ───────────────────────── 📱 한 대로 돌리기 (5라운드) ───────────────────────── */
 
-  function rlTypeAt(k) { return k % 2 === 0 ? "draw" : "guess"; }
-  function rlActorAt(g, k) { return g.players[k % g.players.length]; }
-  function rlPromptForDraw(g, k) {
-    if (k <= 0) return g.seed;
-    for (let i = k - 1; i >= 0; i -= 1) {
-      const s = g.steps && g.steps[i];
-      if (s && s.type === "guess" && rlNorm(s.word)) return rlNorm(s.word);
-    }
-    return g.seed;
-  }
-  function rlFinalGuess(g) {
-    const st = g.steps || [];
-    for (let i = (g.total || st.length) - 1; i >= 0; i -= 1) {
-      const s = st[i];
-      if (s && s.type === "guess" && rlNorm(s.word)) return rlNorm(s.word);
-    }
-    return "";
-  }
-
-  /* ───────────────────────── 📱 한 대로 돌리기 ───────────────────────── */
-
-  function rlStartPassGame(seed) {
-    const prevSeed = rlGame ? rlGame.seed : null;
+  function rlStartPassGame() {
     const n = rlSetup.count;
     const players = [];
     for (let i = 0; i < n; i += 1) players.push(rlNameOf(i));
-    const total = n % 2 === 0 ? n : n + 1;
     rlGame = {
       mode: "pass",
       id: "p_" + Date.now().toString(36),
       at: Date.now(),
       players,
       config: { time: rlSetup.time, level: rlSetup.level, showKo: rlSetup.showKo, hint: rlSetup.hint },
-      seed: seed || rlPickSeed(rlSetup.level, prevSeed),
-      steps: [],
-      total,
-      index: 0,
-      phase: "privacy"
+      totalRounds: RLY_ROUNDS,
+      guessers: rlPickGuessers(n),
+      rounds: [],
+      roundIndex: 0,
+      turn: 0,
+      phase: "privacy-draw"
     };
     rlSaveSetup();
-    rlPassBeginStep();
+    rl.lastRecorded = null;
+    rlPassBeginRound(0);
   }
 
-  function rlPassBeginStep() {
+  function rlCurrentRound(g) { return g && g.rounds && g.rounds[g.roundIndex] ? g.rounds[g.roundIndex] : null; }
+
+  function rlPassBeginRound(r) {
     const g = rlGame;
     if (!g) return;
-    if (g.index >= g.total) { rlPassReveal(); return; }
-    g.phase = "privacy";
+    if (r >= g.totalRounds) { rlOpenFinalPass(); return; }
+    const used = g.rounds.filter(Boolean).map((x) => x.seed);
+    const gi = g.guessers[r];
+    const drawerIdxs = [];
+    for (let i = 0; i < g.players.length; i += 1) if (i !== gi) drawerIdxs.push(i);
+    const round = {
+      seed: rlPickSeed(g.config.level, used),
+      guesserIdx: gi,
+      drawers: rlShuffle(drawerIdxs),
+      draws: [],
+      guess: "",
+      ok: null
+    };
+    g.rounds[r] = round;
+    g.roundIndex = r;
+    g.turn = 0;
+    g.phase = "privacy-draw";
+    rlPassShowPrivacy();
+  }
+
+  function rlPassShowPrivacy() {
+    const g = rlGame;
+    if (!g) return;
+    const round = rlCurrentRound(g);
+    if (!round) return;
     rlShowView("pass");
-    const k = g.index;
-    $("rlPassTitle").textContent = `${rlActorAt(g, k)} 차례예요!`;
-    $("rlPassSub").textContent = "다른 친구는 잠깐 눈 감기 👀";
-    $("rlPassInfo").textContent = `${k + 1} / ${g.total} · ` + (rlTypeAt(k) === "draw" ? "그림 그리기" : "그림 보고 추측하기");
+    const r = g.roundIndex;
+    const guesserName = g.players[round.guesserIdx];
+    $("rlPassPill").textContent = `라운드 ${r + 1} / ${g.totalRounds}`;
+    if (g.phase === "privacy-guess") {
+      $("rlPassTitle").textContent = `${guesserName} 님 차례 · 정답 맞히기!`;
+      $("rlPassSub").textContent = "그림을 보고 영단어를 맞혀 보세요. 제시어는 화면에 안 보여요!";
+      $("rlPassInfo").textContent = `라운드 ${r + 1} / ${g.totalRounds} · 최종 그림 1장으로 맞히기`;
+      $("rlPassBtn").textContent = "준비됐어요! 그림 보기";
+      return;
+    }
+    const t = g.turn;
+    const who = g.players[round.drawers[t]];
+    $("rlPassTitle").textContent = `${who} 님 차례`;
+    $("rlPassSub").textContent = `이번 라운드 맞히는 사람: ${guesserName} · 다른 친구는 잠깐 눈 감아 주세요 🙈`;
+    $("rlPassInfo").textContent = `라운드 ${r + 1} / ${g.totalRounds} · 그리기 ${t + 1} / ${round.drawers.length}`;
     $("rlPassBtn").textContent = "준비됐어요! 보기";
   }
 
   function rlPassReady() {
     const g = rlGame;
-    if (!g || g.phase !== "privacy") return;
-    const k = g.index;
-    const type = rlTypeAt(k);
-    if (type === "draw") {
-      rlOpenDraw({
-        mode: "pass", type: "draw", stage: k, total: g.total,
-        actor: rlActorAt(g, k), prompt: rlPromptForDraw(g, k), config: g.config
-      });
-    } else {
-      const prev = g.steps[k - 1] || null;
-      rlOpenGuess({
-        mode: "pass", type: "guess", stage: k, total: g.total,
-        actor: rlActorAt(g, k), img: prev ? prev.img : "", answer: prev ? prev.word : "", config: g.config
-      });
-    }
-  }
-
-  function rlPassReveal() {
-    const g = rlGame;
     if (!g) return;
-    g.phase = "reveal";
-    rlRecordResult(g);
-    rlOpenReveal(g);
+    const round = rlCurrentRound(g);
+    if (!round) return;
+    if (g.phase === "privacy-guess") {
+      const last = round.draws[round.draws.length - 1] || null;
+      g.phase = "guess";
+      rlOpenGuess({
+        mode: "pass", type: "guess", roundIndex: g.roundIndex, totalRounds: g.totalRounds,
+        actor: g.players[round.guesserIdx], img: last ? last.img : "", answer: round.seed, config: g.config
+      });
+      return;
+    }
+    if (g.phase !== "privacy-draw") return;
+    const t = g.turn;
+    const whoIdx = round.drawers[t];
+    const prev = t > 0 ? round.draws[t - 1] : null;
+    g.phase = "draw";
+    rlOpenDraw({
+      mode: "pass", type: "draw", roundIndex: g.roundIndex, totalRounds: g.totalRounds,
+      turn: t, turnTotal: round.drawers.length, actor: g.players[whoIdx],
+      guesserName: g.players[round.guesserIdx], prompt: round.seed,
+      bg: prev ? prev.img : "", config: g.config
+    });
   }
 
-  /* ───────────────────────── 그리기 · 추측 (공통) ───────────────────────── */
+  /* ───────────────────────── 그리기 · 맞히기 (공통) ───────────────────────── */
 
   function rlOpenDraw(ctx) {
     rl.cur = ctx;
@@ -24283,26 +24556,29 @@ window.__seorimGameState = function () {
     rl.draw.drawing = false;
     rl.draw.eraser = false;
     $("rlEraserBtn").setAttribute("aria-pressed", "false");
-    if (rlGame && ctx.mode === "pass") rlGame.phase = "draw";
     rlShowView("draw");
-    $("rlDrawWho").textContent = `🎨 ${ctx.actor} · 그림 그리기`;
-    $("rlDrawStage").textContent = `${ctx.stage + 1} / ${ctx.total} 단계` + (ctx.mode === "net" ? " · 내 차례!" : "");
+    const turnNo = Number(ctx.turn) || 0;
+    const turnTotal = Number(ctx.turnTotal) || 1;
+    $("rlDrawRound").textContent = `라운드 ${ctx.roundIndex + 1} / ${ctx.totalRounds}`;
+    $("rlDrawWho").textContent = `🎨 ${ctx.actor} · ` + (turnNo === 0 ? "첫 번째 그리기" : "그림 이어 그리기");
+    $("rlDrawStage").textContent = `그리기 ${turnNo + 1} / ${turnTotal}` + (ctx.guesserName ? ` · 맞히는 사람: ${ctx.guesserName}` : "") + (ctx.mode === "net" ? " · 내 차례!" : "");
     $("rlDrawWord").textContent = ctx.prompt;
     const ko = rlKoOf(ctx.prompt);
     const showKo = ctx.config && ctx.config.showKo !== false;
     $("rlDrawKo").textContent = ko ? "뜻 · " + ko : "";
     $("rlDrawKo").hidden = !(showKo && ko);
     rlLayoutCanvas();
+    rlSetCanvasBg(ctx.bg || "");
     rlRefreshUndo();
     rlStartTimer(ctx.config && ctx.config.time ? rlNormTime(ctx.config.time) : RLY_TIME_DEF);
   }
 
   function rlOpenGuess(ctx) {
     rl.cur = ctx;
-    if (rlGame && ctx.mode === "pass") rlGame.phase = "guess";
     rlShowView("guess");
+    $("rlGuessRound").textContent = `라운드 ${ctx.roundIndex + 1} / ${ctx.totalRounds}`;
     $("rlGuessWho").textContent = `🔍 ${ctx.actor} · 그림 보고 맞히기`;
-    $("rlGuessStage").textContent = `${ctx.stage + 1} / ${ctx.total} 단계` + (ctx.mode === "net" ? " · 내 차례!" : "");
+    $("rlGuessStage").textContent = `최종 그림 1장 · 정답 맞히기` + (ctx.mode === "net" ? " · 내 차례!" : "");
     const img = $("rlGuessImg");
     img.src = ctx.img || "";
     img.hidden = !ctx.img;
@@ -24329,12 +24605,14 @@ window.__seorimGameState = function () {
     try { img = rlExportCanvas(); } catch (_) { img = ""; }
     if (ctx.mode === "pass") {
       const g = rlGame;
-      if (!g || g.phase !== "draw") { rl.submitting = false; return; }
-      g.steps.push({ type: "draw", author: ctx.actor, word: rlNorm(ctx.prompt), img, at: Date.now() });
-      g.index += 1;
+      const round = rlCurrentRound(g);
+      if (!g || g.phase !== "draw" || !round) { rl.submitting = false; return; }
+      round.draws.push({ author: ctx.actor, authorIdx: round.drawers[g.turn], img, at: Date.now() });
+      g.turn += 1;
+      g.phase = g.turn < round.drawers.length ? "privacy-draw" : "privacy-guess";
       rl.cur = null;
       rl.submitting = false;
-      rlPassBeginStep();
+      rlPassShowPrivacy();
       return;
     }
     rlNetSubmitDraw(ctx, img, auto).then(() => { rl.submitting = false; });
@@ -24353,230 +24631,262 @@ window.__seorimGameState = function () {
     rl.submitting = true;
     if (ctx.mode === "pass") {
       const g = rlGame;
-      if (!g || g.phase !== "guess") { rl.submitting = false; return; }
-      g.steps.push({ type: "guess", author: ctx.actor, word: val, at: Date.now() });
-      g.index += 1;
+      const round = rlCurrentRound(g);
+      if (!g || g.phase !== "guess" || !round) { rl.submitting = false; return; }
+      round.guess = val;
+      round.ok = rlNorm(val) === rlNorm(round.seed);
+      g.phase = "result";
       rl.cur = null;
       rl.submitting = false;
-      rlPassBeginStep();
+      rlOpenRoundResultPass(g.roundIndex);
       return;
     }
     rlNetSubmitGuess(ctx, val).then(() => { rl.submitting = false; });
   }
 
-  /* ───────────────────────── 공개 타임 (결과) ───────────────────────── */
+  /* ───────────────────────── 라운드 결과 (5라운드 각각) ───────────────────────── */
 
-  function rlRecordResult(g) {
-    if (!g || rl.lastRecorded === g.id) return;
-    rl.lastRecorded = g.id;
-    const fin = rlFinalGuess(g);
-    const success = rlNorm(fin) !== "" && rlNorm(fin) === rlNorm(g.seed);
+  function rlRoundModelPass(g, r) {
+    const round = g && g.rounds ? g.rounds[r] : null;
+    if (!round) return null;
+    const draws = round.draws || [];
+    return {
+      mode: "pass", roundIndex: r, totalRounds: g.totalRounds,
+      seed: round.seed, ko: rlKoOf(round.seed),
+      guesser: g.players[round.guesserIdx], guess: round.guess || "", ok: Boolean(round.ok),
+      finalImg: draws.length ? draws[draws.length - 1].img : "",
+      steps: draws.map((d, i) => ({ author: d.author, img: d.img, n: i + 1 }))
+    };
+  }
+
+  function rlOpenRoundResultPass(r) {
+    const g = rlGame;
+    if (!g) return;
+    rl.roundRes = { mode: "pass", roundIndex: r, model: rlRoundModelPass(g, r) };
+    rlShowView("roundres");
+    rlRenderRoundResult();
+  }
+
+  function rlNetRoundModel(g, r) {
+    const rnd = g && g.rounds ? g.rounds[r] : null;
+    if (!rnd) return null;
+    const turns = (rnd.turns || []).filter(Boolean);
+    const last = turns[turns.length - 1];
+    return {
+      mode: "net", roundIndex: r, totalRounds: g.totalRounds,
+      seed: rnd.seed, ko: rlKoOf(rnd.seed), guesser: rnd.guesser, guesserId: rnd.guesserId,
+      guess: rnd.guess || "", ok: Boolean(rnd.ok),
+      finalImg: last ? last.img : "",
+      steps: turns.map((t, i) => ({ author: t.author, img: t.img, n: i + 1 }))
+    };
+  }
+
+  function rlRenderRoundResult() {
+    const cur = rl.roundRes;
+    if (!cur) return;
+    const m = cur.mode === "pass" ? (rlGame ? rlRoundModelPass(rlGame, cur.roundIndex) : null) : cur.model;
+    if (!m) return;
+    const r = m.roundIndex;
+    const isLast = r >= m.totalRounds - 1;
+    $("rlRRPill").textContent = `라운드 ${r + 1} / ${m.totalRounds} 결과`;
+    $("rlRRWho").textContent = `정답자 · ${m.guesser}`;
+    $("rlRRBanner").textContent = m.ok ? "🎉 정답!" : "❌ 아쉬워요!";
+    $("rlRRSub").textContent = `${m.guesser} 님의 입력 [${m.guess || "(비었음)"}] → 정답은 [${m.seed}]`;
+    const img = $("rlRRImg");
+    if (m.finalImg && /^data:image\//.test(m.finalImg)) { img.src = m.finalImg; img.hidden = false; }
+    else { img.removeAttribute("src"); img.hidden = true; }
+    $("rlRRWord").textContent = m.seed || "—";
+    $("rlRRKo").textContent = m.ko ? "뜻 · " + m.ko : "";
+    $("rlRRGuess").textContent = m.guess || "(비었음)";
+    const badge = $("rlRRBadge");
+    badge.className = "rl-badge " + (m.ok ? "ok" : "no");
+    badge.textContent = m.ok ? "✅ 정답" : "❌ 오답";
+
+    /* 단계별 이어 그리기 변화 썸네일 */
+    const steps = m.steps || [];
+    const ol = $("rlRRSteps");
+    ol.innerHTML = "";
+    steps.forEach((s) => {
+      const li = document.createElement("li");
+      li.className = "rl-rr-step";
+      if (s.img && /^data:image\//.test(s.img)) {
+        const im = document.createElement("img");
+        im.src = s.img;
+        im.alt = `${s.n}번째 그림`;
+        li.appendChild(im);
+      } else {
+        const ph = document.createElement("div");
+        ph.className = "rl-rr-step-ph";
+        ph.textContent = "그림 없이 넘어감";
+        li.appendChild(ph);
+      }
+      const cap = document.createElement("span");
+      cap.textContent = `${s.n}. ${s.author}` + (s.n === 1 ? " · 시작" : " · 이어 그리기");
+      li.appendChild(cap);
+      ol.appendChild(li);
+    });
+    $("rlRRStepsWrap").hidden = steps.length === 0;
+    $("rlRRStepCount").textContent = `${steps.length}단계`;
+
+    const isNet = m.mode === "net";
+    const host = isNet ? rlNetIsHost() : true;
+    const nextBtn = $("rlRRNextBtn");
+    const finalBtn = $("rlRRFinalBtn");
+    const note = $("rlRRNote");
+    nextBtn.hidden = isLast || !host;
+    finalBtn.hidden = !isLast || !host;
+    nextBtn.textContent = `▶ 다음 라운드 (${r + 2} / ${m.totalRounds})`;
+    note.hidden = !(isNet && !host);
+    note.textContent = isLast ? "방장이 최종 결과를 여는 중…" : "방장이 다음 라운드를 시작하기를 기다리는 중…";
+  }
+
+  /* ───────────────────────── 최종 결과 (5라운드 완주) ───────────────────────── */
+
+  function rlFinalModelPass(g) {
+    const rounds = [];
+    for (let r = 0; r < g.totalRounds; r += 1) rounds.push(rlRoundModelPass(g, r));
+    const players = g.players.map((name, idx) => {
+      let guessTotal = 0;
+      let guessOk = 0;
+      let draws = 0;
+      g.guessers.forEach((gi, r) => {
+        if (gi === idx) { guessTotal += 1; if (g.rounds[r] && g.rounds[r].ok) guessOk += 1; }
+      });
+      for (let r = 0; r < g.totalRounds; r += 1) {
+        const rnd = g.rounds[r];
+        if (rnd && rnd.draws.some((d) => d.authorIdx === idx)) draws += 1;
+      }
+      return { name, guessTotal, guessOk, draws };
+    });
+    const correct = rounds.filter((x) => x && x.ok).length;
+    return { mode: "pass", id: g.id, totalRounds: g.totalRounds, rounds, players, correct };
+  }
+
+  function rlOpenFinalPass() {
+    const g = rlGame;
+    if (!g) return;
+    g.phase = "final";
+    const model = rlFinalModelPass(g);
+    rl.finalModel = model;
+    rlRecordFinal(model);
+    rlShowView("reveal");
+    rlRenderFinal(model);
+  }
+
+  function rlRecordFinal(model) {
+    if (!model || rl.lastRecorded === model.id) return;
+    rl.lastRecorded = model.id;
+    const rounds = (model.rounds || []).filter(Boolean);
     const rec = {
-      id: g.id, at: Date.now(), date: rlDateLabel(Date.now()),
-      seed: g.seed, final: fin || "?", success,
-      players: (g.players || []).slice(0, 8), total: g.total, thumb: ""
+      v: 22, id: model.id, at: Date.now(), date: rlDateLabel(Date.now()), mode: model.mode,
+      seed: rounds[0] ? rounds[0].seed : "?",
+      final: rounds.length ? (rounds[rounds.length - 1].guess || "") : "",
+      success: model.correct * 2 >= model.totalRounds,
+      players: (model.players || []).map((p) => p.name).slice(0, 8),
+      total: model.totalRounds, correct: model.correct,
+      rounds: rounds.map((r) => ({ seed: r.seed, ko: r.ko || "", guesser: r.guesser || "", guess: r.guess || "", ok: Boolean(r.ok), thumb: "" })),
+      thumb: ""
     };
     rl.save.recent.unshift(rec);
     rl.save.recent = rl.save.recent.slice(0, 10);
     rlPersist();
-    const firstDraw = (g.steps || []).find((s) => s && s.type === "draw" && s.img);
-    if (firstDraw) {
-      rlMakeThumb(firstDraw.img, (url) => {
+    rounds.forEach((rd, i) => {
+      if (!rd.finalImg || !/^data:image\//.test(rd.finalImg)) return;
+      rlMakeThumb(rd.finalImg, (url) => {
         if (!url) return;
         const cur = rl.save.recent.find((x) => x && x.id === rec.id);
-        if (cur) { cur.thumb = url; rlPersist(); }
+        if (!cur || !Array.isArray(cur.rounds) || !cur.rounds[i]) return;
+        cur.rounds[i].thumb = url;
+        if (i === 0) cur.thumb = url;
+        rlPersist();
         if (rl.view === "home") rlRenderRecent();
       });
-    }
+    });
   }
 
-  function rlRevealCards(g) {
-    const cards = [];
-    const st = g.steps || [];
-    for (let k = 0; k < g.total; k += 1) {
-      if (rlTypeAt(k) !== "draw") continue;
-      const d = st[k] || null;
-      const q = st[k + 1] || null;
-      cards.push({ idx: k, d, q, ok: q && d ? rlNorm(q.word) === rlNorm(d.word) : null });
-    }
-    return cards;
-  }
+  function rlRenderFinal(model) {
+    if (!model) return;
+    const rounds = model.rounds || [];
+    const total = model.totalRounds || RLY_ROUNDS;
+    $("rlRevealKicker").textContent = `🏁 최종 결과 · ${total}라운드 완주!`;
+    $("rlRevealBanner").textContent = `정답 ${model.correct} / ${total}`;
+    $("rlRevealSub").textContent = model.correct === total
+      ? "🎉 만점! 5라운드 완벽하게 맞혔어요!"
+      : (model.correct * 2 >= total ? "대단해요! 그림 릴레이 실력이 좋아요!" : "다음엔 더 많이 맞힐 수 있어요!");
 
-  function rlOpenReveal(g) {
-    rl.revealGame = g;
-    rl.seqIdx = 0;
-    rlShowView("reveal");
-    const finalW = rlFinalGuess(g);
-    const ok = rlNorm(finalW) !== "" && rlNorm(finalW) === rlNorm(g.seed);
-    $("rlRevealBanner").textContent = ok
-      ? "🎉 대성공! 완벽하게 이어졌어요!"
-      : `😂 아깝다! [${g.seed}] → [${finalW || "?"}]으로 변신!`;
-    $("rlRevealSub").textContent = `시작 제시어 [${g.seed}] → 최종 추측 [${finalW || "?"}]` + (ok ? " · 완벽 일치!" : "");
-    const isNet = g.mode === "net";
+    const pl = $("rlFinalPlayers");
+    pl.innerHTML = "";
+    (model.players || []).forEach((p, i) => {
+      const li = document.createElement("li");
+      li.className = "rl-final-player";
+      const num = document.createElement("span");
+      num.className = "rl-final-rank";
+      num.textContent = String(i + 1);
+      const nm = document.createElement("span");
+      nm.className = "rl-final-pname";
+      nm.textContent = p.name || ("친구" + (i + 1));
+      const stat = document.createElement("span");
+      stat.className = "rl-final-pstat";
+      const b = document.createElement("b");
+      b.textContent = `정답 ${p.guessOk} / ${p.guessTotal}`;
+      stat.appendChild(b);
+      stat.appendChild(document.createTextNode(` · 그림 ${p.draws}번`));
+      li.appendChild(num);
+      li.appendChild(nm);
+      li.appendChild(stat);
+      pl.appendChild(li);
+    });
+
+    const ol = $("rlFinalRounds");
+    ol.innerHTML = "";
+    rounds.forEach((rd, r) => {
+      if (!rd) return;
+      const li = document.createElement("li");
+      li.className = "rl-final-round " + (rd.ok ? "ok" : "no");
+      if (rd.finalImg && /^data:image\//.test(rd.finalImg)) {
+        const im = document.createElement("img");
+        im.src = rd.finalImg;
+        im.alt = `${r + 1}라운드 완성 그림`;
+        li.appendChild(im);
+      } else {
+        const ph = document.createElement("div");
+        ph.className = "rl-final-round-ph";
+        ph.textContent = "그림 없음";
+        li.appendChild(ph);
+      }
+      const body = document.createElement("div");
+      body.className = "rl-final-round-body";
+      const top = document.createElement("span");
+      top.className = "rl-final-round-top";
+      top.textContent = `라운드 ${r + 1} · 정답자 ${rd.guesser || "?"}`;
+      const word = document.createElement("span");
+      word.className = "rl-final-round-word";
+      word.textContent = rd.seed || "—";
+      if (rd.ko) {
+        const em = document.createElement("em");
+        em.textContent = rd.ko;
+        word.appendChild(em);
+      }
+      const sub = document.createElement("span");
+      sub.className = "rl-final-round-sub";
+      sub.textContent = `입력 · ${rd.guess || "(비었음)"}`;
+      body.appendChild(top);
+      body.appendChild(word);
+      body.appendChild(sub);
+      li.appendChild(body);
+      const badge = document.createElement("span");
+      badge.className = "rl-badge " + (rd.ok ? "ok" : "no");
+      badge.textContent = rd.ok ? "✅ 정답" : "❌ 오답";
+      li.appendChild(badge);
+      ol.appendChild(li);
+    });
+    $("rlFinalRoundCount").textContent = `1 ~ ${total}라운드`;
+
+    const isNet = model.mode === "net";
     const host = isNet ? rlNetIsHost() : true;
     $("rlAgainBtn").hidden = !host;
     $("rlHomeBtn").hidden = isNet;
     $("rlRevealNetNote").hidden = !(isNet && !host);
-    rlSetRevealMode("seq");
-    rlRenderReveal();
-  }
-
-  function rlSetRevealMode(m) {
-    rl.revealMode = m;
-    $("rlRevealSeqBtn").setAttribute("aria-pressed", String(m === "seq"));
-    $("rlRevealAllBtn").setAttribute("aria-pressed", String(m === "all"));
-    $("rlRevealSeq").hidden = m !== "seq";
-    $("rlRevealAll").hidden = m !== "all";
-  }
-
-  function rlRenderReveal() {
-    const g = rl.revealGame;
-    if (!g) return;
-    const cards = rlRevealCards(g);
-    if (rl.seqIdx >= cards.length) rl.seqIdx = Math.max(0, cards.length - 1);
-
-    const box = $("rlSeqCard");
-    box.innerHTML = "";
-    const c = cards[rl.seqIdx];
-    if (c) {
-      const wrap = document.createElement("div");
-      wrap.className = "rl-seq-img-wrap";
-      if (c.d && c.d.img && /^data:image\//.test(c.d.img)) {
-        const img = document.createElement("img");
-        img.className = "rl-seq-img";
-        img.alt = "그림";
-        img.src = c.d.img;
-        wrap.appendChild(img);
-      } else {
-        const ph = document.createElement("div");
-        ph.className = "rl-seq-img-empty";
-        ph.textContent = "그림 없이 넘어간 단계예요";
-        wrap.appendChild(ph);
-      }
-      box.appendChild(wrap);
-
-      const cap = document.createElement("div");
-      cap.className = "rl-seq-cap";
-      const who = document.createElement("span");
-      who.className = "rl-seq-who";
-      who.textContent = c.d ? `🎨 ${c.d.author} · 제시어` : "🎨 건너뛴 단계";
-      const wordEl = document.createElement("span");
-      wordEl.className = "rl-seq-word";
-      wordEl.textContent = c.d && c.d.word ? c.d.word : "—";
-      cap.appendChild(who);
-      cap.appendChild(wordEl);
-      box.appendChild(cap);
-      const ko = c.d && c.d.word ? rlKoOf(c.d.word) : "";
-      if (ko) {
-        const kel = document.createElement("span");
-        kel.className = "rl-seq-ko";
-        kel.textContent = "뜻 · " + ko;
-        box.appendChild(kel);
-      }
-      const gd = document.createElement("div");
-      if (c.q) {
-        gd.className = "rl-seq-guess " + (c.ok ? "ok" : "no");
-        const t = document.createElement("span");
-        t.textContent = `🔍 ${c.q.author}의 추측: `;
-        const b = document.createElement("b");
-        b.textContent = c.q.word || "(비었음)";
-        t.appendChild(b);
-        const badge = document.createElement("span");
-        badge.className = "rl-badge " + (c.ok ? "ok" : "no");
-        badge.textContent = c.ok ? "✅ 정답과 일치" : "❌ 아쉽게 달라요";
-        gd.appendChild(t);
-        gd.appendChild(badge);
-      } else {
-        gd.className = "rl-seq-guess";
-        gd.textContent = "🔍 아직 추측 단계가 없어요";
-      }
-      box.appendChild(gd);
-    } else {
-      const ph = document.createElement("div");
-      ph.className = "rl-seq-img-empty";
-      ph.textContent = "공개할 그림이 없어요";
-      box.appendChild(ph);
-    }
-    $("rlSeqPos").textContent = cards.length ? `${rl.seqIdx + 1} / ${cards.length}` : "0 / 0";
-    $("rlSeqPrev").disabled = rl.seqIdx <= 0;
-    $("rlSeqNext").disabled = rl.seqIdx >= cards.length - 1;
-
-    /* 전체 릴레이 한눈에 보기 */
-    const chain = $("rlChain");
-    chain.innerHTML = "";
-    const addLi = (opts) => {
-      const li = document.createElement("li");
-      if (opts.cls) li.className = opts.cls;
-      if (opts.ico) {
-        const ic = document.createElement("span");
-        ic.className = "rl-chain-ico";
-        ic.textContent = opts.ico;
-        li.appendChild(ic);
-      }
-      if (opts.thumb) {
-        const im = document.createElement("img");
-        im.className = "rl-chain-thumb";
-        im.alt = "";
-        im.src = opts.thumb;
-        li.appendChild(im);
-      }
-      const body = document.createElement("div");
-      body.className = "rl-chain-body";
-      const lab = document.createElement("span");
-      lab.className = "rl-chain-label";
-      lab.textContent = opts.label;
-      const wd = document.createElement("span");
-      wd.className = "rl-chain-word" + (opts.seed ? " seed" : "");
-      wd.textContent = opts.word;
-      body.appendChild(lab);
-      body.appendChild(wd);
-      if (opts.ko) {
-        const ke = document.createElement("span");
-        ke.className = "rl-chain-ko";
-        ke.textContent = "뜻 · " + opts.ko;
-        body.appendChild(ke);
-      }
-      li.appendChild(body);
-      if (opts.badge) {
-        const bd = document.createElement("span");
-        bd.className = "rl-badge " + opts.badge.kind;
-        bd.textContent = opts.badge.text;
-        li.appendChild(bd);
-      }
-      chain.appendChild(li);
-    };
-    addLi({ ico: "🎯", label: "시작 제시어", word: g.seed, ko: rlKoOf(g.seed), seed: true });
-    for (let k = 0; k < g.total; k += 1) {
-      const s = g.steps ? g.steps[k] : null;
-      if (!s) continue;
-      if (s.type === "draw") {
-        addLi({
-          ico: "🎨",
-          label: `${s.author}의 그림 · 제시어`,
-          word: s.word || "(없음)",
-          ko: s.word ? rlKoOf(s.word) : "",
-          thumb: (s.img && /^data:image\//.test(s.img)) ? s.img : ""
-        });
-      } else {
-        const prev = g.steps[k - 1];
-        const same = prev ? rlNorm(prev.word) === rlNorm(s.word) : null;
-        addLi({
-          ico: "🔍",
-          label: `${s.author}의 추측`,
-          word: s.word || "(비었음)",
-          badge: same === null ? null : (same ? { kind: "ok", text: "✅ 일치" } : { kind: "no", text: "❌ 달라요" })
-        });
-      }
-    }
-    const fin = rlFinalGuess(g);
-    const ok = rlNorm(fin) !== "" && rlNorm(fin) === rlNorm(g.seed);
-    addLi({
-      ico: "🏁",
-      label: "최종 추측 · 시작 제시어와 비교",
-      word: fin || "(비었음)",
-      cls: "final",
-      badge: { kind: ok ? "ok" : "no", text: ok ? "🎉 대성공" : "😂 변신" }
-    });
   }
 
   /* ═══════════════════════════════════════════════════════════════════════════
@@ -24658,7 +24968,8 @@ window.__seorimGameState = function () {
   function rlNetSubscribe() {
     if (rlNet.es) { try { rlNet.es.close(); } catch (_) { /* noop */ } rlNet.es = null; }
     clearInterval(rlNet.pollTimer);
-    rlNet.pollTimer = setInterval(() => { if (rlNet.active) rlNetRefresh(); }, RLY_NET_POLL_MS);
+    /* SSE 가 연결돼 있으면 폴링하지 않는다(무료 한도 절약) — 끊겼을 때만 4초마다 다시 읽는다 */
+    rlNet.pollTimer = setInterval(() => { if (rlNet.active && !rlNet.connected) rlNetRefresh(); }, RLY_NET_POLL_MS);
     if (typeof EventSource !== "function") return;
     try {
       const es = new EventSource(rlFbUrl(`relayRooms/${encodeURIComponent(rlNet.code)}`));
@@ -24727,7 +25038,8 @@ window.__seorimGameState = function () {
     rlNet.closedHandled = false;
     rlNet.closeArmed = false;
     rl.netKey = null;
-    rl.revealGame = null;
+    rl.finalModel = null;
+    rl.roundRes = null;
     rlClearSession();
     const b = $("rlHostCloseBtn");
     if (b) { delete b.dataset.armed; b.textContent = "⛔ 방 닫기"; }
@@ -24750,13 +25062,13 @@ window.__seorimGameState = function () {
     cfg = cfg || {};
     const lv = cfg.level === "easy" ? "쉬움(명사+동사)" : "아주 쉬움(명사)";
     const t = rlNormTime(cfg.time);
-    return `${lv} · ${t}초 · 한글 뜻 ${cfg.showKo === false ? "OFF" : "ON"} · 추측 힌트 ${cfg.hint === false ? "OFF" : "ON"}`;
+    return `${lv} · ${t}초 · 한글 뜻 ${cfg.showKo === false ? "OFF" : "ON"} · 추측 힌트 ${cfg.hint === false ? "OFF" : "ON"} · ${RLY_ROUNDS}라운드`;
   }
 
   function rlSetNetStatus() {
     const bar = $("rlRoomBar");
     if (!bar) return;
-    const show = Boolean(rlNet.active) && ["lobby", "draw", "guess", "reveal", "netwait"].indexOf(rl.view) >= 0;
+    const show = Boolean(rlNet.active) && ["lobby", "draw", "guess", "roundres", "reveal", "netwait"].indexOf(rl.view) >= 0;
     bar.hidden = !show;
     if (!show) return;
     $("rlRoomBarCode").textContent = rlNet.code || "----";
@@ -24769,12 +25081,11 @@ window.__seorimGameState = function () {
     if (st) st.textContent = rlNet.connected ? "실시간 연결됨" : "연결 중…";
     const host = rlNetIsHost();
     const meta = (rlNet.room && rlNet.room.meta) || null;
-    const started = Boolean(meta && meta.started);
-    const total = Number(meta && meta.total) || 0;
-    const revealed = Boolean(started && total > 0 && Number(meta.stage) >= total);
-    $("rlHostStartBtn").hidden = !(host && !started);
-    $("rlHostNextBtn").hidden = !(host && started && !revealed);
-    $("rlHostNewSeedBtn").hidden = !(host && revealed);
+    const started = Boolean(meta && meta.started && meta.phase !== "lobby");
+    const phase = String((meta && meta.phase) || "lobby");
+    $("rlHostStartBtn").hidden = !(host && !started && !(meta && meta.closed));
+    $("rlHostNextBtn").hidden = !(host && started && (phase === "draw" || phase === "guess"));
+    $("rlHostNewSeedBtn").hidden = !(host && started && phase === "final");
     $("rlHostCloseBtn").hidden = !host;
     $("rlRoomLeaveBtn").hidden = host;
   }
@@ -24789,7 +25100,7 @@ window.__seorimGameState = function () {
       rlSetNetStatus();
       return;
     }
-    if (!meta.started) {
+    if (!meta.started || meta.phase === "lobby" || !meta.phase) {
       if (rl.view !== "lobby") rlShowView("lobby");
       rlRenderLobby();
       rlSetNetStatus();
@@ -24799,31 +25110,46 @@ window.__seorimGameState = function () {
     rlSetNetStatus();
   }
 
+  function rlNetRoundOf(room, r) {
+    const rounds = room && room.rounds;
+    if (!rounds) return null;
+    const raw = rounds[r] != null ? rounds[r] : rounds[String(r)];
+    if (!raw || typeof raw !== "object") return null;
+    const turnsRaw = raw.turns || {};
+    const turns = [];
+    for (let i = 0; i < 8; i += 1) {
+      const t = turnsRaw[i] != null ? turnsRaw[i] : turnsRaw[String(i)];
+      if (t && typeof t === "object") {
+        turns.push({
+          author: String(t.author == null ? "" : t.author).slice(0, 10),
+          authorId: String(t.authorId == null ? "" : t.authorId),
+          img: typeof t.img === "string" ? t.img : "",
+          at: Number(t.at) || 0
+        });
+      } else if (turns.length) turns.push(null);
+    }
+    while (turns.length && !turns[turns.length - 1]) turns.pop();
+    return {
+      seed: String(raw.seed == null ? "" : raw.seed).slice(0, 30),
+      guesser: String(raw.guesser == null ? "" : raw.guesser).slice(0, 10),
+      guesserId: String(raw.guesserId == null ? "" : raw.guesserId),
+      guess: String(raw.guess == null ? "" : raw.guess).slice(0, 30),
+      ok: raw.ok === true,
+      at: Number(raw.at) || 0,
+      turns
+    };
+  }
+
   function rlNetGameFromRoom(room) {
     const meta = room.meta || {};
     const players = rlPlayersOf(room);
-    const total = Number(meta.total) || 0;
-    const steps = [];
-    const raw = room.steps || {};
-    for (let i = 0; i < total; i += 1) {
-      const s = raw[i] != null ? raw[i] : raw[String(i)];
-      if (s && typeof s === "object") {
-        steps.push({
-          type: s.type === "guess" ? "guess" : "draw",
-          author: String(s.author == null ? "" : s.author).slice(0, 20),
-          word: String(s.word == null ? "" : s.word).slice(0, 60),
-          img: typeof s.img === "string" ? s.img : "",
-          at: Number(s.at) || 0
-        });
-      } else {
-        steps.push(null);
-      }
-    }
+    const gs = String(meta.guessers || "").split(",").filter((s) => /^\d+$/.test(s)).map(Number);
+    const rounds = [];
+    for (let r = 0; r < RLY_ROUNDS; r += 1) rounds.push(rlNetRoundOf(room, r));
     const c = meta.config || {};
     return {
       mode: "net",
-      id: `net|${meta.code || rlNet.code}|${meta.createdAt || 0}|${meta.seed || ""}`,
-      seed: String(meta.seed || ""),
+      id: `net|${meta.code || rlNet.code}|${meta.createdAt || 0}|${Number(meta.game) || 0}`,
       players: players.map((p) => p.name),
       playersFull: players,
       config: {
@@ -24832,10 +25158,17 @@ window.__seorimGameState = function () {
         showKo: c.showKo !== false,
         hint: c.hint !== false
       },
-      steps,
-      total,
-      index: Number(meta.stage) || 0
+      totalRounds: RLY_ROUNDS,
+      roundIndex: Number(meta.round) || 0,
+      phase: String(meta.phase || "lobby"),
+      turn: Number(meta.turn) || 0,
+      guessers: gs,
+      rounds
     };
+  }
+
+  function rlNetDrawersOf(g, rnd) {
+    return (g.playersFull || []).filter((p) => p.id !== rnd.guesserId);
   }
 
   function rlRenderNetGame() {
@@ -24843,126 +25176,240 @@ window.__seorimGameState = function () {
     if (!room || !room.meta) return;
     const meta = room.meta;
     const g = rlNetGameFromRoom(room);
-    const stage = Number(meta.stage) || 0;
-    const total = g.total;
-    if (!total) return;
-    if (stage >= total) {
-      if (rl.view !== "reveal" || !rl.revealGame || rl.revealGame.id !== g.id) {
-        rlRecordResult(g);
-        rlOpenReveal(g);
-      } else {
-        rl.revealGame = g;
-        rlRenderReveal();
+    const players = g.playersFull;
+    if (!players.length) return;
+    const phase = g.phase;
+
+    if (phase === "final" || g.roundIndex >= g.totalRounds) {
+      const key = `${g.id}|final`;
+      if (rl.view !== "reveal" || rl.netKey !== key) {
+        rl.netKey = key;
+        const rounds = [];
+        for (let r = 0; r < g.totalRounds; r += 1) rounds.push(rlNetRoundModel(g, r));
+        const psum = players.map((p) => {
+          let guessTotal = 0;
+          let guessOk = 0;
+          let draws = 0;
+          rounds.forEach((rr) => { if (rr && rr.guesserId === p.id) { guessTotal += 1; if (rr.ok) guessOk += 1; } });
+          g.rounds.forEach((rr) => { if (rr && (rr.turns || []).some((t) => t && t.authorId === p.id)) draws += 1; });
+          return { name: p.name, guessTotal, guessOk, draws };
+        });
+        const correct = rounds.filter((x) => x && x.ok).length;
+        const model = { mode: "net", id: g.id, totalRounds: g.totalRounds, rounds, players: psum, correct };
+        rl.finalModel = model;
+        rlRecordFinal(model);
+        rlShowView("reveal");
+        rlRenderFinal(model);
       }
       return;
     }
-    const players = g.playersFull;
-    const n = players.length;
-    if (!n) return;
-    const actor = players[stage % n];
-    const type = stage % 2 === 0 ? "draw" : "guess";
-    const key = `${g.id}|${stage}|${type}`;
-    const mine = Boolean(rlNet.memberId && actor && actor.id === rlNet.memberId);
-    if (mine) {
-      if (rl.netKey !== key) {
+
+    const r = Math.min(g.totalRounds - 1, Math.max(0, g.roundIndex));
+    const rnd = g.rounds[r];
+    if (!rnd) {
+      /* 라운드 데이터가 아직 올라오기 전 — 잠깐 기다린다 */
+      rl.netKey = null;
+      if (rl.view !== "netwait") rlShowView("netwait");
+      $("rlNetWaitPill").textContent = `라운드 ${r + 1} / ${g.totalRounds}`;
+      $("rlNetWaitIco").textContent = "⏳";
+      $("rlNetWaitTitle").textContent = "라운드를 준비하고 있어요…";
+      $("rlNetWaitSub").textContent = "잠시만 기다려 주세요!";
+      $("rlNetWaitNext").textContent = "";
+      $("rlSpec").hidden = true;
+      return;
+    }
+
+    if (phase === "result") {
+      const key = `${g.id}|result|${r}`;
+      if (rl.view !== "roundres" || rl.netKey !== key) {
         rl.netKey = key;
-        if (type === "draw") {
+        rl.roundRes = { mode: "net", roundIndex: r, model: rlNetRoundModel(g, r) };
+        rlShowView("roundres");
+      } else {
+        rl.roundRes = { mode: "net", roundIndex: r, model: rlNetRoundModel(g, r) };
+      }
+      rlRenderRoundResult();
+      return;
+    }
+
+    const drawers = rlNetDrawersOf(g, rnd);
+    const turn = Math.max(0, Math.min(drawers.length, g.turn));
+    const myId = rlNet.memberId;
+    const amGuesser = Boolean(myId && myId === rnd.guesserId);
+    const amDrawer = drawers.some((p) => p.id === myId);
+
+    if (phase === "draw") {
+      const cur = drawers[turn] || null;
+      if (cur && cur.id === myId) {
+        const key = `${g.id}|draw|${r}|${turn}`;
+        if (rl.netKey !== key) {
+          rl.netKey = key;
+          const prev = turn > 0 ? rnd.turns[turn - 1] : null;
           rlOpenDraw({
-            mode: "net", type: "draw", stage, total,
-            actor: actor.name, prompt: rlPromptForDraw(g, stage), config: g.config
-          });
-        } else {
-          const prev = g.steps[stage - 1] || null;
-          rlOpenGuess({
-            mode: "net", type: "guess", stage, total,
-            actor: actor.name, img: prev ? prev.img : "", answer: prev ? prev.word : "", config: g.config
+            mode: "net", type: "draw", roundIndex: r, totalRounds: g.totalRounds,
+            turn, turnTotal: drawers.length, actor: cur.name,
+            guesserName: rnd.guesser, prompt: rnd.seed,
+            bg: prev && prev.img ? prev.img : "", config: g.config
           });
         }
+        return;
       }
+      rl.netKey = null;
+      if (rl.view !== "netwait") rlShowView("netwait");
+      rlRenderNetWaitDraw(g, r, rnd, turn, drawers, amGuesser, myId);
       return;
     }
-    rl.netKey = null;
+
+    if (phase === "guess") {
+      if (amGuesser) {
+        const key = `${g.id}|guess|${r}`;
+        if (rl.netKey !== key) {
+          rl.netKey = key;
+          const last = rnd.turns.length ? rnd.turns[rnd.turns.length - 1] : null;
+          rlOpenGuess({
+            mode: "net", type: "guess", roundIndex: r, totalRounds: g.totalRounds,
+            actor: rnd.guesser, img: last ? last.img : "", answer: rnd.seed, config: g.config
+          });
+        }
+        return;
+      }
+      rl.netKey = null;
+      if (rl.view !== "netwait") rlShowView("netwait");
+      rlRenderNetWaitGuess(g, r, rnd, amDrawer, myId);
+      return;
+    }
+
+    /* 알 수 없는 단계 → 대기 */
     if (rl.view !== "netwait") rlShowView("netwait");
-    rlRenderNetWait(g, stage);
+    $("rlNetWaitPill").textContent = `라운드 ${r + 1} / ${g.totalRounds}`;
+    $("rlNetWaitIco").textContent = "⏳";
+    $("rlNetWaitTitle").textContent = "다음 단계를 준비하고 있어요…";
+    $("rlNetWaitSub").textContent = "잠시만 기다려 주세요!";
+    $("rlNetWaitNext").textContent = "";
+    $("rlSpec").hidden = true;
   }
 
-  function rlRenderNetWait(g, stage) {
-    const players = g.playersFull;
-    const n = players.length;
-    const actor = players[stage % n];
-    const type = stage % 2 === 0 ? "draw" : "guess";
-    $("rlNetWaitIco").textContent = type === "draw" ? "✏️" : "🔍";
-    $("rlNetWaitTitle").textContent = type === "draw"
-      ? `${actor.name}이(가) 그림을 그리는 중이에요…`
-      : `${actor.name}이(가) 그림을 보고 추측 중이에요…`;
-    $("rlNetWaitSub").textContent = "내 차례가 되면 이 화면이 자동으로 바뀌어요!";
-    const myIdx = players.findIndex((p) => p.id === rlNet.memberId);
-    let nextK = -1;
+  function rlRenderNetWaitDraw(g, r, rnd, turn, drawers, amGuesser, myId) {
+    const D = drawers.length;
+    const turnNo = Math.min(turn, D - 1);
+    const cur = drawers[turnNo] || drawers[D - 1];
+    const done = Math.min(turn + 1, D);
+    $("rlNetWaitPill").textContent = `라운드 ${r + 1} / ${g.totalRounds}`;
+    if (amGuesser) {
+      /* 정답자: 비밀 제시어·그림 절대 미노출 — 진행 안내만 */
+      $("rlNetWaitIco").textContent = "🎨";
+      $("rlNetWaitTitle").textContent = `친구들이 그림을 이어 그리고 있어요 (${done}/${D} 진행 중)`;
+      $("rlNetWaitSub").textContent = "그림이 완성되면 여기서 최종 그림을 보고 정답을 맞힐 수 있어요!";
+      $("rlNetWaitNext").textContent = "제시어는 그림이 완성될 때까지 보이지 않아요 😊";
+      $("rlSpec").hidden = true;
+      return;
+    }
+    const isSpec = rlNetIsHost() || !myId || drawers.some((p) => p.id === myId);
+    $("rlNetWaitIco").textContent = "⏳";
+    $("rlNetWaitTitle").textContent = `${cur.name} 님이 그림을 이어 그리는 중이에요…`;
+    $("rlNetWaitSub").textContent = "내 차례가 되면 이 화면이 자동으로 그리기 화면으로 바뀌어요!";
+    const myIdx = drawers.findIndex((p) => p.id === myId);
+    let nextT = -1;
     if (myIdx >= 0) {
-      for (let k = stage; k < g.total; k += 1) {
-        if (players[k % n].id === rlNet.memberId) { nextK = k; break; }
+      for (let t = turn + 1; t < D; t += 1) {
+        if (drawers[t] && drawers[t].id === myId) { nextT = t; break; }
       }
     }
     $("rlNetWaitNext").textContent = myIdx < 0
       ? "👀 관전·진행 중"
-      : (nextK >= 0 ? `내 차례는 ${nextK + 1} / ${g.total} 단계 · ${nextK % 2 === 0 ? "그림 그리기" : "추측하기"}` : "이번 판에서 내 차례는 끝났어요");
+      : (nextT >= 0 ? `내 차례는 그리기 ${nextT + 1} / ${D}` : "이번 라운드에 내 차례는 끝났어요");
     const spec = $("rlSpec");
-    const showSpec = rlNetIsHost() || myIdx < 0;
-    spec.hidden = !showSpec;
-    if (!showSpec) return;
+    spec.hidden = !isSpec;
+    if (!isSpec) return;
     $("rlSpecTitle").textContent = (rlNetIsHost() && rlNet.hostRole !== "player") ? "👀 관전 중 · 진행 현황" : "👀 진행 현황";
-    $("rlSpecStage").textContent = `${stage + 1} / ${g.total}`;
+    $("rlSpecStage").textContent = `${done} / ${D} 진행`;
     const box = $("rlSpecNow");
     box.innerHTML = "";
     const line = document.createElement("p");
     line.className = "rl-spec-line";
-    line.textContent = type === "draw" ? `🎨 ${actor.name} · 그림 그리기 차례` : `🔍 ${actor.name} · 추측 차례`;
+    line.textContent = `🎨 ${cur.name} 님이 이어 그리는 중 (그리기 ${turnNo + 1} / ${D})`;
     box.appendChild(line);
-    if (type === "draw") {
-      const pw = rlPromptForDraw(g, stage);
-      const w = document.createElement("div");
-      w.className = "rl-spec-word";
-      w.textContent = pw;
-      box.appendChild(w);
-      const ko = rlKoOf(pw);
-      if (ko) {
-        const s = document.createElement("p");
-        s.className = "rl-spec-sub";
-        s.textContent = "뜻 · " + ko;
-        box.appendChild(s);
-      }
+    const w = document.createElement("div");
+    w.className = "rl-spec-word";
+    w.textContent = rnd.seed;
+    box.appendChild(w);
+    const ko = rlKoOf(rnd.seed);
+    if (ko && g.config.showKo !== false) {
+      const s = document.createElement("p");
+      s.className = "rl-spec-sub";
+      s.textContent = "뜻 · " + ko;
+      box.appendChild(s);
+    }
+    const shown = turn > 0 ? rnd.turns[turn - 1] : null;
+    if (shown && shown.img && /^data:image\//.test(shown.img)) {
+      const im = document.createElement("img");
+      im.className = "rl-spec-draw";
+      im.src = shown.img;
+      im.alt = "지금까지 이어 그려진 그림";
+      box.appendChild(im);
     } else {
-      const prev = g.steps[stage - 1];
-      if (prev && prev.img && /^data:image\//.test(prev.img)) {
-        const im = document.createElement("img");
-        im.className = "rl-spec-draw";
-        im.src = prev.img;
-        im.alt = "지금 맞히는 그림";
-        box.appendChild(im);
-      }
-      if (prev && prev.word) {
-        const s = document.createElement("p");
-        s.className = "rl-spec-sub";
-        s.textContent = `제시어 [${prev.word}] 그림이에요`;
-        box.appendChild(s);
-      }
+      const s = document.createElement("p");
+      s.className = "rl-spec-sub";
+      s.textContent = "아직 아무도 그리지 않았어요 — 첫 번째 그림을 기다리는 중!";
+      box.appendChild(s);
     }
-    const done = [];
-    for (let k = 0; k < stage; k += 1) {
-      const s = g.steps[k];
-      if (!s) continue;
-      done.push(`${k + 1}. ${s.author} ${s.type === "draw" ? "🎨" : "🔍"} ${s.word || "—"}`);
+    const doneList = [];
+    for (let t = 0; t < Math.min(turn + 1, D); t += 1) {
+      const dt = rnd.turns[t];
+      if (dt) doneList.push(`${t + 1}. ${dt.author} · 이어 그리기`);
+      else if (t < turn) doneList.push(`${t + 1}. 건너뜀`);
     }
-    if (done.length) {
+    if (doneList.length) {
       const ul = document.createElement("ul");
       ul.className = "rl-spec-chain";
-      done.slice(-4).forEach((t) => {
+      doneList.slice(-6).forEach((t) => {
         const li = document.createElement("li");
         li.textContent = t;
         ul.appendChild(li);
       });
       box.appendChild(ul);
     }
+  }
+
+  function rlRenderNetWaitGuess(g, r, rnd, amDrawer, myId) {
+    $("rlNetWaitPill").textContent = `라운드 ${r + 1} / ${g.totalRounds}`;
+    $("rlNetWaitIco").textContent = "🔍";
+    $("rlNetWaitTitle").textContent = `${rnd.guesser} 님이 그림을 보고 정답을 맞히는 중이에요…`;
+    $("rlNetWaitSub").textContent = "정답이 나오면 이어서 라운드 결과가 열려요!";
+    $("rlNetWaitNext").textContent = rlNetIsHost() ? "👀 관전·진행 중" : (amDrawer ? "이번 라운드에 내 그리기는 끝났어요" : "👀 관전 중");
+    const spec = $("rlSpec");
+    spec.hidden = false;
+    $("rlSpecTitle").textContent = (rlNetIsHost() && rlNet.hostRole !== "player") ? "👀 관전 중 · 진행 현황" : "👀 진행 현황";
+    $("rlSpecStage").textContent = `${r + 1} / ${g.totalRounds} · 정답 맞히기`;
+    const box = $("rlSpecNow");
+    box.innerHTML = "";
+    const line = document.createElement("p");
+    line.className = "rl-spec-line";
+    line.textContent = `🔍 ${rnd.guesser} 님 · 정답 맞히기`;
+    box.appendChild(line);
+    const w = document.createElement("div");
+    w.className = "rl-spec-word";
+    w.textContent = rnd.seed;
+    box.appendChild(w);
+    const ko = rlKoOf(rnd.seed);
+    if (ko && g.config.showKo !== false) {
+      const s = document.createElement("p");
+      s.className = "rl-spec-sub";
+      s.textContent = "뜻 · " + ko;
+      box.appendChild(s);
+    }
+    const last = rnd.turns.length ? rnd.turns[rnd.turns.length - 1] : null;
+    if (last && last.img && /^data:image\//.test(last.img)) {
+      const im = document.createElement("img");
+      im.className = "rl-spec-draw";
+      im.src = last.img;
+      im.alt = "완성된 그림";
+      box.appendChild(im);
+    }
+    const s2 = document.createElement("p");
+    s2.className = "rl-spec-sub";
+    s2.textContent = "완성된 그림 1장으로 정답을 맞히는 중이에요";
+    box.appendChild(s2);
   }
 
   /* 방 열기 / 참여 */
@@ -25029,8 +25476,9 @@ window.__seorimGameState = function () {
         hint: Boolean(rlSetup.hint)
       };
       const meta = {
-        v: 1, code, createdAt: Date.now(), hostRole, hostName, passcodeHash,
-        config: cfg, started: false, stage: 0, seed: "", total: 0, closed: false
+        v: 2, code, createdAt: Date.now(), hostRole, hostName, passcodeHash,
+        config: cfg, started: false, closed: false,
+        round: 0, phase: "lobby", turn: 0, guessers: "", game: 0
       };
       const players = {};
       let memberId = null;
@@ -25038,7 +25486,7 @@ window.__seorimGameState = function () {
         memberId = rlNewMemberId();
         players[memberId] = { id: memberId, name: hostName, joinedAt: Date.now(), host: true };
       }
-      const roomInit = { meta, players, steps: {} };
+      const roomInit = { meta, players };
       await rlNetPut(`relayRooms/${encodeURIComponent(code)}`, roomInit);
       $("rlRoomSheet").hidden = true;
       rlNetEnter({ role: "host", code, memberId, name: hostName, hostRole, passcode: pass, room: roomInit });
@@ -25095,16 +25543,22 @@ window.__seorimGameState = function () {
   async function rlNetSubmitDraw(ctx, img, auto) {
     if (!rlNet.active || !rlNet.code) return;
     const code = rlNet.code;
-    const stage = ctx.stage;
+    const r = ctx.roundIndex;
+    const t = Number(ctx.turn) || 0;
     try {
       const room = await rlNetGetRoom(code);
       if (!room || !room.meta || room.meta.closed) throw new Error("방이 닫혔어요.");
-      if (Number(room.meta.stage) !== stage) { rlNetRefresh(); return; }
+      const meta = room.meta;
+      if (meta.phase !== "draw" || Number(meta.round) !== r || Number(meta.turn) !== t) { rlNetRefresh(); return; }
       const author = String(rlNet.name || ctx.actor || "친구").slice(0, 10);
-      await rlNetPut(`relayRooms/${encodeURIComponent(code)}/steps/${stage}`, {
-        type: "draw", author, word: rlNorm(ctx.prompt).slice(0, 30), img, at: Date.now()
+      const authorId = String(rlNet.memberId || "").slice(0, 20);
+      await rlNetPut(`relayRooms/${encodeURIComponent(code)}/rounds/${r}/turns/${t}`, {
+        author, authorId, img: img || "", at: Date.now()
       });
-      await rlNetPatch(`relayRooms/${encodeURIComponent(code)}/meta`, { stage: stage + 1 });
+      const rnd = rlNetRoundOf(room, r);
+      const D = rlNetDrawersOf(rlNetGameFromRoom(room), rnd).length || (ctx.turnTotal || 1);
+      const patch = (t + 1 >= D) ? { turn: t + 1, phase: "guess" } : { turn: t + 1 };
+      await rlNetPatch(`relayRooms/${encodeURIComponent(code)}/meta`, patch);
       rl.netKey = null;
       if (auto) rlToast("⏱ 시간 종료! 그림을 제출했어요.");
     } catch (e) {
@@ -25117,76 +25571,136 @@ window.__seorimGameState = function () {
   async function rlNetSubmitGuess(ctx, val) {
     if (!rlNet.active || !rlNet.code) return;
     const code = rlNet.code;
-    const stage = ctx.stage;
+    const r = ctx.roundIndex;
     try {
       const room = await rlNetGetRoom(code);
       if (!room || !room.meta || room.meta.closed) throw new Error("방이 닫혔어요.");
-      if (Number(room.meta.stage) !== stage) { rlNetRefresh(); return; }
-      const author = String(rlNet.name || ctx.actor || "친구").slice(0, 10);
-      await rlNetPut(`relayRooms/${encodeURIComponent(code)}/steps/${stage}`, {
-        type: "guess", author, word: rlNorm(val).slice(0, 30), at: Date.now()
-      });
-      await rlNetPatch(`relayRooms/${encodeURIComponent(code)}/meta`, { stage: stage + 1 });
+      const meta = room.meta;
+      if (meta.phase !== "guess" || Number(meta.round) !== r) { rlNetRefresh(); return; }
+      const rnd = rlNetRoundOf(room, r) || {};
+      const ok = rlNorm(val) !== "" && rlNorm(val) === rlNorm(rnd.seed || ctx.answer);
+      await rlNetPatch(`relayRooms/${encodeURIComponent(code)}/rounds/${r}`, { guess: rlNorm(val).slice(0, 30), ok });
+      await rlNetPatch(`relayRooms/${encodeURIComponent(code)}/meta`, { phase: "result" });
       rl.netKey = null;
     } catch (e) {
-      rlToast("추측을 보내지 못했어요: " + rlNetErrText(e), 3200);
+      rlToast("정답을 보내지 못했어요: " + rlNetErrText(e), 3200);
     } finally {
       rlNetRefresh();
     }
   }
 
-  async function rlHostStart() {
-    if (!rlNetIsHost()) return;
+  async function rlHostStartRound0(isNewGame) {
     const room = rlNet.room;
     const meta = room && room.meta;
-    if (!meta || meta.started) return;
+    if (!meta) return;
     const players = rlPlayersOf(room);
     if (players.length < 2) { rlToast("친구가 2명 이상 모여야 시작할 수 있어요.", 2600); return; }
     const n = players.length;
-    const total = n % 2 === 0 ? n : n + 1;
+    const guessers = rlPickGuessers(n);
     const cfg = meta.config || {};
     const seed = rlPickSeed(cfg.level === "easy" ? "easy" : "very_easy", null);
+    const gp = players[guessers[0]] || players[0];
+    const gameNo = (Number(meta.game) || 0) + 1;
     try {
-      await rlNetPut(`relayRooms/${encodeURIComponent(rlNet.code)}/steps`, null);
-      await rlNetPatch(`relayRooms/${encodeURIComponent(rlNet.code)}/meta`, { started: true, stage: 0, seed, total });
+      await rlNetPut(`relayRooms/${encodeURIComponent(rlNet.code)}/rounds`, null);
+      await rlNetPut(`relayRooms/${encodeURIComponent(rlNet.code)}/rounds/0`, {
+        seed, guesser: String(gp.name || "친구").slice(0, 10), guesserId: gp.id, at: Date.now()
+      });
+      await rlNetPatch(`relayRooms/${encodeURIComponent(rlNet.code)}/meta`, {
+        started: true, round: 0, phase: "draw", turn: 0, guessers: guessers.join(","), game: gameNo
+      });
       rl.netKey = null;
+      rl.finalModel = null;
       playSfx && playSfx("open");
     } catch (e) {
-      rlToast("게임을 시작하지 못했어요: " + rlNetErrText(e), 3000);
+      rlToast((isNewGame ? "새 판을 시작하지 못했어요: " : "게임을 시작하지 못했어요: ") + rlNetErrText(e), 3000);
     }
     rlNetRefresh();
   }
 
+  async function rlHostStart() {
+    if (!rlNetIsHost()) return;
+    const meta = rlNet.room && rlNet.room.meta;
+    if (!meta || (meta.started && meta.phase !== "lobby")) return;
+    await rlHostStartRound0(false);
+  }
+
+  async function rlHostNextRound() {
+    if (!rlNetIsHost()) return;
+    const room = rlNet.room;
+    const meta = room && room.meta;
+    if (!meta || meta.phase !== "result") return;
+    const r = Number(meta.round) || 0;
+    const r2 = r + 1;
+    if (r2 >= RLY_ROUNDS) { await rlHostShowFinal(); return; }
+    const g = rlNetGameFromRoom(room);
+    const players = g.playersFull;
+    if (!players.length) return;
+    const gi = g.guessers[r2] != null ? g.guessers[r2] : (r2 % players.length);
+    const gp = players[gi] || players[0];
+    const used = g.rounds.filter(Boolean).map((x) => x.seed);
+    const seed = rlPickSeed(g.config.level, used);
+    try {
+      await rlNetPut(`relayRooms/${encodeURIComponent(rlNet.code)}/rounds/${r2}`, {
+        seed, guesser: String(gp.name || "친구").slice(0, 10), guesserId: gp.id, at: Date.now()
+      });
+      await rlNetPatch(`relayRooms/${encodeURIComponent(rlNet.code)}/meta`, { round: r2, phase: "draw", turn: 0 });
+      rl.netKey = null;
+      rlToast(`▶ 라운드 ${r2 + 1} / ${RLY_ROUNDS} 시작!`, 1800);
+    } catch (e) {
+      rlToast("다음 라운드를 시작하지 못했어요: " + rlNetErrText(e), 3000);
+    }
+    rlNetRefresh();
+  }
+
+  async function rlHostShowFinal() {
+    if (!rlNetIsHost()) return;
+    try {
+      await rlNetPatch(`relayRooms/${encodeURIComponent(rlNet.code)}/meta`, { round: RLY_ROUNDS, phase: "final" });
+      rl.netKey = null;
+    } catch (e) {
+      rlToast("최종 결과를 열지 못했어요: " + rlNetErrText(e), 3000);
+    }
+    rlNetRefresh();
+  }
+
+  /* 관전·진행(선생님용): 지금 차례를 건너뛴다 */
   async function rlHostNext() {
     if (!rlNetIsHost()) return;
     const room = rlNet.room;
-    if (!room || !room.meta || !room.meta.started || room.meta.closed) return;
-    const stage = Number(room.meta.stage) || 0;
-    const total = Number(room.meta.total) || 0;
-    if (stage >= total) { rlToast("이미 결과 공개 화면이에요. 새 제시어로 한 판 더를 눌러 주세요."); return; }
-    const players = rlPlayersOf(room);
-    if (!players.length) return;
+    if (!room || !room.meta || room.meta.closed) return;
+    const phase = String(room.meta.phase || "");
+    if (phase !== "draw" && phase !== "guess") return;
     const g = rlNetGameFromRoom(room);
-    const actor = players[stage % players.length];
+    const r = g.roundIndex;
+    const rnd = g.rounds[r];
+    if (!rnd) return;
     try {
-      const has = room.steps && room.steps[stage] != null;
-      if (!has) {
-        if (stage % 2 === 0) {
-          await rlNetPut(`relayRooms/${encodeURIComponent(rlNet.code)}/steps/${stage}`, {
-            type: "draw", author: String(actor.name || "친구").slice(0, 10),
-            word: rlNorm(rlPromptForDraw(g, stage)).slice(0, 30), img: "", at: Date.now()
-          });
-        } else {
-          await rlNetPut(`relayRooms/${encodeURIComponent(rlNet.code)}/steps/${stage}`, {
-            type: "guess", author: String(actor.name || "친구").slice(0, 10), word: "", at: Date.now()
+      if (phase === "draw") {
+        const drawers = rlNetDrawersOf(g, rnd);
+        const t = Math.max(0, Math.min(drawers.length - 1, g.turn));
+        const cur = drawers[t];
+        if (!cur) return;
+        const has = rnd.turns[t] != null;
+        if (!has) {
+          await rlNetPut(`relayRooms/${encodeURIComponent(rlNet.code)}/rounds/${r}/turns/${t}`, {
+            author: String(cur.name || "친구").slice(0, 10), authorId: cur.id, img: "", at: Date.now()
           });
         }
+        const patch = (t + 1 >= drawers.length) ? { turn: t + 1, phase: "guess" } : { turn: t + 1 };
+        await rlNetPatch(`relayRooms/${encodeURIComponent(rlNet.code)}/meta`, patch);
+        rlToast(t + 1 >= drawers.length ? "⏭ 그리기를 건너뛰고 정답 맞히기로 넘겼어요" : "⏭ 다음 그리는 사람으로 넘겼어요", 2200);
+      } else {
+        const has = rlNorm(rnd.guess) !== "" || rnd.ok;
+        if (!has) {
+          await rlNetPatch(`relayRooms/${encodeURIComponent(rlNet.code)}/rounds/${r}`, { guess: "", ok: false });
+        }
+        await rlNetPatch(`relayRooms/${encodeURIComponent(rlNet.code)}/meta`, { phase: "result" });
+        rlToast("⏭ 정답 맞히기를 건너뛰고 라운드 결과로 넘겼어요", 2200);
       }
-      await rlNetPatch(`relayRooms/${encodeURIComponent(rlNet.code)}/meta`, { stage: stage + 1 });
       rl.netKey = null;
-      rlToast(`⏭ ${stage + 1}단계를 넘겼어요` + (stage + 1 >= total ? " · 결과 공개!" : ""), 2200);
     } catch (e) {
-      rlToast("단계를 넘기지 못했어요: " + rlNetErrText(e), 3000);
+      rlToast("차례를 넘기지 못했어요: " + rlNetErrText(e), 3000);
     }
     rlNetRefresh();
   }
@@ -25197,20 +25711,7 @@ window.__seorimGameState = function () {
     if (!room || !room.meta) return;
     const players = rlPlayersOf(room);
     if (players.length < 2) { rlToast("친구가 2명 이상 있어야 새 판을 시작할 수 있어요."); return; }
-    const n = players.length;
-    const total = n % 2 === 0 ? n : n + 1;
-    const cfg = room.meta.config || {};
-    const seed = rlPickSeed(cfg.level === "easy" ? "easy" : "very_easy", room.meta.seed);
-    try {
-      await rlNetPut(`relayRooms/${encodeURIComponent(rlNet.code)}/steps`, null);
-      await rlNetPatch(`relayRooms/${encodeURIComponent(rlNet.code)}/meta`, { started: true, stage: 0, seed, total });
-      rl.netKey = null;
-      rl.revealGame = null;
-      playSfx && playSfx("open");
-    } catch (e) {
-      rlToast("새 판을 시작하지 못했어요: " + rlNetErrText(e), 3000);
-    }
-    rlNetRefresh();
+    await rlHostStartRound0(true);
   }
 
   async function rlHostClose() {
@@ -25369,7 +25870,7 @@ window.__seorimGameState = function () {
     on("rlModeNetBtn", () => { rlSelectMode("net"); });
 
     document.querySelectorAll("#rlCountChips [data-rl-count]").forEach((b) => b.addEventListener("click", () => {
-      rlSetup.count = Math.min(8, Math.max(2, Number(b.dataset.rlCount) || 4));
+      rlSetup.count = Math.min(8, Math.max(2, Number(b.dataset.rlCount) || 5));
       rlRenderHome();
     }));
     document.querySelectorAll("[data-rl-time]").forEach((b) => b.addEventListener("click", () => {
@@ -25428,23 +25929,27 @@ window.__seorimGameState = function () {
     const gi = $("rlGuessInput");
     if (gi) gi.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); rlSubmitGuess(); } });
 
-    on("rlRevealSeqBtn", () => rlSetRevealMode("seq"));
-    on("rlRevealAllBtn", () => rlSetRevealMode("all"));
-    on("rlSeqPrev", () => { if (rl.seqIdx > 0) { rl.seqIdx -= 1; rlRenderReveal(); } });
-    on("rlSeqNext", () => {
-      const g = rl.revealGame;
-      if (!g) return;
-      const cards = rlRevealCards(g);
-      if (rl.seqIdx < cards.length - 1) { rl.seqIdx += 1; rlRenderReveal(); }
+    /* 라운드 결과 → 다음 라운드 / 최종 결과 */
+    on("rlRRNextBtn", () => {
+      const cur = rl.roundRes;
+      if (!cur) return;
+      if (cur.mode === "net") { rlHostNextRound(); return; }
+      rlPassBeginRound(cur.roundIndex + 1);
     });
+    on("rlRRFinalBtn", () => {
+      const cur = rl.roundRes;
+      if (!cur) return;
+      if (cur.mode === "net") { rlHostShowFinal(); return; }
+      rlOpenFinalPass();
+    });
+
     on("rlAgainBtn", () => {
-      const g = rl.revealGame;
       if (rlNet.active) { rlHostNewRound(); return; }
-      rlStartPassGame(rlPickSeed(rlSetup.level, g ? g.seed : null));
+      rlStartPassGame();
     });
     on("rlHomeBtn", () => {
       if (rlNet.active) return;
-      rl.revealGame = null;
+      rl.finalModel = null;
       rlShowView("home");
       rlRenderHome();
     });
@@ -25490,21 +25995,24 @@ window.__seorimGameState = function () {
     rlBootFromUrl();
     window.__seorimRelayHash = rlPasscodeHash;
     window.__seorimRelayNet = rlNet;
+    window.__seorimRelayPickGuessers = rlPickGuessers;
     window.__seorimRelayState = function () {
       return {
         view: rl.view, mode: rl.mode,
         setup: JSON.parse(JSON.stringify(rlSetup)),
         game: rlGame ? JSON.parse(JSON.stringify(rlGame)) : null,
-        revealId: rl.revealGame ? rl.revealGame.id : null,
-        revealMode: rl.revealMode, seqIdx: rl.seqIdx,
-        drawing: { strokes: rl.draw.strokes.length, color: rl.draw.color, size: rl.draw.size, eraser: rl.draw.eraser },
+        roundRes: rl.roundRes ? { mode: rl.roundRes.mode, roundIndex: rl.roundRes.roundIndex } : null,
+        finalId: rl.finalModel ? rl.finalModel.id : null,
+        drawing: { strokes: rl.draw.strokes.length, color: rl.draw.color, size: rl.draw.size, eraser: rl.draw.eraser, hasBg: Boolean(rl.draw.bg) },
         net: {
           active: rlNet.active, role: rlNet.role, hostRole: rlNet.hostRole, code: rlNet.code,
           memberId: rlNet.memberId, name: rlNet.name, connected: rlNet.connected, isHost: rlNetIsHost(),
           started: Boolean(rlNet.room && rlNet.room.meta && rlNet.room.meta.started),
           closed: Boolean(rlNet.room && rlNet.room.meta && rlNet.room.meta.closed),
-          stage: rlNet.room && rlNet.room.meta ? Number(rlNet.room.meta.stage) || 0 : null,
-          total: rlNet.room && rlNet.room.meta ? Number(rlNet.room.meta.total) || 0 : null,
+          phase: rlNet.room && rlNet.room.meta ? String(rlNet.room.meta.phase || "") : null,
+          round: rlNet.room && rlNet.room.meta ? Number(rlNet.room.meta.round) || 0 : null,
+          turn: rlNet.room && rlNet.room.meta ? Number(rlNet.room.meta.turn) || 0 : null,
+          guessers: rlNet.room && rlNet.room.meta ? String(rlNet.room.meta.guessers || "") : "",
           room: rlNet.room ? JSON.parse(JSON.stringify(rlNet.room)) : null
         },
         saved: JSON.parse(JSON.stringify(rl.save))
