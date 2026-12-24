@@ -4788,6 +4788,87 @@ html.rpg-off .rank-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 html.rpg-off .rank-filter[data-rank-kind="wrpg"],
 html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
 
+/* v23: 🔒 선생님 전용 전체 랭킹 초기화 버튼 · 모달 · 토스트 */
+.grank-admin-row { display: flex; justify-content: center; margin-top: 8px; }
+.grank-admin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 5px 16px;
+  border-radius: 999px;
+  border: 1.5px dashed var(--r-line);
+  background: transparent;
+  color: var(--r-muted);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.grank-admin-btn:active { transform: translateY(1px); }
+.grank-admin-btn:focus-visible { outline: 3px solid var(--r-good); outline-offset: 2px; }
+.grank-reset-field { display: grid; gap: 6px; margin-bottom: 12px; }
+.grank-reset-label { font-size: 12.5px; font-weight: 800; color: var(--r-muted); }
+.grank-reset-scope { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.grank-reset-chip {
+  min-width: 0;
+  min-height: 46px;
+  padding: 6px 4px;
+  border-radius: 13px;
+  border: 1.5px solid var(--r-line);
+  background: var(--r-card-2);
+  color: var(--r-muted);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.grank-reset-chip[aria-pressed="true"] {
+  border-color: var(--r-accent);
+  background: var(--r-accent);
+  color: var(--r-on-accent);
+}
+.grank-reset-chip:focus-visible { outline: 3px solid var(--r-good); outline-offset: 2px; }
+.grank-reset-input {
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1.5px solid var(--r-line);
+  background: var(--r-card-2);
+  color: var(--r-ink);
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.grank-reset-input::placeholder { color: var(--r-muted); opacity: 0.8; }
+.grank-reset-input:focus-visible { outline: 3px solid var(--r-good); outline-offset: 2px; }
+.grank-reset-err { margin: 4px 0 0; }
+.grank-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 16px);
+  z-index: 80;
+  max-width: min(92vw, 420px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--r-accent);
+  background: #102342;
+  color: #fff8ea;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.35;
+  text-align: center;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  transform: translateX(-50%);
+}
+
 
 /* ==========================================================================
    🕹️ 게임 허브 · 🚀 탄막 슈팅 · 🥚 펫 키우기 (기존 RPG 레이어 위에 얹는 층)
@@ -9684,7 +9765,37 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
         <button type="button" class="rpg-btn ghost small" id="grankRefresh">🔄 새로고침</button>
         <span class="grank-status" id="grankStatus" aria-live="polite"></span>
       </div>
+      <!-- v23: 🔒 선생님 전용 전체 랭킹 초기화 (비밀번호 해시 검증 · 공개 웹 전용) -->
+      <div class="grank-admin-row">
+        <button type="button" class="grank-admin-btn" id="grankAdminBtn"><span aria-hidden="true">🔒</span> 선생님 초기화</button>
+      </div>
     </section>
+
+    <!-- v23: 선생님 초기화 모달 (범위 선택 · 선생님 비밀번호) -->
+    <div class="rpg-sheet" id="grankResetSheet" hidden>
+      <div class="rpg-sheet-panel small" role="dialog" aria-modal="true" aria-labelledby="grankResetTitle">
+        <h3 id="grankResetTitle">🔒 선생님 전체 랭킹 초기화</h3>
+        <p class="rpg-sheet-desc">전체 TOP 10 기록을 화면에서 지워요. 기록 자체는 남아 있지만 초기화한 시각 이후에 새로 올라온 기록부터 다시 보여요. 되돌릴 수 없어요.</p>
+        <div class="grank-reset-field">
+          <span class="grank-reset-label">초기화 범위</span>
+          <div class="grank-reset-scope" role="group" aria-label="초기화 범위">
+            <button type="button" class="grank-reset-chip" data-grank-reset-scope="all" aria-pressed="true">전체</button>
+            <button type="button" class="grank-reset-chip" data-grank-reset-scope="quiz" aria-pressed="false">스피드 퀴즈만</button>
+            <button type="button" class="grank-reset-chip" data-grank-reset-scope="marble" aria-pressed="false">부루마블만</button>
+          </div>
+        </div>
+        <div class="grank-reset-field">
+          <label class="grank-reset-label" for="grankResetPw">선생님 비밀번호</label>
+          <input id="grankResetPw" class="grank-reset-input" type="password" maxlength="64" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="선생님 비밀번호" aria-label="선생님 비밀번호" />
+        </div>
+        <p class="rl-room-err grank-reset-err" id="grankResetErr" role="alert" hidden></p>
+        <div class="rpg-confirm-row">
+          <button type="button" class="rpg-btn secondary" id="grankResetCancel">취소</button>
+          <button type="button" class="rpg-btn danger" id="grankResetGo">초기화</button>
+        </div>
+      </div>
+    </div>
+    <div class="grank-toast" id="grankToast" role="status" aria-live="polite" hidden></div>
 
     <section class="rank-board" id="rankLocalBoard" aria-labelledby="rankBoardTitle">
       <div class="rpg-sec-head">
@@ -10625,10 +10736,10 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
         </div>
         <p class="rl-guess-hint" id="rlGuessHint">힌트 · 5글자 · 첫 글자 "a"</p>
         <div class="rl-guess-row">
-          <input id="rlGuessInput" class="rl-text-input" type="text" maxlength="30" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="그림을 보고 영단어를 적어 보세요" aria-label="추측 영단어" />
+          <input id="rlGuessInput" class="rl-text-input" type="text" maxlength="30" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="영단어 또는 한글 뜻을 적어 보세요" aria-label="추측 영단어 또는 한글 뜻" />
           <button type="button" class="rl-btn primary" id="rlGuessSubmit">정답 제출!</button>
         </div>
-        <p class="rl-field-note center">대소문자는 상관없어요. 띄어쓰기는 알아서 정리돼요!</p>
+        <p class="rl-field-note center">대소문자·띄어쓰기는 상관없어요. 영어 스펠링이나 한글 뜻 둘 다 정답으로 인정돼요!</p>
       </section>
     </div>
 
@@ -10778,7 +10889,30 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
           <label class="rl-label" for="rlRoomHostName">방장 닉네임 (최대 10자)</label>
           <input id="rlRoomHostName" class="rl-text-input" type="text" maxlength="10" autocomplete="off" placeholder="예: 민수" aria-label="방장 닉네임" />
         </div>
-        <p class="rl-lobby-cfg" id="rlRoomCfgText">아주 쉬움 · 15초 · 한글 뜻 ON · 힌트 ON · 5라운드</p>
+        <!-- v23: 방 만들기 모달 안에서 난이도 · 제한시간 · 옵션을 바로 바꾼다 (홈 설정 rlSetup 과 양방향 동기화) -->
+        <div class="rl-field">
+          <span class="rl-label">난이도</span>
+          <div class="rl-chips" role="group" aria-label="방 난이도">
+            <button type="button" class="rl-chip" data-rl-level="very_easy" aria-pressed="true">아주 쉬움(명사)</button>
+            <button type="button" class="rl-chip" data-rl-level="easy" aria-pressed="false">쉬움(명사+동사)</button>
+          </div>
+        </div>
+        <div class="rl-field">
+          <span class="rl-label">그리기 제한시간</span>
+          <div class="rl-chips" role="group" aria-label="방 그리기 제한시간">
+            <button type="button" class="rl-chip" data-rl-time="10" aria-pressed="false">10초</button>
+            <button type="button" class="rl-chip" data-rl-time="15" aria-pressed="true">15초</button>
+            <button type="button" class="rl-chip" data-rl-time="20" aria-pressed="false">20초</button>
+          </div>
+        </div>
+        <div class="rl-field">
+          <span class="rl-label">옵션</span>
+          <div class="rl-toggle-row">
+            <button type="button" class="rl-toggle" id="rlRoomShowKoBtn" aria-pressed="true"><span>한글 뜻</span><b id="rlRoomShowKoState">ON</b></button>
+            <button type="button" class="rl-toggle" id="rlRoomHintBtn" aria-pressed="true"><span>추측 힌트</span><b id="rlRoomHintState">ON</b></button>
+          </div>
+        </div>
+        <p class="rl-lobby-cfg" id="rlRoomCfgText">아주 쉬움 · 15초 · 한글 뜻 ON · 추측 힌트 ON · 5라운드</p>
         <p class="rl-room-err" id="rlRoomErr" role="alert" hidden></p>
         <div class="rl-btn-row">
           <button type="button" class="rl-btn primary" id="rlRoomCreateBtn">🌐 방 만들기</button>
@@ -16200,6 +16334,9 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
   const GRANK_QUIZ_MODES = ["en2ko", "ko2en"];
   const GRANK_MARBLE_WORDSETS = ["pdf", "elem", "mid"];
   const GRANK_SUBS = ["quiz", "marble"];
+  /* v23: 선생님 전용 랭킹 초기화 — 비밀번호는 해시(SHA-256)만 보내고, 비교는 Firebase 규칙이 /admin/rankResetHash 와 한다. */
+  const GRANK_ADMIN_SALT = "seorim-rank-admin:";
+  const GRANK_RESET_SCOPES = ["quiz", "marble"];
   const GRANK_PAWN_COLORS = ["#f59e0b", "#f472b6", "#a16207", "#f97316", "#10b981", "#3b82f6", "#eab308", "#a855f7"];
   const GRANK_PAWN_RGB = ["245, 158, 11", "244, 114, 182", "161, 98, 7", "249, 115, 22", "16, 185, 129", "59, 130, 246", "234, 179, 8", "168, 85, 247"];
   const gRank = {
@@ -16210,10 +16347,12 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
     error: "",
     quiz: [],
     marble: [],
+    resetAt: { quiz: 0, marble: 0 },   /* v23: /rankingsReset/{scope}/at — 이 시각 이전 기록은 화면에서 숨긴다 */
     loadedAt: { quiz: 0, marble: 0 },
     seq: { quiz: 0, marble: 0 },
     pending: { quiz: null, marble: null }
   };
+  const gRankAdmin = { scope: "all", busy: false, toastTimer: null };
 
   function gRankEsc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -16394,15 +16533,18 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
     return ok;
   }
 
-  function gRankParseQuiz(raw) {
+  function gRankParseQuiz(raw, resetAt) {
     const out = [];
     if (!raw || typeof raw !== "object") return out;
+    const cut = Number(resetAt) > 0 ? Number(resetAt) : 0;
     Object.keys(raw).forEach((mk) => {
       const group = raw[mk];
       if (!group || typeof group !== "object") return;
       Object.keys(group).forEach((id) => {
         const e = group[id];
         if (!e || typeof e !== "object") return;
+        /* v23: 선생님이 초기화한 시각(at) 이전 기록은 목록에서 뺀다(원본 기록은 그대로 남아 있음) */
+        if (cut > 0 && !(Number.isFinite(Number(e.ts)) && Number(e.ts) > cut)) return;
         const mode = GRANK_QUIZ_MODES.indexOf(e.mode) >= 0 ? e.mode : (GRANK_QUIZ_MODES.indexOf(mk) >= 0 ? mk : "en2ko");
         out.push({
           key: mk + ":" + id,
@@ -16421,12 +16563,15 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
     return out.slice(0, 10);
   }
 
-  function gRankParseMarble(raw) {
+  function gRankParseMarble(raw, resetAt) {
     const out = [];
     if (!raw || typeof raw !== "object") return out;
+    const cut = Number(resetAt) > 0 ? Number(resetAt) : 0;
     Object.keys(raw).forEach((id) => {
       const e = raw[id];
       if (!e || typeof e !== "object") return;
+      /* v23: 선생님이 초기화한 시각(at) 이전 기록은 목록에서 뺀다 */
+      if (cut > 0 && !(Number.isFinite(Number(e.ts)) && Number(e.ts) > cut)) return;
       out.push({
         key: id,
         nick: gRankCleanNick(e.nick) || GRANK_DEFAULT_NICK,
@@ -16448,6 +16593,25 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
     if (el) el.textContent = text || "";
   }
 
+  /* v23: /rankingsReset/{scope}/at 읽기(공개). 없거나 읽기 실패(규칙 미게시 등)면 0(초기화 없음)로 본다. */
+  async function gRankResetAt(sub) {
+    if (GRANK_RESET_SCOPES.indexOf(sub) < 0) return 0;
+    try {
+      const v = await gRankRequest(`rankingsReset/${sub}/at`, { method: "GET" }, GRANK_TIMEOUT_MS);
+      const n = Number(v);
+      return Number.isFinite(n) && n > 0 ? n : 0;
+    } catch (_) { return 0; }
+  }
+
+  function gRankToast(msg, ms) {
+    const el = $("grankToast");
+    if (!el) return;
+    el.textContent = String(msg || "");
+    el.hidden = false;
+    clearTimeout(gRankAdmin.toastTimer);
+    gRankAdmin.toastTimer = setTimeout(() => { el.hidden = true; }, Number(ms) || 2200);
+  }
+
   function gRankHandleUnavailable() {
     /* 미니앱(외부 네트워크 차단) · 오프라인: 자동으로 📱 내 기기 랭킹으로 넘긴다 */
     if (gRank.view === "global" && !gRank.userChoseView) {
@@ -16464,12 +16628,17 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
     gRankSetStatus("불러오는 중…");
     const run = (async () => {
       try {
-        const raw = await gRankRequest(`rankings/${sub}`, { method: "GET" }, GRANK_TIMEOUT_MS);
+        /* v23: 랭킹 목록과 함께 초기화 시각(/rankingsReset/{scope}/at)을 읽어, 그 이후 기록만 표시한다 */
+        const [raw, resetAt] = await Promise.all([
+          gRankRequest(`rankings/${sub}`, { method: "GET" }, GRANK_TIMEOUT_MS),
+          gRankResetAt(sub)
+        ]);
         if (seq !== gRank.seq[sub]) return;
         gRank.available = true;
         gRank.error = "";
-        if (sub === "quiz") gRank.quiz = gRankParseQuiz(raw);
-        else gRank.marble = gRankParseMarble(raw);
+        gRank.resetAt[sub] = resetAt;
+        if (sub === "quiz") gRank.quiz = gRankParseQuiz(raw, resetAt);
+        else gRank.marble = gRankParseMarble(raw, resetAt);
         gRank.loadedAt[sub] = Date.now();
         gRankSetStatus("마지막 조회 " + gRankNowHM());
       } catch (e) {
@@ -16612,6 +16781,87 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
     gRankRenderRows(gRank.sub, items, listEl);
   }
 
+  /* ══════════════════════════ 🔒 v23 선생님 전용 전체 랭킹 초기화 ══════════════════════════
+     · 입력한 비밀번호는 SHA-256("seorim-rank-admin:" + 비밀번호) 해시로만 만들어 PUT rankingsReset/{quiz|marble}
+     · Firebase 규칙이 /admin/rankResetHash 와 비교해 맞을 때만 쓰기를 허용한다(틀리면 401).
+     · 원본 rankings/ 기록은 지우지 않고(규칙상 삭제 불가), 초기화 시각(at) 이후 기록만 화면에 보여 준다. */
+  function gRankAdminRenderScope() {
+    const scope = gRankAdmin.scope === "quiz" || gRankAdmin.scope === "marble" ? gRankAdmin.scope : "all";
+    document.querySelectorAll("[data-grank-reset-scope]").forEach((b) => {
+      b.setAttribute("aria-pressed", String(b.dataset.grankResetScope === scope));
+    });
+  }
+
+  function gRankResetErr(msg) {
+    const el = $("grankResetErr");
+    if (!el) return;
+    el.textContent = msg || "";
+    el.hidden = !msg;
+  }
+
+  function gRankAdminOpen() {
+    if (!$("grankResetSheet")) return;
+    gRankAdmin.scope = "all";
+    gRankAdminRenderScope();
+    $("grankResetPw").value = "";
+    const go = $("grankResetGo");
+    if (gRank.available === false) {
+      /* 피클 미니앱(외부 연결 차단) 등: 전체 랭킹 초기화는 공개 웹에서만 */
+      gRankResetErr("전체 랭킹 초기화는 공개 웹에서 해 주세요.");
+      if (go) go.disabled = true;
+    } else {
+      gRankResetErr("");
+      if (go) go.disabled = false;
+    }
+    $("grankResetSheet").hidden = false;
+    if (gRank.available !== false) setTimeout(() => { try { $("grankResetPw").focus(); } catch (_) { /* noop */ } }, 30);
+  }
+
+  function gRankAdminClose() {
+    const sh = $("grankResetSheet");
+    if (sh) sh.hidden = true;
+    gRankResetErr("");
+  }
+
+  async function gRankAdminSubmit() {
+    if (gRankAdmin.busy) return;
+    const pw = String(($("grankResetPw") && $("grankResetPw").value) || "").trim();
+    if (!pw) { gRankResetErr("선생님 비밀번호를 입력해 주세요."); return; }
+    const scopes = gRankAdmin.scope === "all" ? GRANK_RESET_SCOPES.slice() : [gRankAdmin.scope];
+    const btn = $("grankResetGo");
+    gRankAdmin.busy = true;
+    if (btn) btn.disabled = true;
+    gRankResetErr("");
+    try {
+      const key = mblSha256Hex(GRANK_ADMIN_SALT + pw);
+      const at = Date.now();
+      for (let i = 0; i < scopes.length; i += 1) {
+        await gRankRequest(`rankingsReset/${scopes[i]}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ at, key })
+        }, GRANK_TIMEOUT_MS);
+      }
+      scopes.forEach((sc) => { gRank.resetAt[sc] = at; gRank.loadedAt[sc] = 0; });
+      gRankAdminClose();
+      gRankToast("초기화 완료!");
+      /* 랭킹 즉시 재조회 — 초기화한 범위는 0건으로 비워진다 */
+      if (gRank.view === "global") {
+        await Promise.all(scopes.map((sc) => gRankLoad(sc, true)));
+        gRankSetStatus("초기화 완료! · " + gRankNowHM());
+      } else {
+        scopes.forEach((sc) => { gRankInvalidate(sc); });
+      }
+    } catch (e) {
+      const msg = String((e && e.message) || e || "");
+      if (/^HTTP (400|401|403)/.test(msg)) gRankResetErr("비밀번호가 맞지 않아요.");
+      else gRankResetErr("초기화하지 못했어요. 인터넷 연결을 확인해 주세요.");
+    } finally {
+      gRankAdmin.busy = false;
+      if (btn) btn.disabled = false;
+    }
+  }
+
   let quizGlobalSeq = 0;
 
   function onQuizRoundEnd() {
@@ -16737,6 +16987,38 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
       gRankLoad(gRank.sub, true);
     });
   }
+  /* v23: 🔒 선생님 전용 랭킹 초기화 모달 */
+  if ($("grankAdminBtn")) {
+    $("grankAdminBtn").addEventListener("click", () => {
+      playSfx("step");
+      gRankAdminOpen();
+    });
+  }
+  document.querySelectorAll("[data-grank-reset-scope]").forEach((b) => {
+    b.addEventListener("click", () => {
+      const s = b.dataset.grankResetScope;
+      gRankAdmin.scope = (s === "quiz" || s === "marble") ? s : "all";
+      gRankAdminRenderScope();
+    });
+  });
+  if ($("grankResetCancel")) $("grankResetCancel").addEventListener("click", gRankAdminClose);
+  if ($("grankResetSheet")) $("grankResetSheet").addEventListener("click", (e) => {
+    if (e.target === $("grankResetSheet")) gRankAdminClose();
+  });
+  if ($("grankResetGo")) $("grankResetGo").addEventListener("click", gRankAdminSubmit);
+  if ($("grankResetPw")) $("grankResetPw").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); gRankAdminSubmit(); }
+  });
+
+  /* 테스트 훅 (v23) */
+  window.__seorimGlobalRank = function () {
+    return {
+      view: gRank.view, sub: gRank.sub, available: gRank.available, error: gRank.error,
+      resetAt: { quiz: gRank.resetAt.quiz, marble: gRank.resetAt.marble },
+      quiz: gRank.quiz.slice(), marble: gRank.marble.slice(),
+      adminScope: gRankAdmin.scope, adminBusy: gRankAdmin.busy
+    };
+  };
   /* 랭킹 탭을 보고 있는 동안 15초마다 실시간 재조회 (실패 상태였어도 연결이 돌아오면 스스로 회복) */
   setInterval(() => {
     if (document.hidden) return;
@@ -23972,6 +24254,24 @@ window.__seorimGameState = function () {
     return String(s == null ? "" : s).trim().toLowerCase().replace(/\s+/g, " ");
   }
   function rlKoOf(en) { return RLY_KO[rlNorm(en)] || ""; }
+  function rlStripSpace(s) { return String(s == null ? "" : s).replace(/\s+/g, ""); }
+  /* v23: 한글 뜻 후보 — RLY_KO[answerEn]의 뜻을 , / · 기준으로 나눈 뒤 공백 제거 */
+  function rlKoOptions(en) {
+    const ko = rlKoOf(en);
+    if (!ko) return [];
+    return ko.split(/[,\/\u00b7\u318d]/).map((x) => rlStripSpace(rlNorm(x))).filter(Boolean);
+  }
+  /* v23: 정답 판정 — 영어 스펠링(대소문자·공백 무시, ice cream ↔ icecream 허용) 또는 한글 뜻(동의어 포함) 모두 정답 */
+  function rlIsCorrect(guess, answerEn) {
+    const g = rlNorm(guess);
+    if (!g) return false;
+    const a = rlNorm(answerEn);
+    if (!a) return false;
+    if (g === a) return true;
+    const gs = rlStripSpace(g);
+    if (gs && gs === rlStripSpace(a)) return true;
+    return rlKoOptions(answerEn).indexOf(gs) >= 0;
+  }
   function rlWordPool(level) {
     return level === "easy" ? RLY_WORDS : RLY_WORDS.filter((w) => w[2] === "n");
   }
@@ -24115,7 +24415,26 @@ window.__seorimGameState = function () {
     $("rlHintState").textContent = rlSetup.hint ? "ON" : "OFF";
     const cfgEl = $("rlRoomCfgText");
     if (cfgEl) cfgEl.textContent = rlCfgLabel(rlSetup);
+    rlSyncRoomSheetSettings();
     rlRenderRecent();
+  }
+
+  /* v23: 방 만들기 모달 안 설정 버튼들을 지금 rlSetup 값과 맞춘다 */
+  function rlSyncRoomSheetSettings() {
+    const sheet = $("rlRoomSheet");
+    if (!sheet) return;
+    sheet.querySelectorAll("[data-rl-time]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.rlTime) === rlSetup.time)));
+    sheet.querySelectorAll("[data-rl-level]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.rlLevel === rlSetup.level)));
+    const ko = $("rlRoomShowKoBtn");
+    if (ko) {
+      ko.setAttribute("aria-pressed", String(rlSetup.showKo));
+      $("rlRoomShowKoState").textContent = rlSetup.showKo ? "ON" : "OFF";
+    }
+    const hi = $("rlRoomHintBtn");
+    if (hi) {
+      hi.setAttribute("aria-pressed", String(rlSetup.hint));
+      $("rlRoomHintState").textContent = rlSetup.hint ? "ON" : "OFF";
+    }
   }
 
   function rlRenderRecent() {
@@ -24623,7 +24942,7 @@ window.__seorimGameState = function () {
     const inp = $("rlGuessInput");
     const val = rlNorm(inp.value).slice(0, 30);
     if (!val) {
-      rlToast("그림을 보고 영단어를 적어 주세요!");
+      rlToast("그림을 보고 영단어나 한글 뜻을 적어 주세요!");
       try { inp.focus(); } catch (_) { /* noop */ }
       return;
     }
@@ -24634,7 +24953,7 @@ window.__seorimGameState = function () {
       const round = rlCurrentRound(g);
       if (!g || g.phase !== "guess" || !round) { rl.submitting = false; return; }
       round.guess = val;
-      round.ok = rlNorm(val) === rlNorm(round.seed);
+      round.ok = rlIsCorrect(val, round.seed);
       g.phase = "result";
       rl.cur = null;
       rl.submitting = false;
@@ -25435,7 +25754,7 @@ window.__seorimGameState = function () {
     $("rlRoomHostName").value = rlRoomCfg.hostName || "";
     document.querySelectorAll("#rlRoomSheet [data-rl-rrole]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.rlRrole === rlRoomCfg.hostRole)));
     $("rlRoomHostPlayer").hidden = rlRoomCfg.hostRole !== "player";
-    $("rlRoomCfgText").textContent = rlCfgLabel(rlSetup);
+    rlSyncRoomSheetSettings();
     rlRoomErr("");
     $("rlRoomSheet").hidden = false;
   }
@@ -25578,7 +25897,7 @@ window.__seorimGameState = function () {
       const meta = room.meta;
       if (meta.phase !== "guess" || Number(meta.round) !== r) { rlNetRefresh(); return; }
       const rnd = rlNetRoundOf(room, r) || {};
-      const ok = rlNorm(val) !== "" && rlNorm(val) === rlNorm(rnd.seed || ctx.answer);
+      const ok = rlIsCorrect(val, rnd.seed || ctx.answer);
       await rlNetPatch(`relayRooms/${encodeURIComponent(code)}/rounds/${r}`, { guess: rlNorm(val).slice(0, 30), ok });
       await rlNetPatch(`relayRooms/${encodeURIComponent(code)}/meta`, { phase: "result" });
       rl.netKey = null;
@@ -25883,6 +26202,9 @@ window.__seorimGameState = function () {
     }));
     on("rlShowKoBtn", () => { rlSetup.showKo = !rlSetup.showKo; rlRenderHome(); });
     on("rlHintBtn", () => { rlSetup.hint = !rlSetup.hint; rlRenderHome(); });
+    /* v23: 방 만들기 모달 안 옵션 토글 (rlSetup 과 양방향 동기화) */
+    on("rlRoomShowKoBtn", () => { rlSetup.showKo = !rlSetup.showKo; rlRenderHome(); });
+    on("rlRoomHintBtn", () => { rlSetup.hint = !rlSetup.hint; rlRenderHome(); });
     on("rlStartBtn", () => { rlStartPassGame(); });
 
     on("rlRoomOpenBtn", rlOpenRoomSheet);
@@ -25994,6 +26316,8 @@ window.__seorimGameState = function () {
     rlRenderHome();
     rlBootFromUrl();
     window.__seorimRelayHash = rlPasscodeHash;
+    window.__seorimRelayIsCorrect = rlIsCorrect;
+    window.__seorimRelayKoOf = rlKoOf;
     window.__seorimRelayNet = rlNet;
     window.__seorimRelayPickGuessers = rlPickGuessers;
     window.__seorimRelayState = function () {
