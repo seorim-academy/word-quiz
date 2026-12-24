@@ -8677,6 +8677,77 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
 .rl-guess-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
 .rl-guess-row .rl-btn { width: auto; padding: 0 16px; white-space: nowrap; }
 
+/* ── v24: 영어 5지선다 보기 버튼 ── */
+.rl-choice-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.rl-choice-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 2px solid var(--rl-line);
+  background: var(--rl-card-2);
+  color: var(--rl-ink);
+  font-family: "Pretendard", "Bodoni Moda", sans-serif;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;
+}
+.rl-choice-btn:active { transform: scale(0.985); }
+.rl-choice-btn[aria-pressed="true"],
+.rl-choice-btn.picked {
+  border-color: var(--rl-gold);
+  background: rgba(245, 158, 11, 0.22);
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+}
+.rl-choice-btn:disabled { cursor: default; }
+.rl-choice-btn:disabled:not(.picked) { opacity: 0.62; }
+.rl-choice-num {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--rl-card-3);
+  border: 1px solid var(--rl-line);
+  font-family: "Pretendard", sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0;
+  color: var(--rl-ink-soft);
+}
+.rl-choice-btn.picked .rl-choice-num { background: var(--rl-gold); border-color: var(--rl-gold); color: #1b1b1b; }
+.rl-choice-word { min-width: 0; overflow-wrap: anywhere; }
+
+/* 결과 화면: 5개 보기 비교 (정답 초록 · 내가 고른 오답 빨강) */
+.rl-choice-result { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.rl-choice-chip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 7px 9px;
+  border-radius: 11px;
+  border: 1px solid var(--rl-line-soft);
+  background: var(--rl-card-2);
+  color: var(--rl-ink-soft);
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+.rl-choice-chip .rl-choice-num { width: 22px; height: 22px; font-size: 11px; }
+.rl-choice-chip.correct { border-color: rgba(94, 227, 198, 0.6); background: rgba(94, 227, 198, 0.12); color: var(--rl-good-text); }
+.rl-choice-chip.wrong { border-color: rgba(255, 156, 156, 0.55); background: rgba(255, 156, 156, 0.1); color: var(--rl-bad-text); }
+
 /* ── 공개 타임 ── */
 .rl-reveal-head { display: grid; gap: 6px; text-align: center; }
 .rl-reveal-kicker { margin: 0; font-family: var(--font-display); font-size: 20px; color: var(--rl-gold-hi); }
@@ -10735,11 +10806,8 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
           <img id="rlGuessImg" class="rl-guess-img" alt="친구들이 이어 그린 완성된 그림" />
         </div>
         <p class="rl-guess-hint" id="rlGuessHint">힌트 · 5글자 · 첫 글자 "a"</p>
-        <div class="rl-guess-row">
-          <input id="rlGuessInput" class="rl-text-input" type="text" maxlength="30" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="영단어 또는 한글 뜻을 적어 보세요" aria-label="추측 영단어 또는 한글 뜻" />
-          <button type="button" class="rl-btn primary" id="rlGuessSubmit">정답 제출!</button>
-        </div>
-        <p class="rl-field-note center">대소문자·띄어쓰기는 상관없어요. 영어 스펠링이나 한글 뜻 둘 다 정답으로 인정돼요!</p>
+        <div class="rl-choice-grid" id="rlGuessChoices" role="group" aria-label="영단어 5지선다 보기"></div>
+        <p class="rl-field-note center" id="rlGuessNote">그림을 보고 알맞은 영단어를 고르세요! (5지선다)</p>
       </section>
     </div>
 
@@ -10765,11 +10833,12 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
             <em id="rlRRKo">사과</em>
           </div>
           <div>
-            <span class="rl-label" id="rlRRGuessLabel">정답자 입력</span>
+            <span class="rl-label" id="rlRRGuessLabel">내가 고른 답</span>
             <strong id="rlRRGuess">apple</strong>
             <span class="rl-badge ok" id="rlRRBadge">✅ 정답</span>
           </div>
         </div>
+        <div class="rl-choice-grid rl-choice-result" id="rlRRChoices" aria-label="보기 5개"></div>
       </section>
 
       <section class="rl-card" id="rlRRStepsWrap">
@@ -24292,6 +24361,145 @@ window.__seorimGameState = function () {
     }
     return pool[0][0];
   }
+
+  /* ───────── v24: 영어 5지선다 — 스마트 오답 4개 (같은 의미 분류 + 비슷한 철자) ───────── */
+  const RLY_CATS = {
+    cat: "animal", dog: "animal", bird: "animal", fish: "animal", rabbit: "animal", tiger: "animal",
+    elephant: "animal", monkey: "animal", horse: "animal", cow: "animal", pig: "animal", duck: "animal",
+    chicken: "animal", lion: "animal", bear: "animal", mouse: "animal", snake: "animal", frog: "animal",
+    fox: "animal", panda: "animal", bee: "animal", butterfly: "animal",
+    tree: "nature", flower: "nature", leaf: "nature", mountain: "nature", river: "nature", sun: "nature",
+    moon: "nature", star: "nature", rain: "nature", snow: "nature", cloud: "nature", rainbow: "nature",
+    bread: "food", milk: "food", egg: "food", grape: "food", cake: "food", candy: "food",
+    cookie: "food", pizza: "food", hamburger: "food", sandwich: "food", cheese: "food", honey: "food", icecream: "food",
+    face: "body", eye: "body", ear: "body", nose: "body", mouth: "body", hand: "body",
+    arm: "body", leg: "body", foot: "body", hair: "body",
+    doctor: "job", nurse: "job", chef: "job", pilot: "job", king: "job", firefighter: "job",
+    park: "place", zoo: "place", farm: "place", beach: "place", bridge: "place",
+    building: "place", stairs: "place", theater: "place", airport: "place", museum: "place",
+    car: "vehicle", bus: "vehicle", train: "vehicle", bike: "vehicle", boat: "vehicle", ship: "vehicle", plane: "vehicle", taxi: "vehicle",
+    ticket: "object", umbrella: "object", wallet: "object", phone: "object", camera: "object", coin: "object",
+    door: "object", window: "object", bed: "object", table: "object", chair: "object", clock: "object",
+    key: "object", cup: "object", box: "object", bag: "object", spoon: "object", fork: "object", plate: "object", bottle: "object",
+    hat: "clothing", shoes: "clothing", socks: "clothing", gloves: "clothing", glasses: "clothing",
+    toy: "toy", doll: "toy", ball: "toy", kite: "toy", balloon: "toy",
+    snowman: "character", robot: "character", ghost: "character",
+    soccer: "play", guitar: "play",
+    run: "move", walk: "move", jump: "move", swim: "move", fly: "move", dance: "move", ride: "move", drive: "move",
+    sing: "act", eat: "act", drink: "act", cook: "act", wash: "act", sleep: "act", smile: "act", cry: "act",
+    read: "act", write: "act", draw: "act", listen: "act", open: "act", close: "act", sit: "act", stand: "act",
+    throw: "act", push: "act", pull: "act", cut: "act", hug: "act", buy: "act", sell: "act"
+  };
+  /* 반의어·짝 단어 — 오답으로 나오면 특히 헷갈리는 조합 */
+  const RLY_PAIRS = [
+    ["open", "close"], ["push", "pull"], ["sit", "stand"], ["buy", "sell"], ["smile", "cry"],
+    ["cup", "bottle"], ["spoon", "fork"], ["table", "chair"], ["boat", "ship"], ["car", "taxi"],
+    ["bus", "train"], ["sun", "moon"], ["rain", "snow"], ["tree", "flower"], ["bread", "cake"],
+    ["milk", "egg"], ["candy", "cookie"], ["socks", "gloves"], ["hat", "shoes"], ["phone", "camera"],
+    ["mountain", "river"], ["bike", "train"], ["soccer", "guitar"], ["snowman", "snow"], ["ghost", "robot"],
+    ["robot", "toy"], ["dog", "cat"], ["chicken", "duck"], ["horse", "cow"], ["lion", "tiger"]
+  ];
+  const RLY_PAIR_MAP = (function () {
+    const m = {};
+    RLY_PAIRS.forEach((p) => {
+      (m[p[0]] = m[p[0]] || {})[p[1]] = 1;
+      (m[p[1]] = m[p[1]] || {})[p[0]] = 1;
+    });
+    return m;
+  })();
+  function rlHash32(str) {
+    let h = 2166136261 >>> 0;
+    const s = String(str == null ? "" : str);
+    for (let i = 0; i < s.length; i += 1) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h >>> 0;
+  }
+  /* 같은 seed 문자열 → 항상 같은 결과 (방장·정답자·관전자 모두 같은 5개 보기) */
+  function rlSeededShuffle(arr, seedStr) {
+    let a = rlHash32(seedStr) || 1;
+    const rnd = function () {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(rnd() * (i + 1));
+      const t = out[i]; out[i] = out[j]; out[j] = t;
+    }
+    return out;
+  }
+  function rlPrefixLen(a, b) {
+    let n = 0;
+    const m = Math.min(a.length, b.length);
+    while (n < m && a.charAt(n) === b.charAt(n)) n += 1;
+    return n;
+  }
+  function rlLev(a, b) {
+    const m = a.length, n = b.length;
+    if (!m) return n;
+    if (!n) return m;
+    let prev = [];
+    for (let j = 0; j <= n; j += 1) prev[j] = j;
+    for (let i = 1; i <= m; i += 1) {
+      const cur = [i];
+      for (let j = 1; j <= n; j += 1) {
+        const cost = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+      }
+      prev = cur;
+    }
+    return prev[n];
+  }
+  /* v24: 보기 5개 (정답 1 + 스마트 오답 4) — 결정론적 · 중복 없음 · 영문만 */
+  function rlBuildChoices(answerEn, level, seed) {
+    const ans = rlNorm(answerEn);
+    if (!ans) return [];
+    const lv = level === "easy" ? "easy" : "very_easy";
+    let ansWord = null;
+    for (let i = 0; i < RLY_WORDS.length; i += 1) {
+      if (rlNorm(RLY_WORDS[i][0]) === ans) { ansWord = RLY_WORDS[i]; break; }
+    }
+    const pos = ansWord ? ansWord[2] : "n";
+    const cat = RLY_CATS[ans] || "";
+    const pals = RLY_PAIR_MAP[ans] || {};
+    const cands = [];
+    for (let i = 0; i < RLY_WORDS.length; i += 1) {
+      const w = rlNorm(RLY_WORDS[i][0]);
+      if (!w || w === ans) continue;
+      /* 품사 일치 우선 (very_easy 는 명사만, easy 는 명사·동사 같은 품사끼리) */
+      if (RLY_WORDS[i][2] !== pos) continue;
+      let s = 0;
+      const c = RLY_CATS[w] || "";
+      if (cat && c === cat) s += 60;                 /* 같은 의미 분류 */
+      if (pals[w]) s += 26;                          /* 반의어·짝 단어 */
+      if (w.charAt(0) === ans.charAt(0)) s += 20;    /* 첫 글자 같음 */
+      const pref = rlPrefixLen(w, ans);
+      if (pref >= 2) s += Math.min(20, (pref - 1) * 5); /* 앞부분 철자 비슷 */
+      s += Math.max(0, 12 - Math.abs(w.length - ans.length) * 4); /* 글자 수 비슷 */
+      if (w.length === ans.length) s += 4;
+      if (w.length >= 2 && ans.length >= 2 && w.slice(-2) === ans.slice(-2)) s += 8; /* 끝 철자 같음 */
+      const d = rlLev(w, ans);
+      if (d <= 1) s += 20; else if (d === 2) s += 12; else if (d === 3) s += 5; /* 스펠링 비슷 */
+      cands.push({ w, s, i });
+    }
+    cands.sort((a, b) => (b.s - a.s) || (a.i - b.i));
+    const top = cands.slice(0, Math.min(10, cands.length)).map((x) => x.w);
+    const sd = String(seed == null || seed === "" ? (lv + "|" + ans) : seed);
+    const shuffled = rlSeededShuffle(top, sd + "|pick");
+    const picked = shuffled.slice(0, 4);
+    /* 같은 분류 후보가 상위 10개 안에 있으면 최소 1개는 반드시 오답에 넣는다 */
+    if (cat && picked.length === 4 && !picked.some((w) => RLY_CATS[w] === cat)) {
+      const alt = shuffled.slice(4).filter((w) => RLY_CATS[w] === cat)[0];
+      if (alt) picked[3] = alt;
+    }
+    return rlSeededShuffle([ans].concat(picked), sd + "|order");
+  }
+  /* v24: 보기 셔플 시드 — 실시간 방은 roomCode-roundIdx-answerEn (모두 같은 보기) */
+  function rlChoiceSeed(mode, code, roundIdx, answerEn) {
+    const c = mode === "net" ? String(code || "") : "pass";
+    return c + "-" + (Number(roundIdx) || 0) + "-" + rlNorm(answerEn);
+  }
   /* v22: 라운드별 정답자 5명 뽑기 —
      인원 5명 이상: 5라운드 동안 서로 겹치지 않게 랜덤 배정
      인원 2~4명: 한 바퀴 다 돈 뒤 다시 랜덤, 직전 라운드 정답자와 연속되지 않게 회피 */
@@ -24826,7 +25034,7 @@ window.__seorimGameState = function () {
     $("rlPassPill").textContent = `라운드 ${r + 1} / ${g.totalRounds}`;
     if (g.phase === "privacy-guess") {
       $("rlPassTitle").textContent = `${guesserName} 님 차례 · 정답 맞히기!`;
-      $("rlPassSub").textContent = "그림을 보고 영단어를 맞혀 보세요. 제시어는 화면에 안 보여요!";
+      $("rlPassSub").textContent = "그림을 보고 알맞은 영단어를 고르세요! 제시어는 화면에 안 보여요!";
       $("rlPassInfo").textContent = `라운드 ${r + 1} / ${g.totalRounds} · 최종 그림 1장으로 맞히기`;
       $("rlPassBtn").textContent = "준비됐어요! 그림 보기";
       return;
@@ -24894,10 +25102,12 @@ window.__seorimGameState = function () {
 
   function rlOpenGuess(ctx) {
     rl.cur = ctx;
+    ctx.picked = "";
+    ctx.choices = rlBuildChoices(ctx.answer, ctx.config && ctx.config.level, rlChoiceSeed(ctx.mode, ctx.code, ctx.roundIndex, ctx.answer));
     rlShowView("guess");
     $("rlGuessRound").textContent = `라운드 ${ctx.roundIndex + 1} / ${ctx.totalRounds}`;
     $("rlGuessWho").textContent = `🔍 ${ctx.actor} · 그림 보고 맞히기`;
-    $("rlGuessStage").textContent = `최종 그림 1장 · 정답 맞히기` + (ctx.mode === "net" ? " · 내 차례!" : "");
+    $("rlGuessStage").textContent = `최종 그림 1장 · 영어 5지선다` + (ctx.mode === "net" ? " · 내 차례!" : "");
     const img = $("rlGuessImg");
     img.src = ctx.img || "";
     img.hidden = !ctx.img;
@@ -24909,10 +25119,60 @@ window.__seorimGameState = function () {
     } else {
       hintEl.hidden = true;
     }
-    const inp = $("rlGuessInput");
-    inp.value = "";
-    inp.disabled = false;
-    $("rlGuessSubmit").disabled = false;
+    /* v24: 영어 5지선다 버튼 5개 (번호 1~5) — 정답 표시·한글 뜻은 절대 넣지 않는다 */
+    const box = $("rlGuessChoices");
+    if (box) {
+      box.innerHTML = "";
+      (ctx.choices || []).forEach((w, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "rl-choice-btn";
+        b.dataset.rlChoice = w;
+        b.setAttribute("aria-pressed", "false");
+        b.setAttribute("aria-label", (i + 1) + "번 " + w);
+        const n = document.createElement("span");
+        n.className = "rl-choice-num";
+        n.textContent = String(i + 1);
+        n.setAttribute("aria-hidden", "true");
+        const t = document.createElement("span");
+        t.className = "rl-choice-word";
+        t.textContent = w;
+        b.appendChild(n);
+        b.appendChild(t);
+        b.addEventListener("click", () => rlChoicePick(b));
+        box.appendChild(b);
+      });
+    }
+  }
+
+  /* v24: 보기 탭 → 선택 강조 → 바로 제출 */
+  function rlChoicePick(btn) {
+    const ctx = rl.cur;
+    if (!ctx || ctx.type !== "guess" || rl.submitting || ctx.picked) return;
+    const val = rlNorm(btn && btn.dataset ? btn.dataset.rlChoice : "").slice(0, 30);
+    if (!val) return;
+    ctx.picked = val;
+    const box = $("rlGuessChoices");
+    if (box) {
+      Array.prototype.forEach.call(box.querySelectorAll(".rl-choice-btn"), (b) => {
+        b.disabled = true;
+        b.classList.toggle("picked", b === btn);
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
+    }
+    rlSubmitGuess(val);
+  }
+  function rlUnlockChoices() {
+    const ctx = rl.cur;
+    if (ctx) ctx.picked = "";
+    const box = $("rlGuessChoices");
+    if (box) {
+      Array.prototype.forEach.call(box.querySelectorAll(".rl-choice-btn"), (b) => {
+        b.disabled = false;
+        b.classList.remove("picked");
+        b.setAttribute("aria-pressed", "false");
+      });
+    }
   }
 
   function rlSubmitDraw(auto) {
@@ -24937,13 +25197,11 @@ window.__seorimGameState = function () {
     rlNetSubmitDraw(ctx, img, auto).then(() => { rl.submitting = false; });
   }
 
-  function rlSubmitGuess() {
+  function rlSubmitGuess(val) {
     if (!rl.cur || rl.cur.type !== "guess" || rl.submitting) return;
-    const inp = $("rlGuessInput");
-    const val = rlNorm(inp.value).slice(0, 30);
-    if (!val) {
-      rlToast("그림을 보고 영단어나 한글 뜻을 적어 주세요!");
-      try { inp.focus(); } catch (_) { /* noop */ }
+    const gval = rlNorm(val == null ? "" : val).slice(0, 30);
+    if (!gval) {
+      rlToast("그림을 보고 알맞은 영단어를 골라 주세요!");
       return;
     }
     const ctx = rl.cur;
@@ -24952,15 +25210,18 @@ window.__seorimGameState = function () {
       const g = rlGame;
       const round = rlCurrentRound(g);
       if (!g || g.phase !== "guess" || !round) { rl.submitting = false; return; }
-      round.guess = val;
-      round.ok = rlIsCorrect(val, round.seed);
+      round.guess = gval;
+      round.ok = rlIsCorrect(gval, round.seed);
       g.phase = "result";
       rl.cur = null;
       rl.submitting = false;
       rlOpenRoundResultPass(g.roundIndex);
       return;
     }
-    rlNetSubmitGuess(ctx, val).then(() => { rl.submitting = false; });
+    rlNetSubmitGuess(ctx, gval).then((sent) => {
+      rl.submitting = false;
+      if (sent === false && rl.cur === ctx && rl.view === "guess") rlUnlockChoices();
+    });
   }
 
   /* ───────────────────────── 라운드 결과 (5라운드 각각) ───────────────────────── */
@@ -24972,6 +25233,7 @@ window.__seorimGameState = function () {
     return {
       mode: "pass", roundIndex: r, totalRounds: g.totalRounds,
       seed: round.seed, ko: rlKoOf(round.seed),
+      level: (g.config && g.config.level) || "very_easy",
       guesser: g.players[round.guesserIdx], guess: round.guess || "", ok: Boolean(round.ok),
       finalImg: draws.length ? draws[draws.length - 1].img : "",
       steps: draws.map((d, i) => ({ author: d.author, img: d.img, n: i + 1 }))
@@ -24994,10 +25256,35 @@ window.__seorimGameState = function () {
     return {
       mode: "net", roundIndex: r, totalRounds: g.totalRounds,
       seed: rnd.seed, ko: rlKoOf(rnd.seed), guesser: rnd.guesser, guesserId: rnd.guesserId,
+      level: (g.config && g.config.level) || "very_easy",
       guess: rnd.guess || "", ok: Boolean(rnd.ok),
       finalImg: last ? last.img : "",
       steps: turns.map((t, i) => ({ author: t.author, img: t.img, n: i + 1 }))
     };
+  }
+
+  function rlRenderResultChoices(m) {
+    const strip = $("rlRRChoices");
+    if (!strip) return;
+    strip.innerHTML = "";
+    const cs = rlBuildChoices(m.seed, m.level, rlChoiceSeed(m.mode, m.mode === "net" ? rlNet.code : "", m.roundIndex, m.seed));
+    const pick = rlNorm(m.guess);
+    const ans = rlNorm(m.seed);
+    cs.forEach((w, i) => {
+      const d = document.createElement("div");
+      d.className = "rl-choice-chip" + (w === ans ? " correct" : (w === pick && !m.ok ? " wrong" : ""));
+      d.dataset.rlChoice = w;
+      const n = document.createElement("span");
+      n.className = "rl-choice-num";
+      n.textContent = String(i + 1);
+      n.setAttribute("aria-hidden", "true");
+      const t = document.createElement("span");
+      t.className = "rl-choice-word";
+      t.textContent = w;
+      d.appendChild(n);
+      d.appendChild(t);
+      strip.appendChild(d);
+    });
   }
 
   function rlRenderRoundResult() {
@@ -25010,13 +25297,14 @@ window.__seorimGameState = function () {
     $("rlRRPill").textContent = `라운드 ${r + 1} / ${m.totalRounds} 결과`;
     $("rlRRWho").textContent = `정답자 · ${m.guesser}`;
     $("rlRRBanner").textContent = m.ok ? "🎉 정답!" : "❌ 아쉬워요!";
-    $("rlRRSub").textContent = `${m.guesser} 님의 입력 [${m.guess || "(비었음)"}] → 정답은 [${m.seed}]`;
+    $("rlRRSub").textContent = `고른 답 [${m.guess || "(비었음)"}] → 정답 [${m.seed}]`;
     const img = $("rlRRImg");
     if (m.finalImg && /^data:image\//.test(m.finalImg)) { img.src = m.finalImg; img.hidden = false; }
     else { img.removeAttribute("src"); img.hidden = true; }
     $("rlRRWord").textContent = m.seed || "—";
     $("rlRRKo").textContent = m.ko ? "뜻 · " + m.ko : "";
     $("rlRRGuess").textContent = m.guess || "(비었음)";
+    rlRenderResultChoices(m);
     const badge = $("rlRRBadge");
     badge.className = "rl-badge " + (m.ok ? "ok" : "no");
     badge.textContent = m.ok ? "✅ 정답" : "❌ 오답";
@@ -25587,7 +25875,7 @@ window.__seorimGameState = function () {
           const last = rnd.turns.length ? rnd.turns[rnd.turns.length - 1] : null;
           rlOpenGuess({
             mode: "net", type: "guess", roundIndex: r, totalRounds: g.totalRounds,
-            actor: rnd.guesser, img: last ? last.img : "", answer: rnd.seed, config: g.config
+            actor: rnd.guesser, img: last ? last.img : "", answer: rnd.seed, config: g.config, code: rlNet.code
           });
         }
         return;
@@ -25888,21 +26176,23 @@ window.__seorimGameState = function () {
   }
 
   async function rlNetSubmitGuess(ctx, val) {
-    if (!rlNet.active || !rlNet.code) return;
+    if (!rlNet.active || !rlNet.code) return false;
     const code = rlNet.code;
     const r = ctx.roundIndex;
     try {
       const room = await rlNetGetRoom(code);
       if (!room || !room.meta || room.meta.closed) throw new Error("방이 닫혔어요.");
       const meta = room.meta;
-      if (meta.phase !== "guess" || Number(meta.round) !== r) { rlNetRefresh(); return; }
+      if (meta.phase !== "guess" || Number(meta.round) !== r) { rlNetRefresh(); return false; }
       const rnd = rlNetRoundOf(room, r) || {};
       const ok = rlIsCorrect(val, rnd.seed || ctx.answer);
       await rlNetPatch(`relayRooms/${encodeURIComponent(code)}/rounds/${r}`, { guess: rlNorm(val).slice(0, 30), ok });
       await rlNetPatch(`relayRooms/${encodeURIComponent(code)}/meta`, { phase: "result" });
       rl.netKey = null;
+      return true;
     } catch (e) {
       rlToast("정답을 보내지 못했어요: " + rlNetErrText(e), 3200);
+      return false;
     } finally {
       rlNetRefresh();
     }
@@ -26247,9 +26537,7 @@ window.__seorimGameState = function () {
     on("rlClearBtn", rlClearCanvas);
     on("rlDrawDone", () => rlSubmitDraw(false));
 
-    on("rlGuessSubmit", rlSubmitGuess);
-    const gi = $("rlGuessInput");
-    if (gi) gi.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); rlSubmitGuess(); } });
+    /* v24: 맞히기는 영어 5지선다 버튼 (버튼 이벤트는 rlOpenGuess 에서 묶는다) */
 
     /* 라운드 결과 → 다음 라운드 / 최종 결과 */
     on("rlRRNextBtn", () => {
@@ -26318,6 +26606,10 @@ window.__seorimGameState = function () {
     window.__seorimRelayHash = rlPasscodeHash;
     window.__seorimRelayIsCorrect = rlIsCorrect;
     window.__seorimRelayKoOf = rlKoOf;
+    window.__seorimRelayBuildChoices = rlBuildChoices;
+    window.__seorimRelayChoiceSeed = rlChoiceSeed;
+    window.__seorimRelayWords = RLY_WORDS.map((w) => [w[0], w[1], w[2]]);
+    window.__seorimRelayCats = RLY_CATS;
     window.__seorimRelayNet = rlNet;
     window.__seorimRelayPickGuessers = rlPickGuessers;
     window.__seorimRelayState = function () {
