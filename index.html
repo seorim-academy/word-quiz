@@ -9074,6 +9074,66 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
   text-overflow: ellipsis;
 }
 
+/* ── v25 : 라운드 결과 5초 카운트다운 자동 다음 라운드 ── */
+.rl-rr-auto {
+  display: grid;
+  gap: 7px;
+  margin-top: 4px;
+  padding: 9px 11px 10px;
+  border-radius: 14px;
+  background: var(--rl-card-2);
+  border: 1px solid var(--rl-line);
+  text-align: left;
+}
+.rl-rr-auto-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rl-rr-auto-badge {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--rl-gold-text);
+  word-break: keep-all;
+}
+.rl-rr-auto-sec {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fbbf24, #f59e0b);
+  color: #1a2233;
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+}
+.rl-rr-auto-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--rl-card-3);
+  overflow: hidden;
+}
+.rl-rr-auto-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f59e0b, #fcd34d);
+  transition: width 0.12s linear;
+}
+.rl-rr-auto.paused { border-color: var(--rl-line-soft); }
+.rl-rr-auto.paused .rl-rr-auto-badge { color: var(--rl-ink-soft); }
+.rl-rr-auto.paused .rl-rr-auto-fill { background: var(--rl-muted); }
+.rl-rr-auto.guest .rl-rr-auto-sec { display: none; }
+.rl-rr-auto.guest .rl-rr-auto-badge { text-align: center; }
+.rl-rr-controls { display: grid; gap: 8px; }
+.rl-rr-btnrow { gap: 8px; }
+#rlRRPauseBtn { grid-column: 1 / -1; min-height: 48px; font-size: 16px; }
+.rl-rr-controls[hidden] { display: none; }
+
 .rl-final-players { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
 .rl-final-player {
   display: flex;
@@ -9139,6 +9199,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
 .rl-final-round-sub { font-size: 11px; font-weight: 650; color: var(--rl-ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 @media (max-width: 380px) {
+  .rl-rr-auto-badge { font-size: 12px; }
   .rl-lobby-code { font-size: 46px; }
   .rl-prompt-word { font-size: 29px; }
   .rl-pass-title { font-size: 25px; }
@@ -10701,7 +10762,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
           <span class="rl-label">5. 보기 옵션</span>
           <div class="rl-toggle-row">
             <button type="button" class="rl-toggle" id="rlShowKoBtn" aria-pressed="true"><span>한글 뜻 같이 보기</span><b id="rlShowKoState">ON</b></button>
-            <button type="button" class="rl-toggle" id="rlHintBtn" aria-pressed="true"><span>추측 철자 힌트</span><b id="rlHintState">ON</b></button>
+            <button type="button" class="rl-toggle" id="rlHintBtn" aria-pressed="false"><span>추측 철자 힌트</span><b id="rlHintState">OFF</b></button>
           </div>
         </div>
 
@@ -10820,7 +10881,27 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
         </div>
         <h3 class="rl-reveal-banner" id="rlRRBanner">🎉 정답!</h3>
         <p class="rl-reveal-sub" id="rlRRSub">apple → apple</p>
+        <!-- v25: 5초 카운트다운 자동 다음 라운드 -->
+        <div class="rl-rr-auto" id="rlRRAuto" hidden>
+          <div class="rl-rr-auto-top">
+            <span class="rl-rr-auto-badge" id="rlRRAutoBadge">⏱ 5초 후 다음 라운드 시작</span>
+            <span class="rl-rr-auto-sec" id="rlRRAutoSec" aria-hidden="true">5</span>
+          </div>
+          <div class="rl-rr-auto-track" id="rlRRAutoTrack" role="progressbar" aria-label="다음 라운드 자동 시작까지" aria-valuemin="0" aria-valuemax="5" aria-valuenow="5">
+            <i class="rl-rr-auto-fill" id="rlRRAutoFill"></i>
+          </div>
+        </div>
       </section>
+
+      <!-- v25: 자동 진행 컨트롤 (한 대로 돌리기 · 방장) — 잠깐 멈추기 / 바로 시작 -->
+      <div class="rl-rr-controls" id="rlRRControls">
+        <div class="rl-btn-row rl-rr-btnrow" id="rlRRBtnRow">
+          <button type="button" class="rl-btn primary big" id="rlRRNextBtn">▶ 다음 라운드 바로 시작</button>
+          <button type="button" class="rl-btn primary big" id="rlRRFinalBtn" hidden>🏁 최종 결과 보기</button>
+          <button type="button" class="rl-btn secondary rl-rr-pause" id="rlRRPauseBtn" aria-pressed="false" hidden>⏸ 잠깐 멈추기</button>
+        </div>
+      </div>
+      <p class="rl-field-note center" id="rlRRNote" hidden>방장이 최종 결과를 여는 중…</p>
 
       <section class="rl-card">
         <div class="rl-guess-frame">
@@ -10848,12 +10929,6 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
         </div>
         <ol class="rl-rr-steps" id="rlRRSteps"></ol>
       </section>
-
-      <div class="rl-btn-row" id="rlRRBtnRow">
-        <button type="button" class="rl-btn primary big" id="rlRRNextBtn">▶ 다음 라운드 (2 / 5)</button>
-        <button type="button" class="rl-btn primary big" id="rlRRFinalBtn" hidden>🏁 최종 결과 보기</button>
-      </div>
-      <p class="rl-field-note center" id="rlRRNote" hidden>방장이 다음 라운드를 시작하기를 기다리는 중…</p>
     </div>
 
     <!-- ═════════════ 화면 5b : 최종 결과 (5라운드 완주) ═════════════ -->
@@ -10902,7 +10977,7 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
             <button type="button" class="rl-mini-btn" id="rlLobbyShareBtn">📤 공유</button>
           </div>
         </div>
-        <p class="rl-lobby-cfg" id="rlLobbyCfg">아주 쉬움 · 15초 · 한글 뜻 ON · 힌트 ON · 5라운드</p>
+        <p class="rl-lobby-cfg" id="rlLobbyCfg">아주 쉬움 · 15초 · 한글 뜻 ON · 힌트 OFF · 5라운드</p>
         <p class="rl-lobby-tip">1게임 = 5라운드 · 매 라운드 정답자 1명을 뽑고, 나머지 친구들이 <b>한 장에 이어 덧그리기</b>!</p>
         <div class="rl-sec-head rl-lobby-head">
           <h3>함께하는 친구 <span id="rlLobbyCount">0</span>명</h3>
@@ -10978,10 +11053,10 @@ html.rpg-off .rank-filter[data-rank-kind="pet"] { display: none; }
           <span class="rl-label">옵션</span>
           <div class="rl-toggle-row">
             <button type="button" class="rl-toggle" id="rlRoomShowKoBtn" aria-pressed="true"><span>한글 뜻</span><b id="rlRoomShowKoState">ON</b></button>
-            <button type="button" class="rl-toggle" id="rlRoomHintBtn" aria-pressed="true"><span>추측 힌트</span><b id="rlRoomHintState">ON</b></button>
+            <button type="button" class="rl-toggle" id="rlRoomHintBtn" aria-pressed="false"><span>추측 힌트</span><b id="rlRoomHintState">OFF</b></button>
           </div>
         </div>
-        <p class="rl-lobby-cfg" id="rlRoomCfgText">아주 쉬움 · 15초 · 한글 뜻 ON · 추측 힌트 ON · 5라운드</p>
+        <p class="rl-lobby-cfg" id="rlRoomCfgText">아주 쉬움 · 15초 · 한글 뜻 ON · 추측 힌트 OFF · 5라운드</p>
         <p class="rl-room-err" id="rlRoomErr" role="alert" hidden></p>
         <div class="rl-btn-row">
           <button type="button" class="rl-btn primary" id="rlRoomCreateBtn">🌐 방 만들기</button>
@@ -24238,6 +24313,9 @@ window.__seorimGameState = function () {
   /* v20: 그리기 제한시간 10 / 15 / 20초 (기본 15초) — 허용 목록 밖이면 기본값으로 보정 */
   const RLY_TIMES = [10, 15, 20];
   const RLY_TIME_DEF = 15;
+  /* v25: 라운드 결과 → 5초 카운트다운 뒤 자동으로 다음 라운드 */
+  const RLY_AUTO_SEC = 5;
+  const RLY_AUTO_MS = RLY_AUTO_SEC * 1000;
   function rlNormTime(t) {
     const n = Number(t);
     return RLY_TIMES.indexOf(n) >= 0 ? n : RLY_TIME_DEF;
@@ -24308,13 +24386,15 @@ window.__seorimGameState = function () {
     draw: { canvas: null, ctx: null, dpr: 1, w: 0, h: 0, strokes: [], curStroke: null, drawing: false, color: 0, size: 1, eraser: false, bg: null, bgUrl: "" }
   };
 
-  var rlSetup = { count: 5, names: ["", "", "", "", "", "", "", ""], time: RLY_TIME_DEF, level: "very_easy", showKo: true, hint: true };
+  /* v25: 추측 힌트 기본값 OFF (5지선다에서 첫 글자 힌트가 정답을 바로 알려 주지 않게) — 방 만들기 모달에서 언제든 ON 가능 */
+  var rlSetup = { count: 5, names: ["", "", "", "", "", "", "", ""], time: RLY_TIME_DEF, level: "very_easy", showKo: true, hint: false };
   var rlGame = null;
   var rlRoomCfg = { passcode: "", hostRole: "player", hostName: "" };
   var rlNet = {
     active: false, role: null, hostRole: null, code: null, memberId: null, name: null, passcode: null,
     room: null, connected: false, es: null, pollTimer: null, refreshTimer: null, refreshing: false,
-    closedHandled: false, busy: false, closeArmed: false, closeArmTimer: null
+    closedHandled: false, busy: false, closeArmed: false, closeArmTimer: null,
+    nextBusy: false
   };
 
   /* ───────────────────────── 도우미 ───────────────────────── */
@@ -24571,6 +24651,7 @@ window.__seorimGameState = function () {
     rl.view = v;
     Object.keys(RL_VIEW_IDS).forEach((k) => { const el = $(RL_VIEW_IDS[k]); if (el) el.hidden = k !== v; });
     if (v !== "draw") rlStopTimer();
+    if (v !== "roundres") rlAutoReset(); /* v25: 결과 화면을 떠나면 자동 카운트다운 타이머 즉시 정리 */
     if (v !== "draw" && v !== "guess") rl.cur = null;
     rlSetNetStatus();
     try { window.scrollTo(0, 0); } catch (_) { /* noop */ }
@@ -24974,6 +25055,158 @@ window.__seorimGameState = function () {
     }
   }
 
+  /* ───────────────────────── v25 : 라운드 결과 5초 카운트다운 자동 다음 라운드 ───────────────────────── */
+
+  var rlAuto = {
+    key: null, timer: null, totalMs: RLY_AUTO_MS, remainMs: 0, deadline: 0,
+    paused: false, hiddenPaused: false, fired: false, host: false, isLast: false
+  };
+
+  function rlAutoStopTimer() {
+    if (rlAuto.timer) { clearInterval(rlAuto.timer); rlAuto.timer = null; }
+  }
+  function rlAutoReset() {
+    rlAutoStopTimer();
+    rlAuto.key = null;
+    rlAuto.remainMs = 0;
+    rlAuto.deadline = 0;
+    rlAuto.paused = false;
+    rlAuto.hiddenPaused = false;
+    rlAuto.fired = false;
+    rlAuto.host = false;
+    rlAuto.isLast = false;
+    const box = $("rlRRAuto");
+    if (box) { box.hidden = true; box.classList.remove("paused", "guest"); }
+    const pb = $("rlRRPauseBtn");
+    if (pb) { pb.textContent = "⏸ 잠깐 멈추기"; pb.setAttribute("aria-pressed", "false"); }
+  }
+  function rlAutoSyncPauseBtn() {
+    const pb = $("rlRRPauseBtn");
+    if (!pb) return;
+    pb.textContent = rlAuto.paused ? "▶ 다시 진행" : "⏸ 잠깐 멈추기";
+    pb.setAttribute("aria-pressed", String(Boolean(rlAuto.paused)));
+  }
+  function rlAutoPaint() {
+    const box = $("rlRRAuto");
+    if (!box) return;
+    if (!rlAuto.key || rlAuto.isLast) { box.hidden = true; return; }
+    box.hidden = false;
+    const paused = Boolean(rlAuto.paused || rlAuto.hiddenPaused);
+    box.classList.toggle("guest", !rlAuto.host);
+    box.classList.toggle("paused", paused);
+    const leftSec = Math.max(0, Math.ceil(rlAuto.remainMs / 1000));
+    const pct = Math.max(0, Math.min(100, (rlAuto.remainMs / (rlAuto.totalMs || RLY_AUTO_MS)) * 100));
+    const fill = $("rlRRAutoFill");
+    if (fill) fill.style.width = pct.toFixed(1) + "%";
+    const track = $("rlRRAutoTrack");
+    if (track) track.setAttribute("aria-valuenow", String(leftSec));
+    const sec = $("rlRRAutoSec");
+    if (sec && sec.textContent !== String(leftSec)) sec.textContent = String(leftSec);
+    const badge = $("rlRRAutoBadge");
+    if (badge) {
+      let txt;
+      if (!rlAuto.host) {
+        txt = rlAuto.fired ? "다음 라운드로 이동하는 중…" : `${RLY_AUTO_SEC}초 후 다음 라운드로 자동 이동해요`;
+      } else if (paused) {
+        txt = `⏸ 잠깐 멈춤 · ${leftSec}초 남음`;
+      } else if (rlAuto.fired) {
+        txt = "다음 라운드로 넘어가는 중…";
+      } else {
+        txt = `⏱ ${leftSec}초 후 다음 라운드 시작`;
+      }
+      if (badge.textContent !== txt) badge.textContent = txt;
+    }
+  }
+  function rlAutoStart(key, isHost) {
+    rlAutoStopTimer();
+    rlAuto.key = key;
+    rlAuto.isLast = false;
+    rlAuto.host = Boolean(isHost);
+    rlAuto.totalMs = RLY_AUTO_MS;
+    rlAuto.remainMs = RLY_AUTO_MS;
+    rlAuto.deadline = Date.now() + RLY_AUTO_MS;
+    rlAuto.paused = false;
+    rlAuto.fired = false;
+    rlAuto.hiddenPaused = Boolean(typeof document !== "undefined" && document.hidden);
+    if (!rlAuto.hiddenPaused) rlAuto.timer = setInterval(rlAutoTick, 100);
+    rlAutoSyncPauseBtn();
+    rlAutoPaint();
+  }
+  function rlAutoRetry() {
+    if (!rlAuto.key || !rlAuto.host || rlAuto.isLast) return;
+    rlAutoStopTimer();
+    rlAuto.fired = false;
+    rlAuto.paused = false;
+    rlAuto.totalMs = RLY_AUTO_MS;
+    rlAuto.remainMs = RLY_AUTO_MS;
+    rlAuto.deadline = Date.now() + RLY_AUTO_MS;
+    rlAuto.hiddenPaused = Boolean(typeof document !== "undefined" && document.hidden);
+    if (!rlAuto.hiddenPaused) rlAuto.timer = setInterval(rlAutoTick, 100);
+    rlAutoSyncPauseBtn();
+    rlAutoPaint();
+  }
+  function rlAutoTick() {
+    if (!rlAuto.key || rlAuto.fired || rlAuto.paused || rlAuto.hiddenPaused) return;
+    rlAuto.remainMs = Math.max(0, rlAuto.deadline - Date.now());
+    rlAutoPaint();
+    if (rlAuto.remainMs <= 0) rlAutoFire();
+  }
+  function rlAutoFire() {
+    if (!rlAuto.key || rlAuto.fired) return;
+    rlAuto.fired = true;
+    rlAutoStopTimer();
+    rlAutoPaint();
+    if (!rlAuto.host) return; /* 비방장: 방장이 여는 다음 라운드를 기다린다 */
+    const cur = rl.roundRes;
+    if (!cur) return;
+    if (cur.mode === "net") { rlHostNextRound(); return; }
+    rlAutoReset();
+    rlPassBeginRound(cur.roundIndex + 1);
+  }
+  function rlAutoTogglePause() {
+    if (!rlAuto.key || rlAuto.fired || !rlAuto.host || rlAuto.isLast) return;
+    if (rlAuto.paused) {
+      rlAuto.paused = false;
+      rlAuto.deadline = Date.now() + rlAuto.remainMs;
+      if (!rlAuto.hiddenPaused && !rlAuto.timer) rlAuto.timer = setInterval(rlAutoTick, 100);
+    } else {
+      rlAuto.remainMs = Math.max(0, rlAuto.deadline - Date.now());
+      rlAuto.paused = true;
+      rlAutoStopTimer();
+    }
+    rlAutoSyncPauseBtn();
+    rlAutoPaint();
+  }
+  function rlAutoOnHide() {
+    if (!rlAuto.key || rlAuto.fired) return;
+    if (rlAuto.timer) {
+      rlAuto.remainMs = Math.max(0, rlAuto.deadline - Date.now());
+      rlAutoStopTimer();
+    }
+    if (!rlAuto.paused) { rlAuto.hiddenPaused = true; rlAutoPaint(); }
+  }
+  function rlAutoOnShow() {
+    if (!rlAuto.key || rlAuto.fired || !rlAuto.hiddenPaused) return;
+    rlAuto.hiddenPaused = false;
+    if (!rlAuto.paused && !rlAuto.timer) {
+      rlAuto.deadline = Date.now() + Math.max(0, rlAuto.remainMs);
+      rlAuto.timer = setInterval(rlAutoTick, 100);
+      rlAutoTick();
+    }
+    rlAutoPaint();
+  }
+  /* 라운드 결과 렌더마다 호출 — 같은 라운드 결과면 카운트다운을 다시 시작하지 않는다(중복 방지) */
+  function rlAutoApplyResult(isLast, host, key) {
+    if (isLast) {
+      if (!rlAuto.isLast) rlAutoReset();
+      rlAuto.isLast = true;
+      rlAutoPaint();
+      return;
+    }
+    if (rlAuto.key !== key) rlAutoStart(key, host);
+    else { rlAuto.host = Boolean(host); rlAutoPaint(); }
+  }
+
   /* ───────────────────────── 📱 한 대로 돌리기 (5라운드) ───────────────────────── */
 
   function rlStartPassGame() {
@@ -25339,12 +25572,23 @@ window.__seorimGameState = function () {
     const host = isNet ? rlNetIsHost() : true;
     const nextBtn = $("rlRRNextBtn");
     const finalBtn = $("rlRRFinalBtn");
+    const pauseBtn = $("rlRRPauseBtn");
+    const controls = $("rlRRControls");
     const note = $("rlRRNote");
     nextBtn.hidden = isLast || !host;
     finalBtn.hidden = !isLast || !host;
-    nextBtn.textContent = `▶ 다음 라운드 (${r + 2} / ${m.totalRounds})`;
-    note.hidden = !(isNet && !host);
-    note.textContent = isLast ? "방장이 최종 결과를 여는 중…" : "방장이 다음 라운드를 시작하기를 기다리는 중…";
+    if (pauseBtn) pauseBtn.hidden = isLast || !host;
+    if (controls) controls.hidden = !host;
+    nextBtn.textContent = "▶ 다음 라운드 바로 시작";
+    note.hidden = !(isNet && !host && isLast);
+    note.textContent = "방장이 최종 결과를 여는 중…";
+
+    /* v25: 1~4라운드 결과는 5초 카운트다운 뒤 자동 다음 라운드 · 5라운드는 멈추고 [최종 결과 보기] 버튼 */
+    const meta = (rlNet.room && rlNet.room.meta) || {};
+    const autoKey = isNet
+      ? `net|${meta.code || ""}|${Number(meta.game) || 0}|${r}`
+      : `pass|${rlGame ? rlGame.id : ""}|${r}`;
+    rlAutoApplyResult(isLast, host, autoKey);
   }
 
   /* ───────────────────────── 최종 결과 (5라운드 완주) ───────────────────────── */
@@ -25627,6 +25871,8 @@ window.__seorimGameState = function () {
 
   function rlNetLeave(opts) {
     opts = opts || {};
+    rlAutoReset();
+    rlNet.nextBusy = false;
     clearTimeout(rlNet.refreshTimer);
     clearInterval(rlNet.pollTimer);
     rlNet.pollTimer = null;
@@ -26235,35 +26481,53 @@ window.__seorimGameState = function () {
   }
 
   async function rlHostNextRound() {
-    if (!rlNetIsHost()) return;
-    const room = rlNet.room;
-    const meta = room && room.meta;
-    if (!meta || meta.phase !== "result") return;
-    const r = Number(meta.round) || 0;
-    const r2 = r + 1;
-    if (r2 >= RLY_ROUNDS) { await rlHostShowFinal(); return; }
-    const g = rlNetGameFromRoom(room);
-    const players = g.playersFull;
-    if (!players.length) return;
-    const gi = g.guessers[r2] != null ? g.guessers[r2] : (r2 % players.length);
-    const gp = players[gi] || players[0];
-    const used = g.rounds.filter(Boolean).map((x) => x.seed);
-    const seed = rlPickSeed(g.config.level, used);
+    if (!rlNetIsHost()) return false;
+    if (rlNet.nextBusy) return false;
+    const code = rlNet.code;
+    rlNet.nextBusy = true;
     try {
-      await rlNetPut(`relayRooms/${encodeURIComponent(rlNet.code)}/rounds/${r2}`, {
+      /* v25: DB 최신 상태 확인 — 자동 카운트다운과 [바로 시작]이 겹쳐도 이미 넘어간 라운드를 두 번 만들지 않는다 */
+      let room = rlNet.room;
+      try { const fresh = await rlNetGetRoom(code); if (fresh && fresh.meta) room = fresh; } catch (_) { /* 캐시된 방으로 진행 */ }
+      const meta = room && room.meta;
+      if (!meta || meta.closed || meta.phase !== "result") { rlNetRefresh(); return false; }
+      const r = Number(meta.round) || 0;
+      const r2 = r + 1;
+      if (r2 >= RLY_ROUNDS) {
+        await rlNetPatch(`relayRooms/${encodeURIComponent(code)}/meta`, { round: RLY_ROUNDS, phase: "final" });
+        rl.netKey = null;
+        rlAutoReset();
+        rlNetRefresh();
+        return true;
+      }
+      const g = rlNetGameFromRoom(room);
+      const players = g.playersFull;
+      if (!players.length) return false;
+      const gi = g.guessers[r2] != null ? g.guessers[r2] : (r2 % players.length);
+      const gp = players[gi] || players[0];
+      const used = g.rounds.filter(Boolean).map((x) => x.seed);
+      const seed = rlPickSeed(g.config.level, used);
+      await rlNetPut(`relayRooms/${encodeURIComponent(code)}/rounds/${r2}`, {
         seed, guesser: String(gp.name || "친구").slice(0, 10), guesserId: gp.id, at: Date.now()
       });
-      await rlNetPatch(`relayRooms/${encodeURIComponent(rlNet.code)}/meta`, { round: r2, phase: "draw", turn: 0 });
+      await rlNetPatch(`relayRooms/${encodeURIComponent(code)}/meta`, { round: r2, phase: "draw", turn: 0 });
       rl.netKey = null;
+      rlAutoReset();
       rlToast(`▶ 라운드 ${r2 + 1} / ${RLY_ROUNDS} 시작!`, 1800);
+      rlNetRefresh();
+      return true;
     } catch (e) {
       rlToast("다음 라운드를 시작하지 못했어요: " + rlNetErrText(e), 3000);
+      rlAutoRetry();
+      return false;
+    } finally {
+      rlNet.nextBusy = false;
     }
-    rlNetRefresh();
   }
 
   async function rlHostShowFinal() {
     if (!rlNetIsHost()) return;
+    rlAutoReset();
     try {
       await rlNetPatch(`relayRooms/${encodeURIComponent(rlNet.code)}/meta`, { round: RLY_ROUNDS, phase: "final" });
       rl.netKey = null;
@@ -26543,14 +26807,28 @@ window.__seorimGameState = function () {
     on("rlRRNextBtn", () => {
       const cur = rl.roundRes;
       if (!cur) return;
-      if (cur.mode === "net") { rlHostNextRound(); return; }
+      if (cur.mode === "net") {
+        /* v25: 카운트다운 타이머는 즉시 정리하고, 화면 갱신이 끼어도 같은 결과에 다시 걸리지 않게 fired 로 막는다 */
+        rlAutoStopTimer();
+        rlAuto.fired = true;
+        rlAutoPaint();
+        rlHostNextRound();
+        return;
+      }
+      rlAutoReset();
       rlPassBeginRound(cur.roundIndex + 1);
     });
     on("rlRRFinalBtn", () => {
       const cur = rl.roundRes;
       if (!cur) return;
+      rlAutoReset();
       if (cur.mode === "net") { rlHostShowFinal(); return; }
       rlOpenFinalPass();
+    });
+    on("rlRRPauseBtn", rlAutoTogglePause);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) rlAutoOnHide();
+      else rlAutoOnShow();
     });
 
     on("rlAgainBtn", () => {
@@ -26584,12 +26862,14 @@ window.__seorimGameState = function () {
     /* 페이지를 새로고침하면 pet.js 의 부팅 setTab 이 이 함수를 먼저 부를 수 있다 — 그때는 rl 이 아직 없다 */
     if (typeof rl === "undefined" || !rl || !rl.inited) return;
     rlResumeTimer();
+    rlAutoOnShow();
     if (rlNet.active) { rlNetRefresh(); return; }
     if (rl.view === "home") rlRenderHome();
   }
   function relayOnHide() {
     if (typeof rl === "undefined" || !rl || !rl.inited) return;
     rlPauseTimer();
+    rlAutoOnHide(); /* v25: 탭을 떠나면 자동 다음 라운드 타이머도 즉시 멈춘다 */
   }
 
   function rlInit() {
@@ -26612,6 +26892,9 @@ window.__seorimGameState = function () {
     window.__seorimRelayCats = RLY_CATS;
     window.__seorimRelayNet = rlNet;
     window.__seorimRelayPickGuessers = rlPickGuessers;
+    window.__seorimRelayAuto = function () {
+      return { key: rlAuto.key, timer: Boolean(rlAuto.timer), remainMs: rlAuto.remainMs, paused: rlAuto.paused, hiddenPaused: rlAuto.hiddenPaused, fired: rlAuto.fired, host: rlAuto.host, isLast: rlAuto.isLast };
+    };
     window.__seorimRelayState = function () {
       return {
         view: rl.view, mode: rl.mode,
