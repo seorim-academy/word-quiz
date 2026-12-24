@@ -23431,6 +23431,11 @@ window.__seorimGameState = function () {
     mblNetRefresh();
     mblNetRequestWakeLock();
   }
+  /* v26: 브라우저가 오프라인을 알려 오면(비행기 모드·와이파이 끊김) 즉시 재연결 중 배지로 */
+  function mblNetOnOffline() {
+    if (!mblNet.active) return;
+    mblNetMarkConnected(false);
+  }
   function mblNetOnHidden() {
     mblNetReleaseWakeLock();
   }
@@ -24241,6 +24246,7 @@ window.__seorimGameState = function () {
       else mblNetOnVisible();
     });
     window.addEventListener("online", mblNetOnOnline);
+    window.addEventListener("offline", mblNetOnOffline);
     window.addEventListener("pageshow", () => {
       if (!mblNet.active) return;
       mblNetEnsureES();
@@ -26290,6 +26296,11 @@ window.__seorimGameState = function () {
     rlNetRefresh();
     rlNetRequestWakeLock();
   }
+  /* v26: 브라우저가 오프라인을 알려 오면(비행기 모드·와이파이 끊김) 즉시 재연결 중 배지로 */
+  function rlNetOnOffline() {
+    if (!rlNet.active) return;
+    rlNetMarkConnected(false);
+  }
   function rlNetOnHidden() {
     rlNetReleaseWakeLock();
   }
@@ -27341,6 +27352,7 @@ window.__seorimGameState = function () {
     });
     /* v26: 인터넷이 돌아오거나(online) bfcache 에서 복귀(pageshow)했을 때도 즉시 복구 */
     window.addEventListener("online", rlNetOnOnline);
+    window.addEventListener("offline", rlNetOnOffline);
     window.addEventListener("pageshow", () => {
       if (!rlNet.active) return;
       rlNetEnsureES();
